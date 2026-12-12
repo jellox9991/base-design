@@ -4,12 +4,22 @@
 </style><main><header dir="ltr"><b>BASE<i>.</i> Design</b><a href="./#projects">شاهد مشاريعنا ↗</a></header>
 <article><section><small>الكويت　 /　 حصر كميات للمقاولين</small><h1>عندكم مبنى<br>مطلوب تسعيره؟</h1>
 <p>للعمارات والأبراج والفلل والمشاريع التجارية، نحصر لكم الخرسانة والحديد والطابوق من المخططات باستخدام Revit، ونسلّمكم جداول Excel لإضافة أسعاركم. حصر التشطيبات متاح حسب نطاق المشروع.</p>
-<svg viewBox="0 0 400 205" fill="none" stroke="#222" stroke-width="1.4" aria-hidden="true"><defs><g id="floor"><path fill="#fcfbf8" d="M32 92l214-58 124 46-213 62z"/><path d="M32 92v7l125 51 213-63v-7M157 142v8M93 76l118 50M170 55l121 48M99 119l211-61"/></g></defs><use href="#floor" y="52"/><path d="M32 86v58m125-8v58M370 74v58M246 28v58M93 70v58M291 97v58" stroke="#bf3221" stroke-width="4"/><use href="#floor" y="-6"/><use href="#floor" y="-32"/></svg></section>
+<svg viewBox="0 0 400 205" fill="none" stroke="#222" stroke-width="1.4" aria-hidden="true"><defs><g id="floor"><path fill="#fcfbf8" d="M32 92l214-58 124 46-213 62z"/><path d="M32 92v7l125 51 213-63v-7M157 142v8M93 76l118 50M170 55l121 48M99 119l211-61"/></g></defs><use href="#floor" y="52"/><path d="M32 86v58m125-8v58M370 74v58M246 28v58M93 70v58M291 97v58" stroke="#bf3221" stroke-width="4"/><use href="#floor" y="-6"/><use href="#floor" y="-32"/></svg><details style="margin:16px 0"><summary style="cursor:pointer">أسعار حصر قسيمة واحدة بالدينار الكويتي</summary><table style="width:100%;text-align:right"><tr><th>الباقة</th><th>بدون سرداب</th><th>مع سرداب</th></tr><tr><td>هيكل أسود</td><td>30</td><td>35</td></tr><tr><td>مع التشطيبات</td><td>70</td><td>80</td></tr></table><small>تسليم حصر الهيكل الأسود فقط خلال 4–5 ساعات من استلام المخططات كاملة. ملفات Excel وPDF جاهزة للتسعير.</small></details></section>
 <form><strong>اطلب سعر الحصر وموعد التسليم</strong>
-<label>نوع المشروع<select><option>عمارة</option><option>برج</option><option>فيلا</option><option>شاليه</option><option>مشروع تجاري</option><option>أخرى</option></select></label>
+<label>نوع المشروع<select><option>عمارة</option><option>برج</option><option>فيلا واحدة</option><option>أكثر من قسيمة</option><option>شاليه</option><option>مشروع تجاري</option><option>أخرى</option></select></label>
 <label>نطاق الحصر<select><option>هيكل أسود</option><option>هيكل أسود وتشطيبات</option><option>تشطيبات فقط</option></select></label>
 <label>السرداب<select><option>بدون سرداب</option><option>مع سرداب</option><option>غير محدد</option></select></label>
 <label>تفاصيل إضافية (اختياري)<input maxlength="180" placeholder="مثال، ٣ أدوار و٨٥٠ م²، التسليم الأحد"></label>
-<button>متابعة على واتساب ←</button><small>راجع الرسالة وأرفق المخططات في واتساب. نأكد لك السعر والمدة بعد مراجعتها.</small></form></article>
+<div id="price" aria-live="polite" style="background:#f3eee6;padding:14px;border-right:4px solid #b62919;margin-bottom:14px">عرض سعر حسب المخططات</div><button>متابعة على واتساب ←</button><small>راجع الرسالة وأرفق المخططات في واتساب. نأكد لك السعر والمدة بعد مراجعتها.</small></form></article>
 <footer><a dir="ltr" href="tel:+96597116574">+965 9711 6574</a><span dir="ltr">BASE / KUWAIT</span></footer></main>
-<script>document.querySelector('form').onsubmit=e=>{e.preventDefault();const values=Array.from(document.querySelectorAll('select,input'),x=>x.value.trim()).filter(Boolean);location.href='https://wa.me/96597116574?text='+encodeURIComponent(['السلام عليكم، أبي عرض سعر وموعد تسليم لحصر الكميات.',...values].join('\n'))}</script></html>
+<script>
+const fields=document.querySelectorAll('select'),box=document.querySelector('#price');
+function refresh(){
+ const [type,scope,basement]=Array.from(fields,f=>f.value);
+ const single=type==='فيلا واحدة',structure=scope==='هيكل أسود';
+ const fixed=single&&basement!=='غير محدد'&&(structure||scope==='هيكل أسود وتشطيبات');
+ const amount=(structure?[30,35]:[70,80])[Number(basement==='مع سرداب')];
+ box.textContent=(fixed?'سعر الحصر '+amount+' د.ك':type==='أكثر من قسيمة'?'عرض خاص حسب عدد القسائم ونطاق الحصر':single&&basement==='غير محدد'&&scope!=='تشطيبات فقط'?'حدّد وجود السرداب لعرض السعر':'عرض سعر حسب المخططات')+' • Excel وPDF'+(fixed&&structure?' • التسليم خلال 4–5 ساعات من استلام المخططات كاملة':' • نحدّد مدة التسليم بعد مراجعة المخططات');
+}
+fields.forEach(f=>f.onchange=refresh);refresh();
+document.querySelector('form').onsubmit=e=>{e.preventDefault();const values=Array.from(document.querySelectorAll('select,input'),x=>x.value.trim()).filter(Boolean);location.href='https://wa.me/96597116574?text='+encodeURIComponent(['السلام عليكم، أبي عرض سعر وموعد تسليم لحصر الكميات.',...values,box.textContent].join('\n'))}</script></html>
