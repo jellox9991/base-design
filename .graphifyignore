@@ -1,0 +1,12 @@
+# Keep graphify builds code-first and cheap (no AI tokens for images/generated output)
+graphify-out/
+assets/img/
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.svg
+*.pdf
+*.html
+robots.txt
