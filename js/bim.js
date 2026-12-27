@@ -5,6 +5,10 @@
    One GLB per discipline, one draw call per GLB. The state of each
    element (shown, lifted, tinted, ghosted) lives in a small texture
    that the shaders read through the element index in _EID.
+
+   Daylight inside the building is baked by tools/bake_walk.py into a
+   small 3D texture: colour of the light at a point and the side it
+   mostly comes from. uLit blends from the plain studio light to it.
    ============================================================ */
 import * as THREE from "three";
 import { GLTFLoader } from "./../assets/vendor/three/GLTFLoader.js";
@@ -18,7 +22,7 @@ const TEX_W = 64;
 /* what each category is drawn with */
 const TINT = {
   raft: 0xa09f9b, footing: 0x959490, column: 0xb3b2ae, wall: 0xa9a8a4, beam: 0xacaba7, slab: 0xb9b8b4, stair: 0xb0afab, parapet: 0xb3b2ae,
-  "block-white": 0xf6f4ef, "block-black": 0x626367, facade: 0xe9e4da, window: 0x5d7f98, door: 0x7a5a40,
+  "block-white": 0xf6f4ef, "block-black": 0x626367, facade: 0xe9e4da, window: 0x4a4e52, door: 0x7a5a40,
 };
 
 /* surface: 0 plain, 1 cast concrete, 2 white block 60 x 20, 3 white block 60 x 25, 4 black block 40 x 20.
@@ -61,11 +65,11 @@ const SURFACE = `
     if (kind < 1.5) {
       float cloud = noise3(p * 1.1) * .5 + noise3(p * 3.7 + 7.) * .32 + noise3(p * 13. + 3.) * .18;
       float streak = noise3(vec3(u * 5., p.y * .35, 2.)) - .5;
-      float tone = 1. + (cloud - .5) * .42 + streak * .1 * upright + fine * .16;
-      float hole = grain > 0. ? smoothstep(.8, .86, noise3(p * 42. + 11.)) * grain : 0.;
+      float tone = 1. + (cloud - .5) * .32 + streak * .1 * upright + fine * .16;
+      float hole = grain > 0. ? smoothstep(.8, .88, noise3(p * 105. + 11.)) * grain : 0.;
       float board = max(seam(v, 1.22, .008, px), seam(u, 2.44, .008, px)) * upright;
-      bump = fine * .0012 - hole * .003 - board * .002;
-      return base * tone * (1. - hole * .3) * (1. - board * .4);
+      bump = fine * .0008 - hole * .0007 - board * .002;
+      return base * tone * (1. - hole * .35) * (1. - board * .4);
     }
     bool black = kind > 3.5;
     vec2 size = black ? vec2(.4, .2) : vec2(.6, kind > 2.5 ? .25 : .2);
@@ -87,6 +91,15 @@ const SURFACE = `
     return normalize(abs(det) * n - g);
   }`;
 
+const DAYLIGHT = `
+  uniform float uLit, uSunLit, uExposure, uTop; uniform highp sampler3D uAround, uToward; uniform vec3 uLow, uSpan;
+  vec3 daylight(vec3 p, vec3 n){
+    vec3 q = (p + n * .33 - uLow) / uSpan, a = texture(uAround, q).rgb, d = texture(uToward, q).rgb * 2. - 1.;
+    return a * a * uTop * max(.26, 1. + 1.7 * dot(d, n));
+  }
+  /* highlights roll off slowly, so sun on white block keeps its joints */
+  vec3 expose(vec3 c){ c *= uExposure; return c * (1. + c / 70.) / (1. + c); }`;
+
 export const DISCIPLINE = {
   concrete: ["raft", "footing", "neck", "column", "wall", "beam", "slab", "stair", "parapet"],
   rebar: ["rebar"],
@@ -99,9 +112,9 @@ export function webglAvailable() {
 }
 
 export class Building {
-  constructor(canvas, { shadows = true, maxDpr = 2, edge = 0x000000, edgeOpacity = .28 } = {}) {
+  constructor(canvas, { shadows = true, fine = false, maxDpr = 2, edge = 0x000000, edgeOpacity = .28 } = {}) {
     this.canvas = canvas;
-    this.maxDpr = maxDpr;
+    this.maxDpr = maxDpr; this.fine = fine;               // fine: sharper shadows, for views from inside
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
     this.renderer.shadowMap.enabled = shadows;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -110,6 +123,7 @@ export class Building {
     this.camera = new THREE.PerspectiveCamera(28, 1, 1, 400);
     this.sky = new THREE.HemisphereLight(0xffffff, 0x77736c, 1.55);
     this.sun = new THREE.DirectionalLight(0xfff6ea, 2.3);
+    this.sun.castShadow = shadows;
     this.scene.add(this.sky, this.sun, this.sun.target);
     this.uniforms = {
       uState: { value: null }, uTint: { value: null },
@@ -117,11 +131,15 @@ export class Building {
       uCutFill: { value: new THREE.Color(0x2a2a2c) },
       uRed: { value: new THREE.Color(RED) },
       uGhost: { value: .4 },                                  // outline strength of ghosted elements
+      uLit: { value: 0 }, uSunLit: { value: 1 }, uExposure: { value: 1 }, uTop: { value: 1 },
+      uAround: { value: null }, uToward: { value: null }, uLow: { value: new THREE.Vector3() }, uSpan: { value: new THREE.Vector3(1, 1, 1) },
+      uSky: { value: 0 },
     };
     this.solidMaterial = this.patch(new THREE.MeshLambertMaterial({
       flatShading: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }));
     this.edgeMaterial = this.patch(new THREE.LineBasicMaterial({ color: edge, transparent: true, opacity: edgeOpacity, depthWrite: false }));
     this.depthMaterial = this.patch(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }));
+    this.glassMaterial = this.patch(new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, transparent: true, depthWrite: false }));
     this.solids = [];
     this.dirty = true;
   }
@@ -166,6 +184,7 @@ export class Building {
       o.matrixWorld.decompose(o.position, o.quaternion, o.scale);
       o.frustumCulled = false;
       if (o.isLineSegments) { o.material = this.edgeMaterial; o.renderOrder = 1; }
+      else if (o.name === "glass") { o.material = this.glassMaterial; o.renderOrder = 2; this.solids.push(this.indexSolid(o)); }
       else {
         o.material = this.solidMaterial; o.customDepthMaterial = this.depthMaterial;
         o.castShadow = o.receiveShadow = this.renderer.shadowMap.enabled;
@@ -178,7 +197,7 @@ export class Building {
   }
 
   patch(material) {
-    const textured = material.isMeshLambertMaterial;
+    const textured = material.isMeshLambertMaterial, glass = material.isMeshBasicMaterial;
     material.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, this.uniforms);
       shader.vertexShader = shader.vertexShader
@@ -186,6 +205,8 @@ export class Building {
           attribute float _eid; uniform sampler2D uState; uniform sampler2D uTint;
           varying vec4 vState; varying vec3 vTint; varying vec3 vPlace;
           ${textured ? "flat varying float vSurface; varying vec3 vFace;" : ""}`)
+        // the files carry no normals (faces are flat); shadow lookups still need one
+        .replace("#include <beginnormal_vertex>", "vec3 objectNormal = vec3(0., 1., 0.);")
         .replace("#include <begin_vertex>", `#include <begin_vertex>
           int eid = int(_eid + .5); ivec2 cell = ivec2(eid % ${TEX_W}, eid / ${TEX_W});
           vState = texelFetch(uState, cell, 0); vTint = texelFetch(uTint, cell, 0).rgb;
@@ -197,7 +218,7 @@ export class Building {
           uniform vec4 uCut; uniform vec3 uCutFill; uniform vec3 uRed; uniform float uGhost;
           varying vec4 vState; varying vec3 vTint; varying vec3 vPlace;
           float screenDoor(vec2 p){ return fract(52.9829189 * fract(dot(floor(p), vec2(.06711056, .00583715)))); }
-          ${textured ? SURFACE : ""}`)
+          ${textured ? SURFACE + DAYLIGHT : ""}`)
         .replace("#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>
           if (dot(vPlace, uCut.xyz) > uCut.w) discard;
           if (vState.x${material.isLineBasicMaterial ? "" : " * (1. - vState.w)"} <= screenDoor(gl_FragCoord.xy)) discard;`);
@@ -205,11 +226,24 @@ export class Building {
       if (material.isLineBasicMaterial) {
         shader.fragmentShader = shader.fragmentShader.replace("#include <color_fragment>", "diffuseColor.a *= mix(1., uGhost, vState.w);");
       }
+      // clear from inside and face on, sky-coloured at a slant and from outside
+      if (glass) {
+        shader.fragmentShader = shader.fragmentShader.replace("#include <color_fragment>", `
+          vec3 look = normalize(vPlace - cameraPosition), pane = normalize(cross(dFdx(vPlace), dFdy(vPlace)));
+          float slant = pow(1. - abs(dot(look, pane)), 4.);
+          vec3 seen = reflect(look, pane);
+          diffuseColor.rgb = mix(mix(vec3(.62, .7, .76), vec3(.24, .4, .6), smoothstep(-.05, .7, seen.y)), uRed, vState.z);
+          diffuseColor.a = max(mix(.3, .92, slant), vState.z * .7);`);
+      }
       if (textured) {
         shader.fragmentShader = shader.fragmentShader
           .replace("#include <color_fragment>", "diffuseColor.rgb = surface(mix(vTint, uRed, vState.z));")
           .replace("#include <normal_fragment_maps>", "normal = relief(normal, -vViewPosition);")
-          .replace("#include <opaque_fragment>", `if (!gl_FrontFacing && uCut.w < 1e5) outgoingLight = mix(uCutFill, uRed, vState.z);
+          .replace("#include <opaque_fragment>", `if (uLit > 0.) {
+            vec3 side = inverseTransformDirection(normal, viewMatrix);
+            outgoingLight = mix(outgoingLight, expose(reflectedLight.directDiffuse * uSunLit + diffuseColor.rgb * daylight(vFace, side)), uLit);
+          }
+          if (!gl_FrontFacing && uCut.w < 1e5) outgoingLight = mix(uCutFill, uRed, vState.z);
           #include <opaque_fragment>`);
       }
     };
@@ -229,6 +263,85 @@ export class Building {
       for (let k = 0; k < 3; k++) { p.tri.push(index[i + k]); p.box.expandByPoint(v.fromArray(xyz, index[i + k] * 3)); }
     }
     return { xyz, parts };
+  }
+
+  /* baked daylight and the walking data next to it: walk.json, light.bin, nav.bin */
+  async loadWalk() {
+    const data = await fetch(this.base + "walk.json").then((r) => { if (!r.ok) throw new Error("walk.json " + r.status); return r.json(); });
+    const unpack = async (name) => new Uint8Array(await new Response((await fetch(this.base + name)).body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
+    const [light, nav] = await Promise.all([unpack("light.bin"), unpack("nav.bin")]);
+    const [w, h, d] = data.light.size, n = w * h * d, u = this.uniforms;
+    const volume = (first) => {
+      const rgba = new Uint8Array(n * 4);
+      for (let c = 0; c < 3; c++) for (let i = 0, from = (first + c) * n; i < n; i++) rgba[i * 4 + c] = light[from + i];
+      const t = new THREE.Data3DTexture(rgba, w, h, d);
+      t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true;
+      return t;
+    };
+    u.uAround.value = volume(0); u.uToward.value = volume(3); u.uTop.value = data.light.top;
+    u.uSpan.value.set(w, h, d).multiplyScalar(data.light.step);
+    u.uLow.value.fromArray(data.light.low).addScalar(-data.light.step / 2);
+    data.around = light; data.nav.floor = nav;
+    this.surroundings();
+    return this.walk = data;
+  }
+
+  /* open ground and sky, for views from eye level. Neighbouring plots are not in the model, so none are shown. */
+  surroundings() {
+    const { min, max } = this.box, far = 400, u = this.uniforms;
+    const shape = new THREE.Shape([[-far, -far], [far, -far], [far, far], [-far, far]].map((p) => new THREE.Vector2(...p)));
+    shape.holes.push(new THREE.Path([[min.x, -min.z], [min.x, -max.z], [max.x, -max.z], [max.x, -min.z]].map((p) => new THREE.Vector2(...p))));
+    const paving = new THREE.MeshLambertMaterial({ color: 0xb9ab97, transparent: true });
+    paving.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, u);
+      shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nflat varying float vSurface; varying vec3 vFace;")
+        .replace("#include <begin_vertex>", "#include <begin_vertex>\nvSurface = 0.; vFace = (modelMatrix * vec4(transformed, 1.)).xyz;");
+      shader.fragmentShader = shader.fragmentShader.replace("#include <common>", `#include <common>\nuniform float uSky; ${SURFACE + DAYLIGHT}`)
+        .replace("#include <color_fragment>", `
+          float px = max(length(dFdx(vFace)), length(dFdy(vFace)));
+          float joint = max(seam(vFace.x, .6, .008, px), seam(vFace.z, .6, .008, px));
+          diffuseColor.rgb *= (.86 + .28 * noise3(vFace * .7)) * (1. - .45 * joint) * (.93 + .14 * hash3(vec3(floor(vFace.xz / .6), 1.)) * (1. - smoothstep(.1, .4, px)));`)
+        .replace("#include <opaque_fragment>", `
+          float away = length(vFace.xz - uLow.xz - uSpan.xz * .5);
+          vec3 open = vec3(.95, 1., 1.08), near = daylight(vFace + vec3(0., .1, 0.), vec3(0., 1., 0.));
+          vec3 around = mix(near, open, smoothstep(9., 15., away));
+          outgoingLight = expose(reflectedLight.directDiffuse * uSunLit + diffuseColor.rgb * around);
+          outgoingLight = mix(outgoingLight, vec3(.72, .77, .8), smoothstep(30., 260., away));
+          diffuseColor.a = uSky;
+          #include <opaque_fragment>`);
+    };
+    this.paving = new THREE.Mesh(new THREE.ShapeGeometry(shape).rotateX(-Math.PI / 2), paving);
+    this.paving.position.y = -.015; this.paving.receiveShadow = true; this.paving.renderOrder = -1;
+    this.dome = new THREE.Mesh(new THREE.SphereGeometry(380, 32, 24), new THREE.ShaderMaterial({
+      side: THREE.BackSide, transparent: true, depthWrite: false, uniforms: { uSky: u.uSky, uSunAt: { value: this.sun.position.clone().sub(this.center).normalize() } },
+      vertexShader: "varying vec3 vWay; void main(){ vWay = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
+      fragmentShader: `uniform float uSky; uniform vec3 uSunAt; varying vec3 vWay;
+        void main(){
+          vec3 d = normalize(vWay); float up = max(d.y, 0.), s = max(dot(d, uSunAt), 0.);
+          vec3 c = mix(vec3(.72, .77, .8), vec3(.17, .34, .6), pow(up, .55)) + vec3(1., .86, .66) * (pow(s, 6.) * .12 + pow(s, 90.) * .3);
+          gl_FragColor = vec4(c, uSky);
+          #include <colorspace_fragment>
+        }` }));
+    this.dome.renderOrder = -2; this.dome.position.copy(this.center);
+    this.scene.add(this.dome, this.paving);
+    this.setDaylight(0, 0);
+  }
+
+  /* lit: 0 studio light, 1 baked daylight. sky: how far the ground and sky have faded in. */
+  setDaylight(lit, sky) {
+    if (!this.walk && !this.dome) return;
+    const u = this.uniforms;
+    u.uLit.value = lit; u.uSky.value = sky;
+    u.uSunLit.value = 2.3 * Math.PI / this.sun.intensity;                 // a little under the 3.4 of the bake, to keep detail in the sun
+    this.dome.visible = this.paving.visible = sky > .001;
+  }
+
+  /* brightness of the baked daylight at a point, for the eye to adapt to */
+  brightness(p) {
+    const { size: [w, h, d], low, step, top } = this.walk.light, n = w * h * d, a = this.walk.around;
+    const at = [p.x, p.y, p.z].map((v, k) => Math.min([w, h, d][k] - 1, Math.max(0, Math.round((v - low[k]) / step))));
+    const i = at[0] + w * (at[1] + h * at[2]), sq = (c) => (a[c * n + i] / 255) ** 2 * top;
+    return .3 * sq(0) + .6 * sq(1) + .1 * sq(2);
   }
 
   elementBox(i) {
@@ -269,14 +382,14 @@ export class Building {
   touch(shadows) { this.dirty = true; if (shadows) this.changed = true; }
 
   setSun(azimuth = -2.35, height = .95) {
-    const r = this.radius * 2.2, s = this.radius * 1.25, cam = this.sun.shadow.camera;
+    const r = this.radius * 2.2, s = this.radius * 1.25, cam = this.sun.shadow.camera, away = r * Math.hypot(1, height);
     this.sun.target.position.copy(this.center);
     this.sun.position.set(Math.cos(azimuth) * r, r * height, -Math.sin(azimuth) * r).add(this.center);
-    Object.assign(cam, { left: -s, right: s, top: s, bottom: -s, near: 1, far: r * 3 });
+    Object.assign(cam, { left: -s, right: s, top: s, bottom: -s, near: Math.max(1, away - s), far: away + s });
     cam.updateProjectionMatrix();
-    const size = Math.min(innerWidth, innerHeight) < 700 ? 1024 : 2048;
+    const small = Math.min(innerWidth, innerHeight) < 700, size = Math.min(this.renderer.capabilities.maxTextureSize, (small ? 1024 : 2048) * (this.fine ? 2 : 1));
     this.sun.shadow.mapSize.set(size, size);
-    this.sun.shadow.bias = -.0004; this.sun.shadow.normalBias = .03;
+    this.sun.shadow.bias = -.0005; this.sun.shadow.normalBias = .02;
     this.sun.shadow.radius = 3;
   }
 

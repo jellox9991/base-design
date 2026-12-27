@@ -9,7 +9,8 @@
           masonry.glb       block walls
           openings.glb      windows, doors and facade trim
 
-   Each GLB holds one mesh of triangles and one of outline edges. Every vertex carries
+   Each GLB holds one mesh of triangles and one of outline edges; window panes get a third, so
+   the page can draw them as glass. Every vertex carries
    the index of its element in _EID, so the page can move, hide or tint an element
    without a draw call of its own.
 
@@ -77,6 +78,18 @@ function weld(soup) {
   return { pos, tri, edges };
 }
 
+/* window panes: faces square to a thin window, away from its two outer planes (same rule as bake_walk.py) */
+function paneTest({ pos, tri }) {
+  const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
+  pos.forEach((v, i) => { lo[i % 3] = Math.min(lo[i % 3], v); hi[i % 3] = Math.max(hi[i % 3], v); });
+  const size = lo.map((v, k) => hi[k] - v), axis = size.indexOf(Math.min(...size));
+  if (size[axis] > .1) return () => false;
+  return (t) => t.every((v) => {
+    const at = pos[v * 3 + axis];
+    return Math.abs(at - pos[t[0] * 3 + axis]) < 1e-4 && at > lo[axis] + .004 && at < hi[axis] - .004;
+  });
+}
+
 await MeshoptEncoder.ready;
 const io = new NodeIO().registerExtensions([EXTMeshoptCompression, KHRMeshQuantization])
   .registerDependencies({ "meshopt.encoder": MeshoptEncoder, "meshopt.decoder": MeshoptDecoder });
@@ -84,13 +97,17 @@ const io = new NodeIO().registerExtensions([EXTMeshoptCompression, KHRMeshQuanti
 const files = {};
 for (const [name, cats] of Object.entries(GROUPS)) {
   const doc = new Document(), buffer = doc.createBuffer(), scene = doc.createScene();
-  const solid = { pos: [], eid: [], index: [] }, line = { pos: [], eid: [], index: [] };
+  const solid = { pos: [], eid: [], index: [] }, glass = { pos: [], eid: [], index: [] }, line = { pos: [], eid: [], index: [] };
   elements.forEach((e, eid) => {
     if (!cats.includes(e.cat)) return;
-    const w = weld(geometry[e.id]), base = solid.pos.length / 3;
-    solid.pos.push(...w.pos);
-    for (let i = 0; i < w.pos.length / 3; i++) solid.eid.push(eid);
-    for (const t of w.tri) solid.index.push(...t.map((v) => v + base));
+    const w = weld(geometry[e.id]), pane = e.cat === "window" ? paneTest(w) : () => false;
+    for (const [part, tris] of [[solid, w.tri.filter((t) => !pane(t))], [glass, w.tri.filter(pane)]]) {
+      if (!tris.length) continue;
+      const base = part.pos.length / 3;
+      part.pos.push(...w.pos);
+      for (let i = 0; i < w.pos.length / 3; i++) part.eid.push(eid);
+      for (const t of tris) part.index.push(...t.map((v) => v + base));
+    }
     if (e.cat === "door") return;
     const seen = new Map();
     for (const edge of w.edges) for (const v of edge) {
@@ -99,7 +116,8 @@ for (const [name, cats] of Object.entries(GROUPS)) {
     }
   });
   if (!solid.index.length) continue;
-  for (const [part, g, mode] of [["solid", solid, Primitive.Mode.TRIANGLES], ["edges", line, Primitive.Mode.LINES]]) {
+  for (const [part, g, mode] of [["solid", solid, Primitive.Mode.TRIANGLES], ["edges", line, Primitive.Mode.LINES], ["glass", glass, Primitive.Mode.TRIANGLES]]) {
+    if (!g.index.length) continue;
     const accessor = (type, array) => doc.createAccessor().setBuffer(buffer).setType(type).setArray(array);
     const prim = doc.createPrimitive().setMode(mode).setIndices(accessor("SCALAR", new Uint32Array(g.index)))
       .setAttribute("POSITION", accessor("VEC3", new Float32Array(g.pos)))
@@ -109,7 +127,7 @@ for (const [name, cats] of Object.entries(GROUPS)) {
   await doc.transform(meshopt({ encoder: MeshoptEncoder, level: "medium", quantizePosition: 16 }));
   const file = path.join(out, name + ".glb");
   await io.write(file, doc);
-  files[name] = { file: name + ".glb", bytes: statSync(file).size, triangles: solid.index.length / 3 };
+  files[name] = { file: name + ".glb", bytes: statSync(file).size, triangles: (solid.index.length + glass.index.length) / 3 };
 }
 
 function centre(soup) {

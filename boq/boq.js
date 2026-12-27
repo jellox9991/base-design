@@ -275,6 +275,8 @@ function ascentFrame(){
 }
 
 /* ---------- 4. projects + modal ---------- */
+/* towers were rendered upright and take two rows (tools/render_projects.py) */
+var TALL = { "005":1, "011":1, "019":1, "021":1 };
 var filter = "all", sortKey = "concrete", list = [];
 function sorted(){
   var a = P.slice();
@@ -294,40 +296,13 @@ function renderCards(){
   list = sorted().filter(function(p){ return filter === "all" || p.kind === filter; });
   grid.innerHTML = list.map(function(p, i){
     var tx = t(p);
-    return '<article class="card" data-i="'+i+'" tabindex="0" role="button" aria-label="'+tx.name+'">'+
-      '<div class="card-top"><span><b>'+p.no+'</b> · '+KIND[p.kind][LANG]+(p.kasra ? ' · '+l("kasra") : '')+'</span><span>'+p.source+'</span></div>'+
-      '<span class="card-arrow" aria-hidden="true">'+(LANG==="ar"?"↖":"↗")+'</span>'+
-      '<div class="card-art"><canvas></canvas></div>'+
-      '<h3>'+tx.name+'</h3><p class="place">'+tx.place+' · '+floorsOf(p)+'</p>'+
-      '<div class="card-q">'+
-        '<div><small>'+l("conc")+'</small>'+(p.concrete!=null ? '<b>'+fmt(Math.round(p.concrete))+'</b><em>'+l("m3")+'</em>' : '<b class="na">'+l("na")+'</b>')+'</div>'+
-        '<div><small>'+l("steel")+'</small>'+(p.steel!=null ? '<b>'+fmt(p.steel,1)+'</b><em>'+l("t")+'</em>' : '<b class="na">'+l("na")+'</b>')+'</div>'+
-      '</div></article>';
+    return '<a class="work'+(TALL[p.no] ? " tall" : "")+'" href="#'+p.no+'" data-i="'+i+'">'+
+      '<img src="assets/img/work/'+p.no+'.webp" loading="lazy" width="'+(TALL[p.no] ? 1000 : 1200)+'" height="'+(TALL[p.no] ? 1500 : 900)+'" alt="">'+
+      '<h3>'+tx.name+'</h3><p>'+KIND[p.kind][LANG]+' · '+tx.place+' · '+floorsOf(p)+'</p></a>';
   }).join("");
-  cardArt = $$(".card", grid).map(function(el, i){
-    var c = { el:el, cv:$("canvas", el), p:list[i], view:null, inview:false };
-    el.addEventListener("pointermove", function(e){
-      var r = el.getBoundingClientRect();
-      el.style.setProperty("--mx", (e.clientX - r.left) + "px"); el.style.setProperty("--my", (e.clientY - r.top) + "px");
-    });
-    el.addEventListener("click", function(){ openModal(i); });
-    el.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); openModal(i); } });
-    io.observe(el);
-    return c;
-  });
-}
-function cardsFrame(){
-  var budget = 2400;                                  /* elements per frame across all cards */
-  cardArt.forEach(function(c){
-    if(!c.inview || budget <= 0) return;
-    if(!c.view){
-      var M = MODELS[c.p.no];
-      if(!M){ getModel(c.p.no, function(){}); return; }
-      c.view = new View(c.cv, M, { rot:-0.62, viewport:true, cx:.47, cy:.54, pad:.1 });
-    }
-    if(c.view.done()) return;
-    var step = REDUCED ? 1e9 : Math.max(6, Math.ceil(c.view.list.length/55));
-    var before = c.view.i; c.view.drawTo(c.view.i + step); budget -= c.view.i - before;
+  cardArt = $$(".work", grid).map(function(el, i){
+    el.addEventListener("click", function(e){ e.preventDefault(); openModal(i); });
+    return { el:el };
   });
 }
 
@@ -368,8 +343,7 @@ function stepModal(d){ if(!list.length) return; modalIdx = (modalIdx + d + list.
 /* ---------- 5. gallery, totals, start ---------- */
 var io = new IntersectionObserver(function(ents){
   ents.forEach(function(e){
-    var el = e.target, c = cardArt.filter(function(x){ return x.el === el; })[0];
-    if(c){ c.inview = e.isIntersecting; if(c.inview) getModel(c.p.no, function(){}); }
+    var el = e.target;
     if(e.isIntersecting) el.classList.add("in");
   });
 }, { rootMargin:"0px 0px -8% 0px", threshold:.08 });
@@ -393,7 +367,7 @@ function onScroll(){
 
 function frame(now){
   if(asc.visible) ascentFrame(now);
-  cardsFrame(); modalFrame();
+  modalFrame();
   requestAnimationFrame(frame);
 }
 
@@ -420,7 +394,7 @@ function wire(){
   window.addEventListener("resize", function(){
     if(innerWidth === lastW) return;                  // a phone's address bar sliding away
     lastW = innerWidth; clearTimeout(rz);
-    rz = setTimeout(function(){ cardArt.forEach(function(c){ c.view = null; }); asc.view = null; modal.view = null; onScroll(); }, 200);
+    rz = setTimeout(function(){ asc.view = null; modal.view = null; onScroll(); }, 200);
   });
 }
 

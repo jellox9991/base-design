@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title data-title-en="BASE Design Kuwait | BIM and quantities" data-title-ar="BASE Design الكويت | نمذجة BIM وحصر كميات">BASE Design Kuwait | BIM and quantities</title>
-<meta name="description" content="BASE BOQ: concrete, reinforcement and blockwork quantities measured from coordinated Revit models — towers, villas, chalets and commercial work across Kuwait.">
+<title data-title-en="BASE Design Kuwait | BIM modelling and coordination" data-title-ar="BASE Design الكويت | نمذجة وتنسيق BIM">BASE Design Kuwait | BIM modelling and coordination</title>
+<meta name="description" content="BIM modelling and coordination in Kuwait: Revit models of villas, buildings and towers, coordinated in one model, with quantities taken from it.">
 <meta name="theme-color" content="#0a0a0b">
 <meta property="og:type" content="website">
-<meta property="og:title" content="BASE BOQ — Model-Based Quantities">
-<meta property="og:description" content="Every cubic metre and every bar, measured from the model. Towers, villas and chalets across Kuwait.">
+<meta property="og:title" content="BASE | BIM modelling and coordination">
+<meta property="og:description" content="BIM modelling and coordination in Kuwait: Revit models of villas, buildings and towers, coordinated in one model, with quantities taken from it.">
 <meta property="og:url" content="https://jellox9991.github.io/base-design/">
 <meta property="og:image" content="https://jellox9991.github.io/base-design/assets/img/brand/og-boq.jpg">
 <meta property="og:image:width" content="1200">
@@ -17,8 +17,8 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="ar_KW">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="BASE BOQ — Model-Based Quantities">
-<meta name="twitter:description" content="Every cubic metre and every bar, measured from the Revit model. 19 projects across Kuwait.">
+<meta name="twitter:title" content="BASE | BIM modelling and coordination">
+<meta name="twitter:description" content="BIM modelling and coordination in Kuwait: Revit models of villas, buildings and towers, coordinated in one model, with quantities taken from it.">
 <meta name="twitter:image" content="https://jellox9991.github.io/base-design/assets/img/brand/og-boq.jpg">
 <link rel="canonical" href="https://jellox9991.github.io/base-design/">
 <link rel="icon" href="assets/img/brand/favicon.svg" type="image/svg+xml">
@@ -27,7 +27,6 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@200..600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css">
 <link rel="stylesheet" href="boq/boq.css">
-<link rel="preload" href="assets/models/villa-01/model.json" as="fetch" crossorigin>
 <script type="importmap">{ "imports": { "three": "./assets/vendor/three/three.module.min.js" } }</script>
 </head>
 <body>
@@ -36,12 +35,10 @@
 <header class="nav" id="nav">
   <a class="nav-brand" href="./"><img src="assets/img/brand/logo.png" alt="BASE Architecture &amp; Interior Design" width="112" height="28"></a>
   <nav class="nav-links" id="menu" aria-label="Main">
-    <a href="#method" data-en="Method" data-ar="المنهج">Method</a>
+    <a href="#projects" data-en="Projects" data-ar="المشاريع">Projects</a>
+    <a href="walk/" data-en="Walkthrough" data-ar="الجولة">Walkthrough</a>
     <a href="viewer/" data-en="3D model" data-ar="النموذج">3D model</a>
     <a href="#services" data-en="Services" data-ar="الخدمات">Services</a>
-    <a href="#ascent" data-en="Walkthrough" data-ar="الجولة">Walkthrough</a>
-    <a href="#projects" data-en="Projects" data-ar="المشاريع">Projects</a>
-    <a href="boq/villa/" data-en="Villa sample" data-ar="عينة فيلا">Villa sample</a>
     <a href="#contact" data-en="Contact" data-ar="تواصل">Contact</a>
   </nav>
   <button class="lang" type="button">عربي</button>
@@ -49,25 +46,67 @@
 </header>
 
 <main id="main">
-<!-- ============ STORY: hero, construction, BOQ share one 3D canvas (js/story.js) ============ -->
+<!-- ============ OPENING PICTURE ============ -->
+<section class="cover" id="top">
+  <picture><source media="(max-aspect-ratio:4/5)" srcset="assets/img/villa/hero-phone.webp"><img src="assets/img/villa/hero.webp" width="2400" height="1350" alt="Residential villa in Kuwait, rendered from its Revit model" fetchpriority="high"></picture>
+  <div class="cover-text wrap">
+    <h1 data-en="BIM modelling and coordination" data-ar="نمذجة وتنسيق BIM">BIM modelling and coordination</h1>
+    <p class="lede" data-en="Villas, buildings and towers in Kuwait, modelled in Revit from your drawings and coordinated in one model." data-ar="فلل وعمارات وأبراج في الكويت، تُنمذج في ريفيت من مخططاتك وتُنسَّق في نموذج واحد.">Villas, buildings and towers in Kuwait, modelled in Revit from your drawings and coordinated in one model.</p>
+    <div class="cta">
+      <a class="btn btn-red" href="#contact" data-en="Send your drawings" data-ar="أرسل مخططاتك">Send your drawings</a>
+      <a class="btn btn-line" href="walk/" data-en="Walk through this villa" data-ar="تجوّل في هذه الفيلا">Walk through this villa</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROJECTS ============ -->
+<section class="projects" id="projects">
+  <div class="head wrap">
+    <h2 class="title" data-en="Projects" data-ar="المشاريع">Projects</h2>
+    <div class="toolbar">
+      <div class="filters" role="tablist" id="filters">
+        <button class="on" data-f="all" data-en="All" data-ar="الكل">All</button>
+        <button data-f="tower" data-en="Towers" data-ar="أبراج">Towers</button>
+        <button data-f="villa" data-en="Villas" data-ar="فلل">Villas</button>
+        <button data-f="chalet" data-en="Chalets" data-ar="شاليهات">Chalets</button>
+        <button data-f="commercial" data-en="Commercial" data-ar="تجاري">Commercial</button>
+      </div>
+      <label class="sort">
+        <span data-en="Sort" data-ar="ترتيب">Sort</span>
+        <select id="sort">
+          <option value="concrete" data-en="Concrete" data-ar="الخرسانة">Concrete</option>
+          <option value="steel" data-en="Steel" data-ar="الحديد">Steel</option>
+          <option value="levels" data-en="Storeys" data-ar="الأدوار">Storeys</option>
+          <option value="no" data-en="Project no." data-ar="رقم المشروع">Project no.</option>
+        </select>
+      </label>
+    </div>
+  </div>
+  <div class="works wrap" id="grid"></div>
+  <div class="wrap">
+    <dl class="totals">
+      <div><dt data-en="m³ concrete modelled" data-ar="م³ خرسانة منمذجة">m³ concrete modelled</dt><dd class="count" data-key="concrete">27,134</dd></div>
+      <div><dt data-en="t reinforcement placed" data-ar="طن حديد تسليح">t reinforcement placed</dt><dd class="count" data-key="steel">3,282</dd></div>
+      <div><dt data-en="projects measured" data-ar="مشروعاً مُقاساً">projects measured</dt><dd class="count" data-key="projects">19</dd></div>
+      <div><dt data-en="storeys modelled" data-ar="دوراً منمذجاً">storeys modelled</dt><dd class="count" data-key="levels">127</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- ============ STORY: construction, walk and BOQ share one 3D canvas (js/story.js) ============ -->
 <div class="story" id="story">
   <div class="stage" aria-hidden="true">
-    <picture><source media="(max-width:859px)" srcset="assets/img/story/hero-phone.webp"><img class="poster" src="assets/img/story/hero.webp" alt="" fetchpriority="high"></picture>
+    <picture><source media="(max-width:859px)" srcset="assets/img/story/hero-phone.webp"><img class="poster" src="assets/img/story/hero.webp" alt="" loading="lazy"></picture>
     <canvas id="storyCanvas"></canvas>
     <div class="hud" id="storyHud"><p id="storyLevel"></p><b class="num" id="storyTotal">0.0</b><span data-en="m³ of 763.18 placed" data-ar="م³ من أصل 763.18">m³ of 763.18 placed</span></div>
   </div>
 
-  <section class="hero wrap" id="top" data-chapter="hero">
-    <h1>
-      <span data-en="Every cubic metre," data-ar="كل متر مكعب،">Every cubic metre,</span>
-      <span class="bar" data-en="every bar," data-ar="كل سيخ،">every bar,</span>
-      <span data-en="measured from the model." data-ar="مقاس من النموذج.">measured from the model.</span>
-    </h1>
-    <p class="lede" data-en="BASE turns drawings into Revit models and bills of quantities for contractors, engineering offices and developers in Kuwait." data-ar="تحوّل BASE المخططات إلى نماذج ريفيت وجداول كميات للمقاولين والمكاتب الهندسية والمطورين في الكويت.">BASE turns drawings into Revit models and bills of quantities for contractors, engineering offices and developers in Kuwait.</p>
-    <div class="cta">
-      <a class="btn btn-red" href="#contact" data-en="Send your drawings" data-ar="أرسل مخططاتك">Send your drawings</a>
-      <a class="btn btn-line" href="viewer/" data-en="Open the 3D model" data-ar="افتح النموذج">Open the 3D model</a>
+  <section class="chapter wrap" data-chapter="hero" id="build">
+    <div>
+      <h2 class="title" data-en="One villa, built from its model" data-ar="فيلا واحدة، تُبنى من نموذجها">One villa, built from its model</h2>
+      <p data-en="Scroll to take it back to its footings and build it again, element by element, then walk inside." data-ar="مرّر لتعود إلى القواعد وتُبنى من جديد عنصراً بعد عنصر، ثم ادخلها.">Scroll to take it back to its footings and build it again, element by element, then walk inside.</p>
     </div>
+    <img class="photo" src="assets/img/story/openings.webp" width="1200" height="900" loading="lazy" alt="Finished villa model">
   </section>
 
   <article class="chapter wrap" data-chapter="foundations" id="method">
@@ -184,6 +223,14 @@
     <img class="photo" src="assets/img/story/openings.webp" width="1200" height="900" loading="lazy" alt="Finished villa model with doors, windows and facade">
   </article>
 
+  <section class="tour" id="walk" data-chapter="walk">
+    <div class="tour-bar wrap">
+      <div><h2 data-en="Walk through it" data-ar="تجوّل فيها">Walk through it</h2><p id="tourPlace" data-en="From the street to the roof terrace." data-ar="من الشارع إلى السطح.">From the street to the roof terrace.</p></div>
+      <a class="btn btn-red" href="walk/?free" data-en="Walk freely" data-ar="تجوّل بحرية">Walk freely</a>
+    </div>
+    <div class="tour-stills wrap"><img src="assets/img/walk/street.webp" width="1600" height="900" loading="lazy" alt="Villa from the street"><img src="assets/img/walk/hall.webp" width="1600" height="900" loading="lazy" alt="Ground floor hall"><img src="assets/img/walk/hall-stair.webp" width="1600" height="900" loading="lazy" alt="Hall and stair"><img src="assets/img/walk/first.webp" width="1600" height="900" loading="lazy" alt="First floor"><img src="assets/img/walk/second.webp" width="1600" height="900" loading="lazy" alt="Second floor"><img src="assets/img/walk/roof.webp" width="1600" height="900" loading="lazy" alt="Roof terrace"></div>
+  </section>
+
   <section class="boq wrap" id="boq" data-chapter="boq" aria-labelledby="boqTitle">
     <div>
       <h2 class="title" id="boqTitle" style="font-size:clamp(32px,3.4vw,52px)" data-en="Pick a row and see what it measures" data-ar="اختر بنداً وشاهد ما يقيسه">Pick a row and see what it measures</h2>
@@ -203,29 +250,30 @@
   </section>
 </div>
 
-<!-- ============ METHOD ============ -->
-<section class="light">
-  <div class="wrap">
-    <div class="head"><h2 class="title" data-en="From drawing to bill, in five moves." data-ar="من المخطط إلى الجدول، في خمس خطوات.">From drawing to bill, in five moves.</h2></div>
-    <ol class="steps">
-      <li><h3 data-en="Read the drawings" data-ar="قراءة المخططات">Read the drawings</h3><p data-en="DWG, vector PDF or scans. Grids, levels and schedules come out first, and every assumption is written down." data-ar="كاد أو PDF أو مسح ضوئي. نستخرج المحاور والمناسيب والجداول أولاً، ونكتب كل فرضية.">DWG, vector PDF or scans. Grids, levels and schedules come out first, and every assumption is written down.</p></li>
-      <li><h3 data-en="Build the concrete" data-ar="بناء الخرسانة">Build the concrete</h3><p data-en="Footings, raft, columns, walls, beams, slabs and stairs at true size, joined so nothing is counted twice." data-ar="القواعد واللبشة والأعمدة والجدران والجسور والبلاطات والأدراج بأبعادها الحقيقية ومربوطة، فلا يُحسب شيء مرتين.">Footings, raft, columns, walls, beams, slabs and stairs at true size, joined so nothing is counted twice.</p></li>
-      <li><h3 data-en="Place every bar" data-ar="وضع كل سيخ">Place every bar</h3><p data-en="Laps, cranks, starter bars and ties follow the structural details, checked so no bar sits outside its concrete." data-ar="الوصلات والتكسيح والأشاير والكانات حسب التفاصيل الإنشائية، مع فحص ألا يخرج أي سيخ من خرسانته.">Laps, cranks, starter bars and ties follow the structural details, checked so no bar sits outside its concrete.</p></li>
-      <li><h3 data-en="Schedule it" data-ar="جدولة الكميات">Schedule it</h3><p data-en="Concrete by element and floor, steel by diameter, blockwork by wall type. Bar bending to BS 8666." data-ar="الخرسانة حسب العنصر والدور، والحديد حسب القطر، والطابوق حسب نوع الجدار. تفريد الحديد حسب BS 8666.">Concrete by element and floor, steel by diameter, blockwork by wall type. Bar bending to BS 8666.</p></li>
-      <li><h3 data-en="Deliver the workbook" data-ar="تسليم ملف العميل">Deliver the workbook</h3><p data-en="A bilingual Excel and PDF, ready to print, with checks that tie every total back to the model." data-ar="ملف Excel وPDF ثنائي اللغة جاهز للطباعة، مع فحوص تربط كل مجموع بالنموذج.">A bilingual Excel and PDF, ready to print, with checks that tie every total back to the model.</p></li>
-    </ol>
-  </div>
-</section>
-
 <!-- ============ SERVICES ============ -->
 <section class="wrap" id="services">
   <div class="head">
-    <h2 class="title" data-en="Built for the people who price and build." data-ar="لمن يسعّر ولمن يبني.">Built for the people who price and build.</h2>
+    <h2 class="title" data-en="Services" data-ar="الخدمات">Services</h2>
   </div>
   <div class="offers">
-    <a href="services/boq.html"><h3 data-en="BOQ for contractors" data-ar="جداول كميات للمقاولين">BOQ for contractors</h3><p data-en="Concrete, steel and blockwork measured for tender and purchase, on buildings and towers as well as villas." data-ar="خرسانة وحديد وطابوق للمناقصة والشراء، للعمارات والأبراج والفلل.">Concrete, steel and blockwork measured for tender and purchase, on buildings and towers as well as villas.</p><svg viewBox="0 0 28 28" fill="none" stroke-width="1.6" aria-hidden="true"><path d="M4 14h19M15 6l8 8-8 8"/></svg></a>
-    <a href="services/bim.html"><h3 data-en="BIM for engineering offices" data-ar="نمذجة BIM للمكاتب الهندسية">BIM for engineering offices</h3><p data-en="Structural and architectural Revit models from your drawings, with reinforcement when you need it." data-ar="نماذج ريفيت إنشائية ومعمارية من مخططاتكم، مع التسليح عند الحاجة.">Structural and architectural Revit models from your drawings, with reinforcement when you need it.</p><svg viewBox="0 0 28 28" fill="none" stroke-width="1.6" aria-hidden="true"><path d="M4 14h19M15 6l8 8-8 8"/></svg></a>
+    <a href="services/bim.html"><h3 data-en="BIM modelling" data-ar="نمذجة BIM">BIM modelling</h3><p data-en="Structural and architectural Revit models from your drawings, with reinforcement when you need it." data-ar="نماذج ريفيت إنشائية ومعمارية من مخططاتكم، مع التسليح عند الحاجة.">Structural and architectural Revit models from your drawings, with reinforcement when you need it.</p><svg viewBox="0 0 28 28" fill="none" stroke-width="1.6" aria-hidden="true"><path d="M4 14h19M15 6l8 8-8 8"/></svg></a>
+    <a href="services/coordination.html"><h3 data-en="BIM coordination" data-ar="تنسيق BIM">BIM coordination</h3><p data-en="Structure, architecture and services brought into one model and checked against each other before site." data-ar="جمع الإنشائي والمعماري والخدمات في نموذج واحد ومراجعتها مع بعضها قبل التنفيذ.">Structure, architecture and services brought into one model and checked against each other before site.</p><svg viewBox="0 0 28 28" fill="none" stroke-width="1.6" aria-hidden="true"><path d="M4 14h19M15 6l8 8-8 8"/></svg></a>
+    <a href="services/boq.html"><h3 data-en="Quantities from the model" data-ar="كميات من النموذج">Quantities from the model</h3><p data-en="Concrete, steel and blockwork measured for tender and purchase, with every row tied to its elements." data-ar="خرسانة وحديد وطابوق للمناقصة والشراء، وكل بند مربوط بعناصره.">Concrete, steel and blockwork measured for tender and purchase, with every row tied to its elements.</p><svg viewBox="0 0 28 28" fill="none" stroke-width="1.6" aria-hidden="true"><path d="M4 14h19M15 6l8 8-8 8"/></svg></a>
     <a href="services/partner.html"><h3 data-en="Ongoing modelling for developers" data-ar="نمذجة مستمرة للمطورين">Ongoing modelling for developers</h3><p data-en="One team for repeated plots, revisions and new phases, working in the same model standard each time." data-ar="فريق واحد للقسائم المتكررة والتعديلات والمراحل الجديدة، بنفس معيار النمذجة كل مرة.">One team for repeated plots, revisions and new phases, working in the same model standard each time.</p><svg viewBox="0 0 28 28" fill="none" stroke-width="1.6" aria-hidden="true"><path d="M4 14h19M15 6l8 8-8 8"/></svg></a>
+  </div>
+</section>
+
+<!-- ============ METHOD ============ -->
+<section class="light" id="steps">
+  <div class="wrap">
+    <div class="head"><h2 class="title" data-en="From drawings to one model" data-ar="من المخططات إلى نموذج واحد">From drawings to one model</h2></div>
+    <ol class="steps">
+      <li><h3 data-en="Read the drawings" data-ar="قراءة المخططات">Read the drawings</h3><p data-en="DWG, vector PDF or scans. Grids, levels and schedules come out first, and every assumption is written down." data-ar="كاد أو PDF أو مسح ضوئي. نستخرج المحاور والمناسيب والجداول أولاً، ونكتب كل فرضية.">DWG, vector PDF or scans. Grids, levels and schedules come out first, and every assumption is written down.</p></li>
+      <li><h3 data-en="Model the structure" data-ar="نمذجة الإنشائي">Model the structure</h3><p data-en="Footings, raft, columns, walls, beams, slabs and stairs at true size, joined so nothing is counted twice." data-ar="القواعد واللبشة والأعمدة والجدران والجسور والبلاطات والأدراج بأبعادها الحقيقية ومربوطة، فلا يُحسب شيء مرتين.">Footings, raft, columns, walls, beams, slabs and stairs at true size, joined so nothing is counted twice.</p></li>
+      <li><h3 data-en="Add the architecture" data-ar="إضافة المعماري">Add the architecture</h3><p data-en="Block walls by type, doors, windows and facade, with openings cut where they really are." data-ar="جدران الطابوق حسب النوع والأبواب والنوافذ والواجهة، مع الفتحات في أماكنها الحقيقية.">Block walls by type, doors, windows and facade, with openings cut where they really are.</p></li>
+      <li><h3 data-en="Coordinate" data-ar="التنسيق">Coordinate</h3><p data-en="Disciplines are checked against each other, and each conflict goes back to you with its location and the elements involved." data-ar="تُراجع التخصصات مع بعضها، ويعود إليك كل تعارض مع موقعه والعناصر المعنية.">Disciplines are checked against each other, and each conflict goes back to you with its location and the elements involved.</p></li>
+      <li><h3 data-en="Deliver" data-ar="التسليم">Deliver</h3><p data-en="The Revit model in your version, with schedules and a bilingual BOQ when they are in the scope." data-ar="نموذج ريفيت بإصدارك، مع الجداول وجدول كميات ثنائي اللغة إذا كانت ضمن النطاق.">The Revit model in your version, with schedules and a bilingual BOQ when they are in the scope.</p></li>
+    </ol>
   </div>
 </section>
 
@@ -249,42 +297,10 @@
   </div>
 </section>
 
-<!-- ============ PROJECTS ============ -->
-<section class="projects" id="projects">
-  <div class="head wrap">
-    <h2 class="title" data-en="Projects measured." data-ar="مشاريع مُقاسة.">Projects measured.</h2>
-    <dl class="totals">
-      <div><dt data-en="m³ concrete modelled" data-ar="م³ خرسانة منمذجة">m³ concrete modelled</dt><dd class="count" data-key="concrete">27,134</dd></div>
-      <div><dt data-en="t reinforcement placed" data-ar="طن حديد تسليح">t reinforcement placed</dt><dd class="count" data-key="steel">3,282</dd></div>
-      <div><dt data-en="projects measured" data-ar="مشروعاً مُقاساً">projects measured</dt><dd class="count" data-key="projects">19</dd></div>
-      <div><dt data-en="storeys modelled" data-ar="دوراً منمذجاً">storeys modelled</dt><dd class="count" data-key="levels">127</dd></div>
-    </dl>
-    <div class="toolbar">
-      <div class="filters" role="tablist" id="filters">
-        <button class="on" data-f="all" data-en="All" data-ar="الكل">All</button>
-        <button data-f="tower" data-en="Towers" data-ar="أبراج">Towers</button>
-        <button data-f="villa" data-en="Villas" data-ar="فلل">Villas</button>
-        <button data-f="chalet" data-en="Chalets" data-ar="شاليهات">Chalets</button>
-        <button data-f="commercial" data-en="Commercial" data-ar="تجاري">Commercial</button>
-      </div>
-      <label class="sort">
-        <span data-en="Sort" data-ar="ترتيب">Sort</span>
-        <select id="sort">
-          <option value="concrete" data-en="Concrete" data-ar="الخرسانة">Concrete</option>
-          <option value="steel" data-en="Steel" data-ar="الحديد">Steel</option>
-          <option value="levels" data-en="Storeys" data-ar="الأدوار">Storeys</option>
-          <option value="no" data-en="Project no." data-ar="رقم المشروع">Project no.</option>
-        </select>
-      </label>
-    </div>
-  </div>
-  <div class="grid wrap" id="grid"></div>
-</section>
-
 <!-- ============ GALLERY ============ -->
 <section class="gallery" id="gallery">
   <div class="head wrap">
-    <h2 class="title" data-en="Detail you can price from." data-ar="تفاصيل يمكن التسعير منها.">Detail you can price from.</h2>
+    <h2 class="title" data-en="Inside the models" data-ar="داخل النماذج">Inside the models</h2>
   </div>
   <div class="reel" id="reel">
     <figure><img loading="lazy" src="assets/img/projects/boq-01-full.webp" alt="Revit rebar model"></figure>
@@ -299,7 +315,7 @@
 <!-- ============ CONTACT ============ -->
 <section class="contact wrap" id="contact">
   <div class="contact-side">
-    <h2 class="title" data-en="Send the drawings. Get the bill." data-ar="أرسل المخططات. استلم الجدول.">Send the drawings. Get the bill.</h2>
+    <h2 class="title" data-en="Send the drawings" data-ar="أرسل المخططات">Send the drawings</h2>
     <p class="lede" data-en="Tell us about the project and we reply with a price for that scope. Drawings can follow on WhatsApp or by email." data-ar="أخبرنا عن المشروع ونرد عليك بسعر لنفس النطاق. ويمكن إرسال المخططات على واتساب أو بالبريد.">Tell us about the project and we reply with a price for that scope. Drawings can follow on WhatsApp or by email.</p>
     <div class="cta"><a class="btn btn-red" data-wa href="https://wa.me/96597116574" target="_blank" rel="noopener" data-en="Message on WhatsApp" data-ar="راسلنا على واتساب">Message on WhatsApp</a></div>
     <dl>
@@ -328,9 +344,10 @@
         </select></label>
       <label><span data-en="Scope" data-ar="نطاق العمل">Scope</span>
         <select name="scope" id="f-scope">
-          <option value="boq" data-en="BOQ" data-ar="جدول كميات">BOQ</option>
           <option value="bim" data-en="Revit model" data-ar="نموذج ريفيت">Revit model</option>
-          <option value="both" data-en="BOQ and Revit model" data-ar="جدول كميات ونموذج ريفيت">BOQ and Revit model</option>
+          <option value="coordination" data-en="BIM coordination" data-ar="تنسيق BIM">BIM coordination</option>
+          <option value="both" data-en="Revit model and BOQ" data-ar="نموذج ريفيت وجدول كميات">Revit model and BOQ</option>
+          <option value="boq" data-en="BOQ" data-ar="جدول كميات">BOQ</option>
           <option value="partner" data-en="Ongoing modelling support" data-ar="دعم نمذجة مستمر">Ongoing modelling support</option>
         </select></label>
       <label><span data-en="Revit version" data-ar="إصدار ريفيت">Revit version</span>
@@ -363,9 +380,11 @@
 <footer class="foot wrap">
   <span>© <span id="yr">2026</span> BASE Design, <span data-en="Kuwait" data-ar="الكويت">Kuwait</span></span>
   <nav aria-label="Footer">
-    <a href="services/boq.html" data-en="BOQ" data-ar="جداول الكميات">BOQ</a>
     <a href="services/bim.html" data-en="BIM modelling" data-ar="نمذجة BIM">BIM modelling</a>
+    <a href="services/coordination.html" data-en="BIM coordination" data-ar="تنسيق BIM">BIM coordination</a>
+    <a href="services/boq.html" data-en="BOQ" data-ar="جداول الكميات">BOQ</a>
     <a href="services/partner.html" data-en="Ongoing support" data-ar="دعم مستمر">Ongoing support</a>
+    <a href="boq/villa/" data-en="Villa sample" data-ar="عينة فيلا">Villa sample</a>
     <a href="quote.html" data-en="Quote on WhatsApp (Arabic)" data-ar="عرض سعر على واتساب">Quote on WhatsApp (Arabic)</a>
     <a href="https://instagram.com/base_architecture_" target="_blank" rel="noopener" dir="ltr">@base_architecture_</a>
   </nav>
