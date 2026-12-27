@@ -95,7 +95,8 @@ const DAYLIGHT = `
   uniform float uLit, uSunLit, uExposure, uTop; uniform highp sampler3D uAround, uToward; uniform vec3 uLow, uSpan;
   vec3 daylight(vec3 p, vec3 n){
     vec3 q = (p + n * .33 - uLow) / uSpan, a = texture(uAround, q).rgb, d = texture(uToward, q).rgb * 2. - 1.;
-    return a * a * uTop * max(.26, 1. + 1.7 * dot(d, n));
+    return a * a * uTop * max(.26, 1. + 1.7 * dot(d, n))
+      + vec3(.024, .0227, .0207) * (.7 + .3 * n.y + .22 * n.x);   // low site lighting, so rooms without a window stay readable
   }
   /* highlights roll off slowly, so sun on white block keeps its joints */
   vec3 expose(vec3 c){ c *= uExposure; return c * (1. + c / 70.) / (1. + c); }`;

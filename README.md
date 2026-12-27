@@ -130,7 +130,7 @@ Without WebGL, or with reduced motion, the story shows still images from
 Bake again after the model changes:
 
 ```bash
-python tools/bake_walk.py --help
+python tools/bake_walk.py <work folder> assets/models/villa-01   # needs numpy and numba
 ```
 
 The walk shows the modelled shell. Finishes and furniture are not in the model, so
