@@ -3,7 +3,7 @@
 
 Only modelled elements are shown. The ground, the sky and the surface colours are made here.
 
-Run:  python tools/render_villa.py <folder> hero hero-phone hall ...
+Run:  python tools/render_villa.py <folder> hero hero-phone
 Out:  assets/img/villa/<view>.webp   (or OUT=<dir>)"""
 import json, math, os, sys, tempfile
 
@@ -19,8 +19,6 @@ SCALE = float(os.environ.get("SCALE", 1))
 VIEW = {
     "hero":       ((-27, 2.1, 17.5), (9.2, 6.9, -9), 62, (2400, 1350), 110, -.15),
     "hero-phone": ((-27, 2.1, 17.5), (10.4, 1.2, -9), 44, (1000, 1700), 100, -.15),
-    "hall":       ((9.2, 2.62, -7.0), (2, 2.75, -11.2), 74, (1800, 1200), 200, 2.1),
-    "stair":      ((13.6, 2.62, -8.2), (15.2, 3.1, -14.5), 74, (1800, 1200), 200, 2.6),
 }
 COLOUR = {"block-white": (.80, .785, .75), "block-black": (.105, .107, .115), "facade": (.70, .66, .58), "door": (.20, .10, .05), "window": (.025, .027, .03)}
 

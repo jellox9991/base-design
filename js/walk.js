@@ -72,7 +72,7 @@ export class Walk {
   fov(aspect) { return aspect < 1 ? 74 : 60; }
 
   /* the eye opens up indoors */
-  exposure(eye) { return 1.2 / (.075 + this.b.brightness(eye)); }
+  exposure(eye) { return 1.2 / (.055 + this.b.brightness(eye)); }
 
   /* floor height under a point that can be stepped onto from height y, or null */
   floor(x, z, y) {

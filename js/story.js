@@ -161,7 +161,7 @@ function draw(p, time) {
   b.sky.intensity = mix(.8, 1.9, day); b.sun.intensity = mix(2.9, 2.5, day);
   /* the baked daylight belongs to the finished building, so it leaves while parts are missing or picked out */
   b.setDaylight(whole * (picked ? 1 - clamp((p - WALK - .98) * 8) : 1), foot);
-  b.uniforms.uExposure.value = foot ? mix(1.15, exposure, foot) : 1.15;
+  b.uniforms.uExposure.value = foot ? mix(.92, exposure, foot) : .92;
   b.edgeMaterial.opacity = mix(mix(.42, picked && p > sections.length - 1.4 ? .5 : .26, day), .16, foot);
   plot.material.opacity = mix(.55, .35, day) * (p > .5 ? 1 : 0) * (1 - foot);
   plane.material.opacity = mix(.0, .2, day) * (1 - foot);
@@ -172,7 +172,7 @@ function draw(p, time) {
 const WALK = sections.findIndex((s) => s.id === "walk"), OPEN = sections.findIndex((s) => s.id === "openings");
 
 /* camera on the walking route, blended with the orbit on the way in and out */
-let exposure = 1.15, glanced = 0, here = null;
+let exposure = .92, glanced = 0, here = null;
 const place = document.getElementById("tourPlace"), from = { p: new THREE.Vector3(), q: new THREE.Quaternion() };
 function onFoot(t, foot) {
   const { camera } = b;

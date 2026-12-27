@@ -1,15 +1,16 @@
-# BASE Design — BOQ & Quantity Takeoff
+# BASE Design: BIM modelling and coordination
 
-Website for **BASE Design**, quantity takeoff and BOQ services in Kuwait:
-concrete, reinforcement (BBS) and blockwork quantities measured from
-coordinated Revit models, for villas, towers, chalets and commercial work.
+Website for **BASE Design**, BIM modelling and coordination in Kuwait, with
+quantities (concrete, reinforcement, blockwork) measured from the Revit models,
+for villas, towers, chalets and commercial work.
 
 **Live:** https://jellox9991.github.io/base-design/
 
 Static HTML/CSS/JS. No build step and no framework. three.js is vendored in
 `assets/vendor/three/`. Bilingual
 English / Arabic with a full RTL layout. The homepage builds a real villa as you
-scroll, and `viewer/` opens the same villa as an interactive BIM model.
+scroll and then walks through it. `walk/` is the full walkthrough, guided or free,
+and `viewer/` opens the same villa as an interactive BIM model.
 
 The old `/boq/` address redirects to the homepage, so links already shared
 keep working.
@@ -57,7 +58,7 @@ The form at the bottom of the page emails each enquiry through
 [Formspree](https://formspree.io) (free plan: 50 submissions a month).
 
 - Fields: project type, stage, scope, Revit version, deadline, company, name, phone, message.
-- `?for=boq`, `?for=bim` or `?for=partner` on the homepage address preselects the scope.
+- `?for=bim`, `?for=coordination`, `?for=boq` or `?for=partner` on the homepage address preselects the scope.
 - Emails arrive with the subject `BOQ enquiry: <building type> · <name>`.
 - A hidden spam-trap field (`_gotcha`) drops bot submissions.
 - If sending fails, the visitor keeps what they typed and gets a one-tap
@@ -122,16 +123,39 @@ Without WebGL, or with reduced motion, the story shows still images from
 
 ---
 
+### The walk and its daylight
+
+`light.bin` (baked daylight), `nav.bin` (where a person can stand) and `walk.json`
+(route and stops) sit beside the model. Stops are set in `tools/walk_stops.json`.
+Bake again after the model changes:
+
+```bash
+python tools/bake_walk.py --help
+```
+
+The walk shows the modelled shell. Finishes and furniture are not in the model, so
+they are not shown.
+
+### Pictures
+
+`tools/render_projects.py` renders the project pictures from `boq/models/`, and
+`tools/render_villa.py` the opening villa picture. Both need Blender as a Python
+module (`pip install bpy`). Render a project again when its model changes.
+
+---
+
 ## What's in here
 
 ```
-index.html                  homepage: construction story, services, projects, contact
+index.html                  homepage: projects, construction story and walk, services, contact
+walk/                       walk through the villa, guided or free
 viewer/                     interactive BIM viewer
-services/                   BOQ, BIM and partner pages
+services/                   BIM modelling, coordination, BOQ and partner pages
 quote.html                  Arabic quick quote
 js/config.js                contact details + form endpoint   <- edit
 js/site.js                  language, menu, contact form (every page)
-js/bim.js                   building renderer shared by story and viewer
+js/bim.js                   building renderer shared by story, walk and viewer
+js/walk.js                  route, eye height, collision and exposure for the walk
 js/story.js                 scroll-driven construction
 css/site.css                shared styling, full RTL
 boq/data.js                 project data                      <- edit
@@ -141,6 +165,6 @@ boq/villa/                  earlier villa model page
 boq/index.html              redirect from the old /boq/ address
 assets/models/              packed BIM models (generated)
 assets/samples/             anonymised sample BOQ, Excel and PDF
-assets/img/                 logo, favicon, share image, BOQ sheets, story stills
-tools/                      model, sample and archive builders
+assets/img/                 logo, favicon, share image, BOQ sheets, project pictures, stills
+tools/                      model, daylight, picture, sample and archive builders
 ```

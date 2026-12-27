@@ -110,7 +110,7 @@ function roam(on) {
     const p = walk.at(t);
     playing = false;
     free = { ...p, yaw: p.yaw + glance.yaw, pitch: p.pitch + glance.pitch, ground: walk.floor(p.x, p.z, p.y) ?? p.y, vx: 0, vz: 0 };
-    canvas.focus({ preventScroll: true });
+    if (matchMedia('(pointer:fine)').matches) canvas.focus({ preventScroll: true });
   } else if (!on && free) {
     /* back on the route at the nearest point of the same floor */
     const d = walk.route.map((q) => Math.hypot(q[0] - free.x, (q[1] - free.y) * 3, q[2] - free.z));
@@ -180,4 +180,4 @@ function controls() {
   for (const e of ["pointerup", "pointercancel"]) stick.addEventListener(e, () => { push.x = push.y = 0; knob.style.transform = ""; });
 }
 
-window.WALK = { get building() { return b; }, get state() { return { t, goal, playing, free: free && { ...free }, exposure }; } };
+window.WALK = { get building() { return b; }, get walk() { return walk; }, get state() { return { t, goal, playing, free: free && { ...free }, exposure }; } };
