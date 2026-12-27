@@ -92,9 +92,15 @@ rows = [{"no": r["no"], "floor": SECTION[r["floor"]], "en": NAMES.get(r["en"], r
 rows += [{"no": r["no"], "floor": None, "en": r["en"].replace(" AAC", "").replace(" cement", "").replace("50 mm", "5 cm").replace("00 mm", "0 cm"), "ar": re.sub(r"\s*\(.*\)", "", r["ar"]),
           "unit": "m2", "qty": r["area"], "blocks": r["qty"]} for r in block]
 
-records, geometry = [], {}
+records, geometry, drawn = [], {}, {}
 for i, e in enumerate(elements):
     tri, cat = mesh[e["id"]], category(e)
+    # two copies of one solid in the same place would flicker, so only the first is drawn
+    solid = (cat, np.unique(np.round(tri.reshape(-1, 3), 3), axis=0).tobytes())
+    if solid in drawn:
+        print("same solid drawn once: %s, %s" % (drawn[solid], e["id"]))
+        continue
+    drawn[solid] = e["id"]
     if cat in ("window", "door"):
         tri = without_small_parts(tri)
     a, b, c = tri[:, 0], tri[:, 1], tri[:, 2]
