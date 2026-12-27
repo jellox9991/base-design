@@ -13,7 +13,7 @@ body{ display:grid; grid-template-rows:auto minmax(0,1fr); height:100dvh; overfl
 .cams{ position:absolute; top:16px; inset-inline-start:16px; display:flex; background:var(--paper); }
 .cams button{ min-width:48px; min-height:44px; padding-inline:13px; border:1px solid var(--d-line); margin-inline-end:-1px; font:400 15px/1 var(--f-d); }
 .cams button:hover{ background:#fff; }
-.hint{ position:absolute; bottom:14px; inset-inline-start:16px; max-width:calc(100% - 32px); padding:4px 10px; background:var(--paper); font-size:15px; color:var(--d-2); pointer-events:none; transition:opacity .4s; }
+.hint{ position:absolute; bottom:14px; inset-inline-start:16px; max-width:calc(100% - 32px); padding:4px 10px; font-size:15px; color:var(--d-2); pointer-events:none; transition:opacity .4s; }
 .hint .touch{ display:none; } @media (hover:none){ .hint .mouse{ display:none; } .hint .touch{ display:inline; } }
 .panel{ background:#fff; border-inline-start:1px solid var(--d-line); display:grid; grid-template-rows:auto minmax(0,1fr); min-height:0; }
 .tabs{ display:flex; border-bottom:1px solid var(--d-line); }
