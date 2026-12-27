@@ -104,6 +104,10 @@ node pack_bim.mjs <folder>                     # compress into assets/models/
 python tools/build_boq_sample.py <folder>      # sample Excel and PDF
 ```
 
+To use a Revit export instead, run `import_revit_export.py <export> <folder>`, then
+`node pack_bim.mjs <folder> --private <folder outside the repository>`. This repository
+feeds the public site, so an uncleared building must not be committed here.
+
 `pack_bim.mjs` refuses a building whose `clearedForPublic` is false.
 
 Quantities shown on the site are the issued BOQ rows, never recomputed. The

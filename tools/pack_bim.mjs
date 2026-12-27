@@ -1,6 +1,7 @@
 /* Packs a building in the exchange format into the files the site loads.
 
-   in   <dir>/building.json, elements.json, boq.json, check.json, geometry.json (triangles per element)
+   in   <dir>/building.json, elements.json, boq.json, check.json, geometry.json (triangles per element),
+        written by split_villa_model.py or import_revit_export.py
    out  assets/models/<id>/
           model.json        levels, elements (id, category, floor, centre, dimensions, volume, BOQ rows), BOQ rows,
                             and the modelled total next to the issued total
@@ -31,9 +32,13 @@ const CREASE = Math.cos((28 * Math.PI) / 180);
 const src = process.argv[2];
 const read = (name) => JSON.parse(readFileSync(path.join(src, name), "utf8"));
 const building = read("building.json"), elements = read("elements.json"), boq = read("boq.json"), check = read("check.json"), geometry = read("geometry.json");
-if (!building.clearedForPublic) throw new Error(building.id + " is not cleared for public use, so it stays out of the site folder");
+// --private <dir> packs an uncleared building for a private preview, outside this repository
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), hidden = process.argv.indexOf("--private");
+const target = hidden > 0 ? path.resolve(process.argv[hidden + 1]) : path.join(root, "assets", "models");
+if (hidden > 0 && !path.relative(root, target).startsWith("..")) throw new Error("--private needs a folder outside the repository");
+if (!building.clearedForPublic && hidden < 0) throw new Error(building.id + " is not cleared for public use, so it stays out of the site folder");
 
-const out = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "assets", "models", building.id);
+const out = path.join(target, building.id);
 mkdirSync(out, { recursive: true });
 
 /* welded vertices, triangles and crease edges of one element */
@@ -120,7 +125,7 @@ const model = {
     for (let i = 0; i < s.length; i++) { b[0][i % 3] = Math.min(b[0][i % 3], s[i]); b[1][i % 3] = Math.max(b[1][i % 3], s[i]); }
     return b;
   }, [[1e9, 1e9, 1e9], [-1e9, -1e9, -1e9]]),
-  elements: elements.map(({ id, cat, floor, dims, vol, mat, boq }) => ({ cat, floor, at: centre(geometry[id]), dims, vol, mat, boq })),
+  elements: elements.map(({ id, ...e }) => ({ ...e, at: centre(geometry[id]) })),
   boq,
   check: check.map(({ rows, boq, model }) => ({ rows, boq, model })),
 };

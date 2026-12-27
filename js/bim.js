@@ -25,8 +25,9 @@ const TINT = {
    Block faces follow the issued blockwork BOQ, where only the 20 cm white block is 25 cm high. */
 const CONCRETE = ["raft", "footing", "neck", "column", "wall", "beam", "slab", "stair", "parapet"];
 function surfaceOf(e) {
-  if (CONCRETE.includes(e.cat)) return 1;
-  if (e.cat === "block-white") return Math.abs(e.dims[2] - .2) < .01 ? 3 : 2;
+  if (CONCRETE.includes(e.cat) || e.concrete) return 1;
+  const thick = e.t ?? Math.min(e.dims[0], e.dims[2]);
+  if (e.cat === "block-white") return Math.abs(thick - .2) < .01 ? 3 : 2;
   return e.cat === "block-black" ? 4 : 0;
 }
 
@@ -132,7 +133,7 @@ export class Building {
     const rows = Math.ceil(this.count / TEX_W);
     this.state = new Float32Array(TEX_W * rows * 4);
     const tint = new Float32Array(TEX_W * rows * 4), c = new THREE.Color();
-    const floorZ = Object.fromEntries(m.levels.map((l) => [l.id, l.z]));
+    const floorZ = Object.fromEntries(m.levels.map((l) => [l.id, l.base ?? l.z]));
     m.elements.forEach((e, i) => { 
       c.setHex(TINT[e.cat] || 0xcccccc).toArray(tint, i * 4);
       tint[i * 4 + 3] = surfaceOf(e) * 100 + 10 + (floorZ[e.floor] || 0);      // block courses start at the floor

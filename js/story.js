@@ -19,6 +19,7 @@ const F = ["F", "B", "G", "1", "2", "R", "T"];
 const ORDER = ["footing", "raft", "column", "wall", "beam", "slab", "stair", "parapet"];
 const concrete = (e) => ORDER.includes(e.cat);
 const outside = (e) => e.boq[0] === 28 || (e.boq.length === 1 && e.boq[0] === 29);
+const volumeOf = (e) => e.vol ?? e.share ?? 0;      // stairs have no Revit volume, only a share that paces the total
 const on = (floor) => (e) => concrete(e) && e.floor === floor && !outside(e);
 const CHAPTERS = {
   hero:        { cam: { az: 222, el: 13, d: 4.1, y: 7 } },
@@ -68,13 +69,13 @@ function prepare(m) {
   for (const e of m.elements) {
     if (!concrete(e) || !e.boq.length) continue;
     const hit = pools.filter((p) => e.boq.some((r) => p.rows.has(r)));
-    const pool = { rows: new Set(e.boq), vol: e.vol };
+    const pool = { rows: new Set(e.boq), vol: volumeOf(e) };
     for (const p of hit) { p.rows.forEach((r) => pool.rows.add(r)); pool.vol += p.vol; pools.splice(pools.indexOf(p), 1); }
     pools.push(pool);
   }
   const billed = (e) => {
     const pool = pools.find((p) => p.rows.has(e.boq[0]));
-    return pool ? e.vol / pool.vol * [...pool.rows].reduce((t, r) => t + qty[r], 0) : 0;
+    return pool ? volumeOf(e) / pool.vol * [...pool.rows].reduce((t, r) => t + qty[r], 0) : 0;
   };
   sections.forEach((s, ci) => {
     if (!s.take) return;

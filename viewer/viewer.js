@@ -209,7 +209,7 @@ function size(e) {
   if (e.cat === "column" || e.cat === "parapet") return [row("Section", "المقطع", `${num(short, 2)} × ${num(long, 2)}`), row("Height", "الارتفاع", num(y, 2))];
   if (e.cat === "beam") return [row("Length", "الطول", num(long, 2)), row("Width × depth", "العرض × العمق", `${num(short, 2)} × ${num(y, 2)}`)];
   if (["slab", "raft", "footing"].includes(e.cat)) return [row("Overall plan size", "أبعاد المسقط", `${num(long, 2)} × ${num(short, 2)}`), row("Thickness", "السماكة", num(y, 2))];
-  if (e.cat === "wall" || e.cat.startsWith("block")) return [row("Length", "الطول", num(long, 2)), row("Height", "الارتفاع", num(y, 2)), row("Thickness", "السماكة", num(short, 2))];
+  if (e.cat === "wall" || e.cat.startsWith("block")) return [row("Length", "الطول", num(long, 2)), row("Height", "الارتفاع", num(y, 2)), row("Thickness", "السماكة", num(e.t ?? short, 2))];
   return [row("Overall size", "الأبعاد الكلية", `${num(long, 2)} × ${num(short, 2)} × ${num(y, 2)}`)];
 }
 
@@ -252,9 +252,12 @@ function paintBoq() {
     <table class="bill"><thead><tr><th scope="col">${say("Item", "البند")}</th><th scope="col" class="num">${W ? say("Blocks", "حبة") : say("Grade", "الرتبة")}</th><th scope="col" class="num">${W ? say("m²", "م²") : say("m³", "م³")}</th></tr></thead>
     <tbody>${rows.map((r) => `<tr><td><button type="button" data-row="${r.no}" aria-pressed="${view.row === String(r.no)}">${ar ? r.ar : r.en}</button></td><td class="num">${W ? num(r.blocks, 0) : r.grade}</td><td class="num">${num(r.qty, dp)}</td></tr>`).join("")}</tbody>
     <tfoot><tr><td colspan="2">${say("Subtotal", "المجموع")}</td><td class="num">${num(rows.reduce((t, r) => t + r.qty, 0), dp)}</td></tr></tfoot></table>
-    ${chosen ? `<p class="fine">${check
+    ${chosen ? `<p class="fine">${check && check.model === null
+      ? say("Revit reports no volume for stairs, so this row is shown but not compared.", "لا يعطي ريفيت حجماً للأدراج، لذلك يظهر هذا البند دون مقارنة.")
+      : check
       ? (check.rows.length > 1
         ? say(`This row is measured together with ${check.rows.length - 1} other. BOQ total ${num(check.boq, 2)}, web model ${num(check.model, 2)}${unit(chosen)}.`, `هذا البند مقاس مع بنود أخرى. مجموع الجدول ${num(check.boq, 2)}، والنموذج ${num(check.model, 2)}${unit(chosen)}.`)
-        : say(`BOQ ${num(check.boq, 2)}, web model ${num(check.model, 2)}${unit(chosen)}.`, `الجدول ${num(check.boq, 2)}، والنموذج ${num(check.model, 2)}${unit(chosen)}.`))
+        : say(`BOQ ${num(check.boq, 2)}, web model ${num(check.model, 2)}${unit(chosen)}.`, `الجدول ${num(check.boq, 2)}، والنموذج ${num(check.model, 2)}${unit(chosen)}.`)
+          + (W ? say(" The BOQ takes length by height less openings. The model area is net after joins.", " الجدول يحسب الطول × الارتفاع ناقص الفتحات، ومساحة النموذج صافية بعد التقاطعات.") : ""))
       : say("This row is in the BOQ but has no geometry in the web model.", "هذا البند موجود في الجدول وليس له عنصر في هذا النموذج.")}</p>` : ""}`;
 }
