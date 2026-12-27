@@ -1,9 +1,8 @@
 /* ============================================================
-   BASE · BOQ — behaviour
-   Plain JS, no libraries. Sections:
-   1 helpers + language   2 Revit-style renderer of the real models   3 hero
-   4 method stage         5 tower ascent             6 projects + modal
-   8 reveal / cursor / nav    9 boot
+   BASE · BOQ — the project archive
+   Plain JS, no libraries. Needs js/site.js for language and numbers.
+   1 helpers      2 Revit-style renderer of the real models
+   3 tower ascent 4 projects + dialog      5 gallery, totals, start
    ============================================================ */
 (function(){
 "use strict";
@@ -11,23 +10,13 @@
 var P = window.BOQ_PROJECTS || [];
 /* models live next to this script (boq/models/), whichever page loads it */
 var MODEL_DIR = (document.currentScript && document.currentScript.src || "boq/boq.js").replace(/[^\/]*$/, "") + "models/";
-var root = document.documentElement;
-var LANG = "en";
-try{ LANG = localStorage.getItem("boq-lang") === "ar" ? "ar" : "en"; }catch(e){}
-if(/[?&]lang=ar/.test(location.search)) LANG = "ar";        // shareable Arabic link
-if(/[?&]lang=en/.test(location.search)) LANG = "en";
+var B = window.BASE, fmt = B.fmt;
+var LANG = B.lang;
 var REDUCED = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-/* ?y=… = screenshot mode: no loader, no transitions, everything fully built */
-var CAPTURE = /[?&]y=\d+/.test(location.search);
-if(CAPTURE){ REDUCED = true; root.classList.add("cap"); }
 var $ = function(s, el){ return (el||document).querySelector(s); };
 var $$ = function(s, el){ return Array.prototype.slice.call((el||document).querySelectorAll(s)); };
 
-/* ---------- 1. helpers + language ---------- */
-function fmt(n, dp){
-  if(n == null) return "—";
-  return n.toLocaleString(LANG === "ar" ? "ar-EG" : "en-US", { minimumFractionDigits: dp||0, maximumFractionDigits: dp||0 });
-}
+/* ---------- 1. helpers ---------- */
 function t(p){ return p[LANG] || p.en; }
 var KIND = {
   tower:{ en:"Tower", ar:"برج" }, villa:{ en:"Villa", ar:"فيلا" },
@@ -38,88 +27,9 @@ var L = {
   ratio:{ en:"kg / m³", ar:"كغ / م³" }, levels:{ en:"Storeys", ar:"أدوار" },
   src:{ en:"Source", ar:"المصدر" }, proj:{ en:"Project", ar:"مشروع" },
   t:{ en:"t", ar:"طن" }, m3:{ en:"m³", ar:"م³" }, na:{ en:"not published", ar:"غير منشور" },
-  kasra:{ en:"Kasra plot", ar:"قسيمة كسرة" },
-  fSending:{ en:"Sending…", ar:"عم نبعت…" },
-  fOk:{ en:"Thank you, your request was sent. We reply within one working day.", ar:"شكراً، وصلنا طلبك. منرد عليك خلال يوم عمل." },
-  fErr:{ en:"Could not send. Please message us on WhatsApp instead.", ar:"ما قدرنا نبعت الطلب. راسلنا على واتساب لو سمحت." },
-  fWa:{ en:"Send it on WhatsApp", ar:"ابعتها على واتساب" },
-  fMissing:{ en:"Please fill in your name, phone and what you need.", ar:"عبّي الاسم ورقم الهاتف وشو بتحتاج لو سمحت." }
+  kasra:{ en:"Kasra plot", ar:"قسيمة كسرة" }
 };
 function l(k){ return L[k][LANG]; }
-
-function applyLang(){
-  root.lang = LANG; root.dir = LANG === "ar" ? "rtl" : "ltr";
-  $$("[data-en]").forEach(function(el){
-    var v = el.getAttribute("data-" + LANG); if(v != null) el.textContent = v;
-  });
-  $$("[data-en-ph]").forEach(function(el){
-    var v = el.getAttribute("data-" + LANG + "-ph"); if(v != null) el.placeholder = v;
-  });
-  var fn = $("#formNote"); if(fn){ fn.textContent = ""; fn.className = "qform-note"; }
-  $("#langBtn").textContent = LANG === "ar" ? "EN" : "عربي";
-  buildMarquee(); renderCards(); setStage(stageIdx, true);
-  asc.label = ""; updateAscent(); heroRestart();
-  if(modalIdx >= 0) fillModal();
-  $$(".count").forEach(function(el){ if(el._done) el.textContent = fmt(TOT[el.dataset.key]); });
-}
-
-/* contact details come from js/config.js (window.SITE).
-   The HTML keeps the current values as a fallback if config.js fails to load. */
-function applyConfig(){
-  var s = window.SITE || {};
-  if(s.whatsapp){ $("#waBtn").href = "https://wa.me/" + s.whatsapp; }
-  if(s.phoneDisplay){
-    var wt = $("#waText");
-    wt.setAttribute("data-en", "WhatsApp " + s.phoneDisplay);
-    // U+200E keeps "+965 ..." reading left-to-right inside the RTL line
-    wt.setAttribute("data-ar", "واتساب \u200E" + s.phoneDisplay);
-    wt.textContent = wt.getAttribute("data-" + LANG);
-  }
-  if(s.email){
-    $("#mailBtn").href = "mailto:" + s.email;
-    $("#mailText").textContent = s.email;
-  }
-}
-
-/* contact form → email through Formspree (js/config.js formEndpoint).
-   No endpoint, or the send fails → the same message goes to WhatsApp, so no lead is lost. */
-function wireForm(){
-  var form = $("#contactForm"); if(!form) return;
-  var note = $("#formNote"), btn = form.querySelector('button[type="submit"]');
-  function typeLabel(){ var sel = form.elements.type; return sel.options[sel.selectedIndex].text; }
-  function waUrl(d){
-    var s = window.SITE || {};
-    var msg = "Name: " + (d.get("name")||"") + "\nPhone: " + (d.get("phone")||"") +
-              "\nBuilding: " + typeLabel() + "\n\n" + (d.get("message")||"");
-    return "https://wa.me/" + (s.whatsapp || "96597116574") + "?text=" + encodeURIComponent(msg);
-  }
-  function say(k, cls){ note.textContent = l(k); note.className = "qform-note" + (cls ? " " + cls : ""); }
-  form.addEventListener("submit", function(e){
-    e.preventDefault();
-    var s = window.SITE || {}, d = new FormData(form), bad = false;
-    ["name","phone","message"].forEach(function(n){
-      var el = form.elements[n], empty = !String(el.value).trim();
-      el.classList.toggle("is-bad", empty); if(empty) bad = true;
-    });
-    if(bad){ say("fMissing", "is-err"); return; }
-    if(d.get("_gotcha")){ say("fOk", "is-ok"); form.reset(); return; }   // bot
-    if(!s.formEndpoint){
-      window.open(waUrl(d), "_blank", "noopener"); say("fOk", "is-ok"); form.reset(); return;
-    }
-    d.set("type", typeLabel());
-    d.set("_subject", "BOQ enquiry: " + typeLabel() + " · " + (d.get("name")||""));
-    say("fSending"); btn.disabled = true;
-    fetch(s.formEndpoint, { method:"POST", body:d, headers:{ Accept:"application/json" } })
-      .then(function(r){ if(!r.ok) throw new Error(r.status); say("fOk", "is-ok"); form.reset(); })
-      .catch(function(){
-        say("fErr", "is-err"); note.appendChild(document.createTextNode(" "));
-        var a = document.createElement("a"); a.href = waUrl(d); a.target = "_blank"; a.rel = "noopener";
-        a.textContent = l("fWa"); note.appendChild(a);
-      })
-      .then(function(){ btn.disabled = false; });
-  });
-  form.addEventListener("input", function(e){ e.target.classList.remove("is-bad"); });
-}
 
 /* totals across the archive */
 var TOT = { concrete:0, steel:0, projects:P.length, levels:0 };
@@ -328,145 +238,10 @@ View.prototype.chrome = function(){
   ctx.restore();
 };
 
-/* ---------- 3. hero — the real Jabriya tower building itself ---------- */
-var hero = { cv:$("#heroCanvas"), visible:true, view:null, phase:"build", t:0, n:0, rots:[-0.62,-0.98,-0.3] };
-var HERO_NO = "019";
-function heroFrame(now){
-  var M = MODELS[HERO_NO]; if(!M) return;
-  var mobile = window.innerWidth < 760;
-  if(!hero.view){
-    hero.view = new View(hero.cv, M, { rot:hero.rots[hero.n % hero.rots.length], cx: mobile ? .66 : (LANG === "ar" ? .28 : .72),
-      cy:.52, pad: mobile ? .12 : .07 });
-    hero.phase = "build"; hero.t = now; hero.cv.style.opacity = "1";
-  }
-  var v = hero.view;
-  if(REDUCED){ if(!v.done()) v.drawTo(Infinity); return; }
-  if(hero.phase === "build"){
-    v.drawTo(v.i + Math.max(4, Math.ceil(v.list.length/170)));
-    if(v.done()){ hero.phase = "hold"; hero.t = now; }
-  } else if(hero.phase === "hold" && now - hero.t > 4200){
-    hero.phase = "fade"; hero.t = now; hero.cv.style.opacity = "0";
-  } else if(hero.phase === "fade" && now - hero.t > 750){
-    hero.n++; hero.view = null;
-  }
-}
-function heroRestart(){ hero.view = null; }
-
-/* ---------- 4. method stage (SVG) ---------- */
-var stageIdx = 0;
-var STAGES = [
-  { en:"Drawing", ar:"المخطط" }, { en:"Concrete", ar:"الخرسانة" }, { en:"Reinforcement", ar:"التسليح" },
-  { en:"Schedules", ar:"الجداول" }, { en:"Workbook", ar:"ملف العميل" }
-];
-function iso(x,y,z){ return [300 + (x - y)*C30*26, 330 + (x + y)*S30*26 - z*26]; }
-function poly(pts){ return pts.map(function(p){ return p[0].toFixed(1)+","+p[1].toFixed(1); }).join(" "); }
-function lineLen(a,b){ return Math.hypot(b[0]-a[0], b[1]-a[1]); }
-
-function buildStage(){
-  var g = [], i, j, a, b;
-  /* L0 — plan grid with bubbles (flat, drawn as iso plane) */
-  var L0 = [];
-  var xs = [-6,-2,2,6], ys = [-4,0,4];
-  xs.forEach(function(x, n){
-    a = iso(x,-6.5,0); b = iso(x,6.5,0);
-    L0.push('<line class="draw" style="--len:'+lineLen(a,b).toFixed(0)+'" x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="rgba(255,255,255,.35)" stroke-dasharray="6 4"/>');
-    L0.push('<circle cx="'+a[0]+'" cy="'+a[1]+'" r="10" fill="none" stroke="rgba(255,255,255,.5)"/><text x="'+a[0]+'" y="'+(a[1]+4)+'" fill="rgba(255,255,255,.7)" font-size="10" text-anchor="middle" font-family="Outfit">'+"ABCD"[n]+'</text>');
-  });
-  ys.forEach(function(y, n){
-    a = iso(-8.5,y,0); b = iso(8.5,y,0);
-    L0.push('<line class="draw" style="--len:'+lineLen(a,b).toFixed(0)+'" x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="rgba(255,255,255,.35)" stroke-dasharray="6 4"/>');
-    L0.push('<circle cx="'+a[0]+'" cy="'+a[1]+'" r="10" fill="none" stroke="rgba(255,255,255,.5)"/><text x="'+a[0]+'" y="'+(a[1]+4)+'" fill="rgba(255,255,255,.7)" font-size="10" text-anchor="middle" font-family="Outfit">'+(n+1)+'</text>');
-  });
-  xs.forEach(function(x){ ys.forEach(function(y){
-    L0.push('<polygon points="'+poly([iso(x-.4,y-.4,0),iso(x+.4,y-.4,0),iso(x+.4,y+.4,0),iso(x-.4,y+.4,0)])+'" fill="rgba(255,255,255,.75)"/>');
-  }); });
-  g.push('<g class="lyr" data-l="0">'+L0.join("")+'</g>');
-
-  /* L1 — concrete: columns + two slabs */
-  var L1 = [], H1 = 3.4;
-  function box(x0,y0,x1,y1,z0,z1,top,side1,side2){
-    return '<polygon points="'+poly([iso(x1,y0,z0),iso(x1,y1,z0),iso(x1,y1,z1),iso(x1,y0,z1)])+'" fill="'+side1+'"/>'+
-           '<polygon points="'+poly([iso(x0,y1,z0),iso(x1,y1,z0),iso(x1,y1,z1),iso(x0,y1,z1)])+'" fill="'+side2+'"/>'+
-           '<polygon points="'+poly([iso(x0,y0,z1),iso(x1,y0,z1),iso(x1,y1,z1),iso(x0,y1,z1)])+'" fill="'+top+'" stroke="rgba(255,255,255,.4)" stroke-width=".8"/>';
-  }
-  for(var lv=0; lv<2; lv++){
-    var zb = lv*H1;
-    xs.forEach(function(x){ ys.forEach(function(y){
-      L1.push(box(x-.4,y-.4,x+.4,y+.4,zb,zb+H1,"#3a3a3a","#2c2c2c","#1f1f1f"));
-    }); });
-    L1.push(box(-7,-5,7,5,zb+H1-.35,zb+H1,"rgba(30,30,30,.92)","#3b3b3b","#262626"));
-  }
-  g.push('<g class="lyr" data-l="1">'+L1.join("")+'</g>');
-
-  /* L2 — rebar mesh on the top slab + column cages */
-  var L2 = [], zt = 2*H1+.02;
-  for(i=0;i<=14;i++){ a = iso(-7+i,-5,zt); b = iso(-7+i,5,zt);
-    L2.push('<line class="draw" style="--len:'+lineLen(a,b).toFixed(0)+'" x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="#f90130" stroke-width="1.1"/>'); }
-  for(j=0;j<=10;j++){ a = iso(-7,-5+j,zt); b = iso(7,-5+j,zt);
-    L2.push('<line class="draw" style="--len:'+lineLen(a,b).toFixed(0)+'" x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="#ff4d6d" stroke-width=".8" opacity=".8"/>'); }
-  xs.forEach(function(x){ ys.forEach(function(y){
-    a = iso(x,y,zt); b = iso(x,y,zt+2.2);
-    L2.push('<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="#f90130" stroke-width="1.6"/>');
-  }); });
-  g.push('<g class="lyr" data-l="2">'+L2.join("")+'</g>');
-
-  /* L3 — schedule panel */
-  var rows = [["Footings","m³","312.50"],["Columns","m³","128.70"],["Beams","m³","256.40"],["Slabs","m³","842.30"],["Ø12","t","18.42"],["Ø16","t","31.07"]];
-  var L3 = ['<rect x="300" y="64" width="268" height="232" rx="2" fill="rgba(6,6,6,.94)" stroke="rgba(255,255,255,.18)"/>',
-            '<text x="318" y="92" fill="#f90130" font-size="10" letter-spacing="3" font-family="Outfit">SCHEDULE · LEVEL 01</text>'];
-  rows.forEach(function(r, n){
-    var y = 124 + n*28;
-    L3.push('<line x1="318" y1="'+(y+10)+'" x2="550" y2="'+(y+10)+'" stroke="rgba(255,255,255,.08)"/>');
-    L3.push('<text x="318" y="'+y+'" fill="rgba(255,255,255,.75)" font-size="12" font-family="Outfit">'+r[0]+'</text>');
-    L3.push('<text x="460" y="'+y+'" fill="rgba(255,255,255,.4)" font-size="11" font-family="Outfit">'+r[1]+'</text>');
-    L3.push('<text x="550" y="'+y+'" fill="#fff" font-size="13" text-anchor="end" font-family="Cormorant Garamond">'+r[2]+'</text>');
-  });
-  g.push('<g class="lyr" data-l="3" style="transform-origin:430px 180px">'+L3.join("")+'</g>');
-
-  /* L4 — workbook */
-  var tabs = ["مقدمة","الملخص خرسانة","الملخص حديد","Summary","Slab","Beam"];
-  var L4 = ['<rect x="34" y="370" width="532" height="200" rx="2" fill="#f4f1ec"/>',
-            '<rect x="34" y="370" width="532" height="30" fill="#000"/>',
-            '<text x="50" y="390" fill="#fff" font-size="11" letter-spacing="3" font-family="Outfit">CLIENT WORKBOOK · REV 02</text>',
-            '<rect x="490" y="378" width="62" height="14" fill="#f90130"/><text x="521" y="389" fill="#fff" font-size="9" text-anchor="middle" font-family="Outfit">PDF ✓</text>'];
-  [["Concrete","1,335.41","m³"],["Steel","163.59","t"],["BUA","2,348.7","m²"]].forEach(function(c, n){
-    var x = 54 + n*172;
-    L4.push('<text x="'+x+'" y="432" fill="#777" font-size="10" letter-spacing="2" font-family="Outfit">'+c[0].toUpperCase()+'</text>');
-    L4.push('<text x="'+x+'" y="474" fill="#000" font-size="34" font-family="Cormorant Garamond">'+c[1]+'<tspan font-size="14" fill="#777"> '+c[2]+'</tspan></text>');
-  });
-  for(i=0;i<5;i++) L4.push('<rect x="54" y="'+(494+i*10)+'" width="'+(470 - i*62)+'" height="4" fill="rgba(0,0,0,'+(.1+i*.03)+')"/>');
-  var tx = 34;
-  tabs.forEach(function(tb, n){
-    var wd = 14 + tb.length*7.2;
-    L4.push('<rect x="'+tx+'" y="548" width="'+wd+'" height="22" fill="'+(n===1?"#fff":"#e2ddd5")+'" stroke="#cfc8bd"/>');
-    L4.push('<text x="'+(tx+wd/2)+'" y="563" fill="'+(n===1?"#f90130":"#555")+'" font-size="10" text-anchor="middle" font-family="Tajawal,Outfit">'+tb+'</text>');
-    tx += wd + 2;
-  });
-  g.push('<g class="lyr" data-l="4" style="transform-origin:300px 470px">'+L4.join("")+'</g>');
-  $("#stageLayers").innerHTML = g.join("");
-}
-
-function setStage(n, force){
-  if(n === stageIdx && !force) return;
-  stageIdx = n;
-  $$("#stage .lyr").forEach(function(el){
-    var k = +el.getAttribute("data-l"), on = (k <= 2) ? k <= n : k === n;
-    if(k === 0 && n >= 3) on = true;
-    el.classList.toggle("show", on);
-    el.style.opacity = on ? (k === 0 && n >= 1 ? ".45" : "1") : "0";
-    el.style.transform = on ? "none" : (k >= 3 ? "translateY(26px) scale(.97)" : "translateY(-30px)");
-  });
-  $("#stageNo").textContent = LANG === "ar" ? ("٠" + fmt(n+1)) : ("0" + (n+1));
-  $("#stageName").textContent = STAGES[n][LANG];
-  $$(".step").forEach(function(s){ s.classList.toggle("on", +s.dataset.step === n); });
-}
-
-/* ---------- 5. tower ascent — the real Al-Riggae model, cut by scroll ---------- */
+/* ---------- 3. tower ascent — the real Al-Riggae model, cut by scroll ---------- */
 var asc = { sec:$("#ascent"), cv:$("#towerCanvas"), p:0, visible:false, view:null, cut:-1e9, label:"" };
 var ASC_P = P.filter(function(p){ return p.no === "021"; })[0] || P[0];
-var CAP_P = /[?&]p=([\d.]+)/.exec(location.search);
 function ascProgress(){
-  if(CAPTURE && CAP_P) return Math.min(1, +CAP_P[1]);
   var r = asc.sec.getBoundingClientRect(), span = r.height - window.innerHeight;
   return Math.max(0, Math.min(1, -r.top / Math.max(1, span)));
 }
@@ -499,7 +274,7 @@ function ascentFrame(){
   updateAscent();
 }
 
-/* ---------- 6. projects + modal ---------- */
+/* ---------- 4. projects + modal ---------- */
 var filter = "all", sortKey = "concrete", list = [];
 function sorted(){
   var a = P.slice();
@@ -590,82 +365,39 @@ function modalFrame(){
 function rotateModal(d){ modal.rot += d*Math.PI/4; modal.view = null; }
 function stepModal(d){ if(!list.length) return; modalIdx = (modalIdx + d + list.length) % list.length; modal.view = null; fillModal(); }
 
-/* ---------- 8. reveal / cursor / nav / marquee ---------- */
+/* ---------- 5. gallery, totals, start ---------- */
 var io = new IntersectionObserver(function(ents){
   ents.forEach(function(e){
-    var el = e.target;
-    if(el.classList.contains("card")){
-      var c = cardArt.filter(function(x){ return x.el === el; })[0];
-      if(c){ c.inview = e.isIntersecting; if(c.inview) getModel(c.p.no, function(){}); }
-      if(e.isIntersecting){ setTimeout(function(){ el.classList.add("in"); }, (+el.dataset.i % 3)*90); }
-      return;
-    }
-    if(e.isIntersecting){ el.classList.add("in"); if(!el.classList.contains("card")) io.unobserve(el); }
+    var el = e.target, c = cardArt.filter(function(x){ return x.el === el; })[0];
+    if(c){ c.inview = e.isIntersecting; if(c.inview) getModel(c.p.no, function(){}); }
+    if(e.isIntersecting) el.classList.add("in");
   });
 }, { rootMargin:"0px 0px -8% 0px", threshold:.08 });
-
-function buildMarquee(){
-  var items = P.map(function(p){ return '<span><b>'+p.no+'</b>'+t(p).name+'</span>'; }).join("");
-  $("#marquee").innerHTML = items + items;
-}
-
-function countUp(){
-  $$(".count").forEach(function(el){
-    var end = TOT[el.dataset.key], t0 = performance.now(), dur = REDUCED ? 1 : 2400;
-    (function tick(now){
-      var k = Math.min(1, (now - t0)/dur), e = 1 - Math.pow(1-k, 4);
-      el.textContent = fmt(Math.round(end*e));
-      if(k < 1) requestAnimationFrame(tick); else el._done = true;
-    })(t0);
-  });
-}
-
-function initCursor(){
-  var cur = $("#cursor"); if(!cur || matchMedia("(hover:none)").matches) return;
-  var x = -100, y = -100, cx = x, cy = y;
-  window.addEventListener("pointermove", function(e){ x = e.clientX; y = e.clientY; cur.classList.add("on"); });
-  document.addEventListener("pointerover", function(e){ cur.classList.toggle("big", !!e.target.closest(".card,.bar,.reel figure")); });
-  (function loop(){ cx += (x-cx)*.2; cy += (y-cy)*.2; cur.style.transform = "translate("+cx+"px,"+cy+"px)"; requestAnimationFrame(loop); })();
-}
 
 function initReel(){
   var r = $("#reel"), down = false, sx = 0, sl = 0;
   r.addEventListener("pointerdown", function(e){ if(e.pointerType !== "mouse") return; down = true; sx = e.clientX; sl = r.scrollLeft; r.classList.add("drag"); });
   window.addEventListener("pointerup", function(){ down = false; r.classList.remove("drag"); });
   r.addEventListener("pointermove", function(e){ if(down){ r.scrollLeft = sl - (e.clientX - sx); } });
-  $$("figure", r).forEach(function(f){ io.observe(f); });
 }
 
-var sections = ["method","ascent","projects","contact"].map(function(id){ return document.getElementById(id); });
+function showTotals(){
+  $$(".count").forEach(function(el){ el.textContent = fmt(TOT[el.dataset.key]); });
+}
+
 function onScroll(){
-  var y = window.scrollY, H = document.documentElement.scrollHeight - innerHeight;
-  $("#progress").style.transform = "scaleX(" + (H > 0 ? y/H : 0) + ")";
-  $("#nav").classList.toggle("solid", y > 40);
-  /* method step = the step whose centre is nearest the viewport centre */
-  var mid = innerHeight*.5, best = 0, bd = 1e9;
-  $$(".step").forEach(function(s){ var r = s.getBoundingClientRect(), d = Math.abs(r.top + r.height/2 - mid); if(d < bd){ bd = d; best = +s.dataset.step; } });
-  setStage(best);
-  var cur = null;
-  sections.forEach(function(s){ if(s.getBoundingClientRect().top < innerHeight*.4) cur = s.id; });
-  $$(".nav-links a").forEach(function(a){ a.classList.toggle("cur", a.getAttribute("href") === "#" + cur); });
-  var r = asc.sec.getBoundingClientRect(); asc.visible = r.bottom > 0 && r.top < innerHeight;
-  var hr = hero.cv.getBoundingClientRect(); hero.visible = hr.bottom > 0;
+  var r = asc.sec.getBoundingClientRect();
+  asc.visible = r.bottom > 0 && r.top < innerHeight;
+  if(r.top < innerHeight*2) getModel(ASC_P.no, function(){});
 }
 
-/* ---------- 9. boot ---------- */
 function frame(now){
-  if(hero.visible) heroFrame(now);
   if(asc.visible) ascentFrame(now);
   cardsFrame(); modalFrame();
   requestAnimationFrame(frame);
 }
 
 function wire(){
-  $("#langBtn").addEventListener("click", function(){
-    LANG = LANG === "ar" ? "en" : "ar";
-    try{ localStorage.setItem("boq-lang", LANG); }catch(e){}
-    applyLang();
-  });
   $$("#filters button").forEach(function(b){
     b.addEventListener("click", function(){
       filter = b.dataset.f; $$("#filters button").forEach(function(x){ x.classList.toggle("on", x === b); }); renderCards();
@@ -684,39 +416,20 @@ function wire(){
     if(e.key === "ArrowLeft") stepModal(LANG === "ar" ? 1 : -1);
   });
   window.addEventListener("scroll", onScroll, { passive:true });
-  var rz = 0;
+  var rz = 0, lastW = innerWidth;
   window.addEventListener("resize", function(){
-    clearTimeout(rz);
-    rz = setTimeout(function(){ cardArt.forEach(function(c){ c.view = null; }); asc.view = null; hero.view = null; modal.view = null; onScroll(); }, 200);
+    if(innerWidth === lastW) return;                  // a phone's address bar sliding away
+    lastW = innerWidth; clearTimeout(rz);
+    rz = setTimeout(function(){ cardArt.forEach(function(c){ c.view = null; }); asc.view = null; modal.view = null; onScroll(); }, 200);
   });
-  $$(".sec-head, .method-stage, .contact-inner").forEach(function(el){ el.setAttribute("data-reveal",""); io.observe(el); });
 }
 
-function boot(){
-  $("#yr").textContent = new Date().getFullYear();
-  buildStage();
-  getModel(HERO_NO, function(){}); getModel(ASC_P.no, function(){});
-  wire();
-  applyConfig();
-  wireForm();
-  applyLang();
-  initCursor(); initReel(); onScroll();
-  /* ?y=1234 jumps to a scroll position (used for screenshots) */
-  var qy = /[?&]y=(\d+)/.exec(location.search), qm = /[?&]m=(\d+)/.exec(location.search);
-  if(CAPTURE && qm) setTimeout(function(){ openModal(+qm[1]); }, 300);
-  if(qy) setTimeout(function(){ root.style.scrollBehavior = "auto"; window.scrollTo(0, +qy[1]); onScroll();
-    document.body.setAttribute("data-offsets", ["method","ascent","projects","gallery","contact"].map(function(id){
-      return id + ":" + Math.round(document.getElementById(id).getBoundingClientRect().top + scrollY); }).join(" ")); }, 400);
-  requestAnimationFrame(frame);
-  /* loader: fill bar, then reveal */
-  var bar = $(".loader-bar span"), pct = 0;
-  var iv = setInterval(function(){
-    pct = Math.min(100, pct + 9 + Math.random()*16); bar.style.width = pct + "%";
-    if(pct >= 100){
-      clearInterval(iv);
-      setTimeout(function(){ $("#loader").classList.add("done"); document.body.classList.add("ready"); countUp(); }, REDUCED ? 0 : 260);
-    }
-  }, REDUCED ? 1 : 90);
-}
-if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
+B.onLang(function(lang){
+  LANG = lang;
+  renderCards(); showTotals();
+  asc.label = ""; updateAscent();
+  if(modalIdx >= 0) fillModal();
+});
+wire(); initReel(); onScroll();
+requestAnimationFrame(frame);
 })();

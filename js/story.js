@@ -1,0 +1,230 @@
+/* ============================================================
+   BASE · homepage story
+   One fixed canvas behind the hero, the construction chapters and the
+   BOQ panel. Scroll position is the only input, so scrolling up takes
+   the building apart again in the same order.
+   ============================================================ */
+import { Building, THREE, groundPlane, webglAvailable } from "./bim.js";
+
+const story = document.getElementById("story"), canvas = document.getElementById("storyCanvas");
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const clamp = (v) => Math.min(1, Math.max(0, v)), mix = (a, b, t) => a + (b - a) * t;
+const ease = (t) => t * t * (3 - 2 * t);
+const BASE = window.BASE;
+
+/* chapter → which elements arrive in it, in what order, and where the camera stands.
+   az: degrees around the building, el: degrees above the horizon, d: distance in radii, y: height looked at */
+const F = ["F", "B", "G", "1", "2", "R", "T"];
+const ORDER = ["footing", "raft", "column", "wall", "beam", "slab", "stair", "parapet"];
+const concrete = (e) => ORDER.includes(e.cat);
+const outside = (e) => e.boq[0] === 28 || (e.boq.length === 1 && e.boq[0] === 29);
+const on = (floor) => (e) => concrete(e) && e.floor === floor && !outside(e);
+const CHAPTERS = {
+  hero:        { cam: { az: 222, el: 13, d: 4.1, y: 7 } },
+  foundations: { cam: { az: 214, el: 38, d: 3.7, y: -3 }, take: on("F"), level: "F" },
+  basement:    { cam: { az: 226, el: 34, d: 3.6, y: -1 }, take: on("B"), level: "B" },
+  ground:      { cam: { az: 238, el: 25, d: 3.7, y: 2 }, take: on("G"), level: "G" },
+  first:       { cam: { az: 250, el: 21, d: 3.8, y: 4 }, take: on("1"), level: "1" },
+  second:      { cam: { az: 262, el: 18, d: 3.9, y: 6 }, take: on("2"), level: "2" },
+  roof:        { cam: { az: 274, el: 20, d: 4.0, y: 7 }, take: (e) => concrete(e) && ("RT".includes(e.floor) || outside(e)), level: "R" },
+  blocks:      { cam: { az: 252, el: 17, d: 4.0, y: 7 }, take: (e) => e.cat.startsWith("block"), group: "masonry" },
+  openings:    { cam: { az: 226, el: 13, d: 4.0, y: 7 }, take: (e) => ["window", "door", "facade"].includes(e.cat), group: "openings" },
+  boq:         { cam: { az: 214, el: 20, d: 4.2, y: 7 } },
+};
+
+const sections = $$("[data-chapter]", story).map((el) => ({ el, id: el.dataset.chapter, ...CHAPTERS[el.dataset.chapter] }));
+let b, arrivals = [], picked = null, bill = [], now = null, W = 0, narrow = false;
+
+/* stills carry the story when there is no WebGL or motion is unwelcome */
+if (!webglAvailable() || still) fallback(); else start().catch((err) => { console.error(err); fallback(); });
+
+function fallback() {
+  story.classList.add("static");
+  story.classList.remove("live");
+  fetch("assets/models/villa-01/model.json").then((r) => r.json()).then((m) => { bill = m.boq; panel(); }).catch(() => {});
+}
+
+async function start() {
+  b = new Building(canvas, { maxDpr: innerWidth < 760 ? 1.75 : 2, edgeOpacity: .3 });
+  const m = await b.loadModel("assets/models/villa-01/model.json");
+  bill = m.boq;
+  await b.loadGroup("structure");
+  prepare(m);
+  ground();
+  story.classList.add("live");
+  panel();
+  addEventListener("resize", () => b.touch());
+  BASE.onLang(() => { now = null; b.touch(); });
+  requestAnimationFrame(frame);
+  await b.loadGroup("masonry");
+  await b.loadGroup("openings");
+}
+
+/* every element gets a chapter and a moment inside it, sweeping across the plan */
+function prepare(m) {
+  /* elements that share BOQ rows form one pool: issued quantity over modelled volume */
+  const qty = Object.fromEntries(m.boq.map((r) => [r.no, r.qty])), pools = [];
+  for (const e of m.elements) {
+    if (!concrete(e) || !e.boq.length) continue;
+    const hit = pools.filter((p) => e.boq.some((r) => p.rows.has(r)));
+    const pool = { rows: new Set(e.boq), vol: e.vol };
+    for (const p of hit) { p.rows.forEach((r) => pool.rows.add(r)); pool.vol += p.vol; pools.splice(pools.indexOf(p), 1); }
+    pools.push(pool);
+  }
+  const billed = (e) => {
+    const pool = pools.find((p) => p.rows.has(e.boq[0]));
+    return pool ? e.vol / pool.vol * [...pool.rows].reduce((t, r) => t + qty[r], 0) : 0;
+  };
+  sections.forEach((s, ci) => {
+    if (!s.take) return;
+    const mine = [];
+    m.elements.forEach((e, i) => { if (s.take(e)) mine.push({ i, e }); });
+    for (const x of mine) {
+      x.key = (concrete(x.e) ? ORDER.indexOf(x.e.cat) : F.indexOf(x.e.floor)) * 1000 + x.e.at[0] + x.e.at[2];
+    }
+    mine.sort((p, q) => p.key - q.key);
+    mine.forEach((x, n) => {
+      arrivals.push({ i: x.i, chapter: ci, at: mine.length > 1 ? n / (mine.length - 1) : 0,
+        m3: concrete(x.e) ? billed(x.e) : 0 });
+    });
+  });
+  // the running total only counts issued rows; rows with nothing modelled arrive with the first element of their chapter
+  const covered = new Set(m.elements.filter(concrete).flatMap((e) => e.boq));
+  const first = arrivals.find((a) => sections[a.chapter].id === "foundations");
+  first.m3 += m.boq.filter((r) => r.unit === "m3" && !covered.has(r.no)).reduce((t, r) => t + r.qty, 0);
+}
+
+let plane, plot, ring;
+function ground() {
+  plane = groundPlane(b); plane.position.y = -.02; b.scene.add(plane);
+  const { min, max } = b.box, corners = (y, o) => [[min.x - o, y, min.z - o], [max.x + o, y, min.z - o], [max.x + o, y, max.z + o], [min.x - o, y, max.z + o]].map((p) => new THREE.Vector3(...p));
+  const loop = (pts, color, opacity) => new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color, transparent: true, opacity }));
+  plot = loop(corners(0, 0), 0x888888, .8);
+  b.scene.add(plot);
+  ring = loop(corners(0, 1.2), 0xf90130, 1);            // the level being built
+  b.scene.add(ring);
+}
+
+/* reading position: whole number = chapter at rest, fraction = on the way to the next */
+function position() {
+  const mid = innerHeight * .5;
+  let i = 0;
+  for (let k = 0; k < sections.length; k++) if (sections[k].el.getBoundingClientRect().top <= mid) i = k;
+  const r = sections[i].el.getBoundingClientRect();
+  const t = clamp((mid - r.top) / r.height);
+  return { i, t: i ? t : clamp(t * 2 - 1) };               // the hero starts with its middle already on screen
+}
+
+function frame(time) {
+  requestAnimationFrame(frame);
+  const box = story.getBoundingClientRect();
+  if (box.bottom < 0 || document.hidden) return;
+  if (b.resize() || W !== innerWidth) { W = innerWidth; narrow = W < 860; now = null; }
+  const target = position(), goal = target.i + target.t;
+  if (now === null) now = goal;
+  const step = goal - now;
+  now = Math.abs(step) < .0004 ? goal : now + step * .16;
+  const idle = sections[0].id === "hero" && now < .5;    // the finished building turns slowly in the hero
+  if (now !== frame.last || idle || b.changed || b.dirty) { draw(now, time); frame.last = now; }
+}
+
+function draw(p, time) {
+  const i = Math.min(sections.length - 1, Math.floor(p)), t = p - i;
+  build(p);
+  /* camera: hold through the middle of a chapter, travel across its end */
+  const next = sections[Math.min(sections.length - 1, i + 1)].cam, c = sections[i].cam, k = ease(clamp((t - .35) / .65));
+  const cam = Object.fromEntries(Object.keys(c).map((n) => [n, mix(c[n], next[n], k)]));
+  if (p < 1) cam.az += Math.sin(time / 9000) * 7 * (1 - clamp(p * 2));
+  if (picked) { cam.el += 4; }
+  aim(cam, mix(side(i), side(Math.min(sections.length - 1, i + 1)), k));
+  /* night to daylight while the block walls close the building */
+  const day = clamp((p - DAY) * 4);
+  story.style.setProperty("--day", day.toFixed(3));
+  document.body.classList.toggle("on-light", day > .5 && story.getBoundingClientRect().bottom > 60);
+  b.sky.intensity = mix(.8, 1.9, day); b.sun.intensity = mix(2.9, 2.5, day);
+  b.edgeMaterial.opacity = mix(.42, picked && p > sections.length - 1.4 ? .5 : .26, day);
+  plot.material.opacity = mix(.55, .35, day) * (p > .5 ? 1 : 0);
+  plane.material.opacity = mix(.0, .2, day);
+  b.touch(); b.render();
+  hud(p);
+}
+const DAY = sections.findIndex((s) => s.id === "blocks") - .32;
+
+/* how far the building moves off centre to leave room for the text */
+function side(i) { return sections[i].id === "hero" && narrow ? 1.12 : 1; }
+
+function aim(c, shift) {
+  const { camera, center, radius, w, h } = b, a = c.az * Math.PI / 180, e = c.el * Math.PI / 180;
+  const fit = narrow ? Math.max(1, .82 / camera.aspect) * 1.02 : Math.max(1, 1.35 / camera.aspect) * 1.07;
+  const d = c.d * radius * fit * (narrow && now < 1 ? 1 + .22 * (1 - now) : 1);   // smaller above the hero text on phones
+  const look = new THREE.Vector3(center.x, c.y, center.z);
+  camera.position.set(Math.cos(a) * Math.cos(e) * d, Math.sin(e) * d, -Math.sin(a) * Math.cos(e) * d).add(look);
+  camera.lookAt(look);
+  const rtl = document.documentElement.dir === "rtl" ? -1 : 1;
+  if (narrow) camera.setViewOffset(w, h, 0, h * .17 * shift, w, h);
+  else camera.setViewOffset(w, h, -w * .18 * shift * rtl, h * .035, w, h);
+}
+
+/* place every element for reading position p */
+let volume = 0;
+function build(p) {
+  volume = 0;
+  const hero = clamp(p / .42), boq = sections.findIndex((s) => s.id === "boq");
+  for (const a of arrivals) {
+    /* chapter progress runs over the first 70 % of the section, starting a little before it is centred */
+    const local = clamp((p - a.chapter + .12) / .72);
+    let shown = clamp((local * 1.18 - a.at) / .18);
+    if (p < 1) { const top = 1 - (a.chapter - 1 + a.at) / boq; shown = Math.max(shown, 1 - clamp((hero * 1.25 - top) / .25)); }
+    const v = ease(shown), dim = picked && p > boq - .1;
+    b.set(a.i, v, (1 - v) * 2.4, dim && picked.has(a.i) ? 1 : 0, dim && !picked.has(a.i) ? 1 : 0);
+    if (p >= .6) volume += a.m3 * v;
+  }
+}
+
+/* level under construction and running concrete total */
+const hudBox = document.getElementById("storyHud"), total = document.getElementById("storyTotal"), levelName = document.getElementById("storyLevel");
+function hud(p) {
+  const s = sections[Math.min(sections.length - 1, Math.floor(p + .12))], level = p > .7 && b.model.levels.find((l) => l.id === s.level);
+  hudBox.classList.toggle("on", !!level);
+  ring.visible = !!level;
+  if (!level) return;
+  ring.position.y = level.z;
+  levelName.textContent = level[BASE.lang] + " \u2066" + (level.z >= 0 ? "+" : "\u2212") + Math.abs(level.z).toFixed(2) + "\u2069";
+  total.textContent = volume.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+/* ---------- BOQ panel ---------- */
+const FLOORS = [
+  ["F", "Foundations", "الأساسات"], ["B", "Basement", "السرداب"], ["G", "Ground", "الأرضي"], ["1", "First", "الأول"],
+  ["2", "Second", "الثاني"], ["R", "Roof rooms", "غرف السطح"], ["X", "Outside works", "أعمال خارجية"], ["W", "Blockwork", "الطابوق"],
+];
+let floor = "G", row = null;
+const rowsOf = (f) => bill.filter((r) => (f === "W" ? r.unit === "m2" : r.floor === f));
+const num = (v, dp) => v.toLocaleString("en-US", { minimumFractionDigits: dp, maximumFractionDigits: dp });
+
+function panel() {
+  const tabs = document.getElementById("boqFloors"), body = document.getElementById("boqRows");
+  const paint = () => {
+    const ar = BASE.lang === "ar", unit = floor === "W" ? (ar ? "م²" : "m²") : (ar ? "م³" : "m³");
+    tabs.innerHTML = FLOORS.map(([id, en, a]) => `<button type="button" data-f="${id}" aria-pressed="${id === floor}">${ar ? a : en}</button>`).join("");
+    const rows = rowsOf(floor), sum = rows.reduce((t, r) => t + r.qty, 0), dp = floor === "W" ? 2 : 3;
+    body.innerHTML = rows.map((r) => `<tr><td><button type="button" data-row="${r.no}" aria-pressed="${row === String(r.no)}">${ar ? r.ar : r.en}</button></td>
+      <td class="num">${r.grade || num(r.blocks, 0) + (ar ? " حبة" : " blocks")}</td><td class="num">${num(r.qty, dp)}</td></tr>`).join("");
+    document.getElementById("boqUnit").textContent = unit;
+    document.getElementById("boqSum").textContent = num(sum, dp);
+  };
+  const choose = () => {
+    if (!b) return;
+    const nos = row === null ? rowsOf(floor).map((r) => r.no) : rowsOf(floor).filter((r) => String(r.no) === row).map((r) => r.no);
+    picked = new Set();
+    b.model.elements.forEach((e, i) => { if (e.boq.some((n) => nos.includes(n))) picked.add(i); });
+    b.touch();
+  };
+  tabs.addEventListener("click", (ev) => { const f = ev.target.closest("[data-f]"); if (f) { floor = f.dataset.f; row = null; paint(); choose(); tabs.querySelector(`[data-f="${floor}"]`).focus(); } });
+  body.addEventListener("click", (ev) => {
+    const r = ev.target.closest("[data-row]"); if (!r) return;
+    row = row === r.dataset.row ? null : r.dataset.row; paint(); choose(); body.querySelector(`[data-row="${r.dataset.row}"]`).focus();
+  });
+  BASE.onLang(paint); choose();
+}

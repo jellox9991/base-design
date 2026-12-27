@@ -14,3 +14,6 @@ __pycache__/
 # local only
 .claude/
 _shot.html
+
+# tools
+tools/node_modules/
