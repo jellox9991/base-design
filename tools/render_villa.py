@@ -18,6 +18,7 @@ SCALE = float(os.environ.get("SCALE", 1))
 # eye, target (x, up, z as in the model), lens angle, size, samples, exposure
 VIEW = {
     "hero":       ((-27, 1.7, 17.5), (9.2, 6.9, -9), 62, (2400, 1350), 110, .1),
+    "hall":       ((8.6, 2.65, -7.2), (.6, 2.75, -13.2), 82, (2000, 1125), 120, 2.0),
     "hero-phone": ((-27, 2.1, 17.5), (10.4, -3.0, -9), 44, (1000, 1700), 100, .1),
 }
 SKY, SUNLIGHT = .075, 6.6         # strength of sky and sun
