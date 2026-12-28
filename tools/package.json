@@ -1,0 +1,12 @@
+{
+  "name": "base-site-tools",
+  "private": true,
+  "type": "module",
+  "description": "Only needed to rebuild assets/models. The site itself has no build step.",
+  "dependencies": {
+    "@gltf-transform/core": "^4.2.0",
+    "@gltf-transform/extensions": "^4.2.0",
+    "@gltf-transform/functions": "^4.2.0",
+    "meshoptimizer": "^0.24.0"
+  }
+}
