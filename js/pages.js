@@ -39,9 +39,9 @@ if(grid){
 
 /* ---------- drawing against model ---------- */
 $$("[data-compare]").forEach(function(box){
-  var range = box.querySelector("input"), chips = $$("[data-view]", box.parentNode), rtl = document.documentElement.dir === "rtl";
+  var range = box.querySelector("input"), chips = $$("[data-view]", box.parentNode);
   var set = function(v){ box.style.setProperty("--at", v + "%"); };
-  range.addEventListener("input", function(){ set(rtl ? 100 - range.value : +range.value); });
+  range.addEventListener("input", function(){ set(+range.value);          // the box is left to right in both languages });
   chips.forEach(function(c){
     c.addEventListener("click", function(){
       chips.forEach(function(x){ x.setAttribute("aria-pressed", x === c); });
