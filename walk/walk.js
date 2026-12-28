@@ -3,7 +3,7 @@
    Guided: follows the route, by itself or by the slider.
    Free: drag to look, keys or the on-screen stick to walk.
    ============================================================ */
-import { Building, webglAvailable } from "../js/bim.js";
+import { Building, VERSION, webglAvailable } from "../js/bim.js";
 import { Walk, EYE } from "../js/walk.js";
 
 const $ = (id) => document.getElementById(id), BASE = window.BASE;
@@ -22,7 +22,7 @@ function failed(err) {
   if (err) console.error(err);
   $("status").hidden = true;
   $("stills").hidden = false;
-  fetch("../assets/models/villa-01/walk.json").then((r) => r.json()).then((d) => BASE.onLang(() => {
+  fetch("../assets/models/villa-01/walk.json" + VERSION).then((r) => r.json()).then((d) => BASE.onLang(() => {
     $("stills").innerHTML = STILLS.map((id) => {
       const s = d.stops.find((x) => x.id === id), name = say(s.en, s.ar);
       return `<li><img src="../assets/img/walk/${id}.webp" alt="${name}" width="1600" height="900"><p>${name}</p></li>`;

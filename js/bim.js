@@ -14,6 +14,9 @@ import * as THREE from "three";
 import { GLTFLoader } from "./../assets/vendor/three/GLTFLoader.js";
 import { MeshoptDecoder } from "./../assets/vendor/three/meshopt_decoder.module.js";
 
+/* the page loads this file as bim.js?v=...; model files take the same version (tools/stamp.py) */
+export const VERSION = new URL(import.meta.url).search;
+
 export { THREE };
 
 export const RED = 0xf90130;
@@ -147,7 +150,7 @@ export class Building {
 
   async loadModel(url) {
     this.base = url.replace(/[^/]*$/, "");
-    const m = this.model = await fetch(url).then((r) => { if (!r.ok) throw new Error(url + " " + r.status); return r.json(); });
+    const m = this.model = await fetch(url + VERSION).then((r) => { if (!r.ok) throw new Error(url + " " + r.status); return r.json(); });
     this.count = m.elements.length;
     const rows = Math.ceil(this.count / TEX_W);
     this.state = new Float32Array(TEX_W * rows * 4);
@@ -177,7 +180,7 @@ export class Building {
     const entry = this.model.files[name];
     if (!entry) return false;
     this.loader = this.loader || new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-    const gltf = await this.loader.loadAsync(this.base + entry.file);
+    const gltf = await this.loader.loadAsync(this.base + entry.file + VERSION);
     const found = [];
     gltf.scene.traverse((o) => { if (o.isMesh || o.isLineSegments) found.push(o); });
     for (const o of found) {
@@ -268,8 +271,8 @@ export class Building {
 
   /* baked daylight and the walking data next to it: walk.json, light.bin, nav.bin */
   async loadWalk() {
-    const data = await fetch(this.base + "walk.json").then((r) => { if (!r.ok) throw new Error("walk.json " + r.status); return r.json(); });
-    const unpack = async (name) => new Uint8Array(await new Response((await fetch(this.base + name)).body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
+    const data = await fetch(this.base + "walk.json" + VERSION).then((r) => { if (!r.ok) throw new Error("walk.json " + r.status); return r.json(); });
+    const unpack = async (name) => new Uint8Array(await new Response((await fetch(this.base + name + VERSION)).body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
     const [light, nav] = await Promise.all([unpack("light.bin"), unpack("nav.bin")]);
     const [w, h, d] = data.light.size, n = w * h * d, u = this.uniforms;
     const volume = (first) => {

@@ -4,7 +4,7 @@
    BOQ panel. Scroll position is the only input, so scrolling up takes
    the building apart again in the same order.
    ============================================================ */
-import { Building, THREE, groundPlane, webglAvailable } from "./bim.js";
+import { Building, THREE, VERSION, groundPlane, webglAvailable } from "./bim.js";
 import { Walk } from "./walk.js";
 
 const story = document.getElementById("story"), canvas = document.getElementById("storyCanvas");
@@ -51,7 +51,7 @@ else new IntersectionObserver((seen, watch) => {          // the model loads whe
 function fallback() {
   story.classList.add("static");
   story.classList.remove("live");
-  fetch("assets/models/villa-01/model.json").then((r) => r.json()).then((m) => { bill = m.boq; panel(); }).catch(() => {});
+  fetch("assets/models/villa-01/model.json" + VERSION).then((r) => r.json()).then((m) => { bill = m.boq; panel(); }).catch(() => {});
 }
 
 async function start() {
