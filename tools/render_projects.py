@@ -6,7 +6,9 @@ Nothing is added to a building; only the ground and the sky are made here.
 Run:  pip install bpy pillow
       python tools/render_projects.py                 (all projects)
       python tools/render_projects.py 012 021         (some)
-Out:  assets/img/work/<no>.webp, 4:3, and 2:3 for towers (they take two rows of the grid)."""
+      python tools/render_projects.py service-bim service-boq service-partner
+Out:  assets/img/work/<no>.webp, 4:3, and 2:3 for towers (they take two rows of the grid).
+      assets/img/services/<name>.webp, wide close-ups for the service pages."""
 import json, math, os, sys, tempfile
 
 import bpy
@@ -17,7 +19,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MODELS, OUT = os.path.join(HERE, "..", "boq", "models"), os.path.join(HERE, "..", "assets", "img", "work")
 TALL = {"005", "011", "019", "021"}
 AZIMUTH = {"009": -62, "016": -58, "021": -40}         # long buildings are seen closer to their long side
-SAMPLES = int(os.environ.get("SAMPLES", 96))
+# wide pictures: project, azimuth, distance and look-at height as shares of the building height, shift, lens, levels shown in red
+WIDE = {"service-bim": ("017", -50, 2.05, .50, 0, 50, None), "service-boq": ("012", -52, 2.3, .47, 0, 50, (4.0, 8.3)), "service-partner": ("019", -42, .40, .24, 0, 66, None)}
+SAMPLES, SCALE = int(os.environ.get("SAMPLES", 96)), float(os.environ.get("SCALE", 1))
 
 
 def prism(mesh, pts, z0, z1):
@@ -94,21 +98,32 @@ def scene():
     return s, o
 
 
-def render(no):
+def render(name):
+    wide = WIDE.get(name)
+    no = wide[0] if wide else name
     text = open(os.path.join(MODELS, no + ".js"), encoding="utf-8").read()
     model = json.loads(text[text.index("(") + 1:text.rindex(")")])
     s, sun = scene()
-    mesh = ([], [])
+    mesh, red = ([], []), []
     for i, r in enumerate(model["e"]):
         pts = [(r[k] / 10, r[k + 1] / 10) for k in range(4, len(r), 2)]
         # faces that share a plane fight over it, so each element shrinks by a different amount, under 15 mm
         slip = .001 + (i * .618034 % 1) * .014
         cx, cy = sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
         pts = [(x + slip * (cx > x or -1), y + slip * (cy > y or -1)) for x, y in pts]
+        faces = len(mesh[1])
         prism(mesh, pts, r[1] / 10 + slip, r[2] / 10 - slip)
+        low = wide and wide[6] and wide[6][0] - .1 <= r[1] / 10 and r[2] / 10 <= wide[6][1] + .1
+        red += [1 if low else 0] * (len(mesh[1]) - faces)
     data = bpy.data.meshes.new(no)
     data.from_pydata(*mesh[:1], [], mesh[1])
     data.materials.append(concrete())
+    if any(red):
+        paint = bpy.data.materials.new("counted")
+        paint.use_nodes = True
+        paint.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (.62, .004, .02, 1)
+        data.materials.append(paint)
+        data.polygons.foreach_set("material_index", red)
     building = bpy.data.objects.new(no, data)
     s.collection.objects.link(building)
     bevel = building.modifiers.new("edge", "BEVEL")
@@ -119,7 +134,7 @@ def render(no):
     ground.materials.append(sand())
     s.collection.objects.link(bpy.data.objects.new("ground", ground))
 
-    tall = no in TALL
+    tall = no in TALL and not wide
     s.render.resolution_x, s.render.resolution_y = (1000, 1500) if tall else (1200, 900)
     az = math.radians(AZIMUTH.get(no, -50))
     sun.rotation_euler = Vector((-math.cos(az - .95), -math.sin(az - .95), -.62)).to_track_quat("-Z", "Y").to_euler()
@@ -145,14 +160,23 @@ def render(no):
         if fits:
             break
         d *= 1.02
+    if wide:
+        _, turned, away, height, shift, lens, _ = wide
+        s.render.resolution_x, s.render.resolution_y = int(2000 * SCALE), int(1125 * SCALE)
+        az, cam.angle = math.radians(turned), math.radians(lens)
+        sun.rotation_euler = Vector((-math.cos(az - .95), -math.sin(az - .95), -.62)).to_track_quat("-Z", "Y").to_euler()
+        at = Vector((math.cos(az) * away * top, math.sin(az) * away * top, 1.7))
+        turn = (Vector((0, 0, 1.7)) - at).to_track_quat("-Z", "Y")              # uprights stay upright
+        cam.shift_x, cam.shift_y = shift, (top * height - 1.7) / (away * top) / (2 * math.tan(cam.angle / 2))
     eye.location, eye.rotation_euler = at, turn.to_euler()
 
     with tempfile.TemporaryDirectory() as tmp:
         s.render.filepath = os.path.join(tmp, "x.png")
         bpy.ops.render.render(write_still=True)
-        os.makedirs(OUT, exist_ok=True)
-        Image.open(s.render.filepath).convert("RGB").save(os.path.join(OUT, no + ".webp"), quality=82, method=6)
-    print("rendered", no, flush=True)
+        out = os.path.join(OUT, "..", "services") if wide else OUT
+        os.makedirs(out, exist_ok=True)
+        Image.open(s.render.filepath).convert("RGB").save(os.path.join(out, name + ".webp"), quality=82, method=6)
+    print("rendered", name, flush=True)
 
 
 for no in sys.argv[1:] or sorted(f[:3] for f in os.listdir(MODELS) if f.endswith(".js")):
