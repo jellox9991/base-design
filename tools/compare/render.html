@@ -1,0 +1,40 @@
+<!doctype html><meta charset="utf-8"><title>compare render</title><style>body{margin:0}canvas{width:1600px;height:1000px;display:block}</style>
+<script type="importmap">{"imports":{"three":"/assets/vendor/three/three.module.min.js"}}</script><canvas id="c"></canvas>
+<script type="module">
+/* One view of the villa twice from the same orthographic camera: as a line drawing and as the shaded model. Driven by render.cjs. */
+import { Building, THREE } from "/js/bim.js";
+const b = new Building(document.getElementById("c"), { edgeOpacity: 1, fine: true });
+const m = await b.loadModel("/assets/models/villa-01/model.json");
+for (const g of ["structure", "masonry", "openings"]) await b.loadGroup(g);
+const tint = b.uniforms.uTint.value.image.data, colours = tint.slice(), Z = Object.fromEntries(m.levels.map((l) => [l.id, l.z]));
+const CONCRETE = ["raft", "footing", "neck", "column", "wall", "beam", "slab", "stair", "parapet"], con = (e) => CONCRETE.includes(e.cat);
+const VIEWS = {
+  foundation: { show: (e) => e.floor === "F" || (e.floor === "B" && ["column", "wall", "neck"].includes(e.cat)), up: "y", cut: Z.B + .6 },
+  structure: { show: (e) => con(e) && (e.floor === "G" || (e.floor === "B" && e.cat !== "column" && e.cat !== "wall")), up: "y", cut: Z.G + 1.2 },
+  floor: { show: (e) => e.floor === "G" || (e.floor === "B" && ["slab", "beam", "stair"].includes(e.cat)), up: "y", cut: Z.G + 1.2 },
+  section: { show: () => true, up: "x", cut: 9.3 },
+  elevation: { show: (e) => e.floor !== "F" && e.floor !== "B", up: "x-", cut: null },
+};
+window.shot = (name, drawing) => {
+  const v = VIEWS[name], { min, max } = b.box, mid = b.center, cam = new THREE.OrthographicCamera();
+  m.elements.forEach((e, i) => b.set(i, v.show(e) ? 1 : 0));
+  const plan = v.up === "y", w = plan ? max.x - min.x : max.z - min.z, bottom = name === "elevation" ? 0 : min.y, h = plan ? max.z - min.z : max.y - bottom;
+  const s = Math.max(w * 1.14 / 1600, h * 1.14 / 1000);
+  Object.assign(cam, { left: -800 * s, right: 800 * s, top: 500 * s, bottom: -500 * s, near: .1, far: 200 });
+  if (plan) { cam.up.set(0, 0, -1); cam.position.set(mid.x, 80, mid.z); cam.lookAt(mid.x, 0, mid.z); }
+  else { cam.position.set(v.up === "x-" ? -80 : 100, (max.y + bottom) / 2, mid.z); cam.lookAt(mid.x, (max.y + bottom) / 2, mid.z); }
+  cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+  const c = b.uniforms.uCut.value;
+  if (v.cut === null) c.set(0, 1, 0, 1e6); else if (plan) c.set(0, 1, 0, v.cut); else c.set(1, 0, 0, v.cut);
+  for (let i = 0; i < tint.length; i += 4) { if (drawing) { tint[i] = tint[i + 1] = tint[i + 2] = 1; tint[i + 3] = 0; } else for (let k = 0; k < 4; k++) tint[i + k] = colours[i + k]; }
+  b.uniforms.uTint.value.needsUpdate = true;
+  b.sun.intensity = drawing ? 0 : 2.4; b.sky.intensity = drawing ? 6 : 1.7; b.sky.groundColor.set(drawing ? 0xffffff : 0x77736c);
+  b.edgeMaterial.color.set(drawing ? 0x15161a : 0x000000); b.edgeMaterial.opacity = drawing ? 1 : .3;
+  b.uniforms.uCutFill.value.set(drawing ? 0x3a3b40 : 0xb0172f);
+  b.scene.background = new THREE.Color(drawing ? 0xffffff : 0xd9d6d0);
+  b.renderer.setPixelRatio(1); b.renderer.setSize(3200, 2000, false); b.stateTexture.needsUpdate = true;
+  b.renderer.shadowMap.needsUpdate = true; b.renderer.render(b.scene, cam);
+  return document.getElementById("c").toDataURL("image/png");
+};
+window.VIEWS = Object.keys(VIEWS); document.title = "ready";
+</script>
