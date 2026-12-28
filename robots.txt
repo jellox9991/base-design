@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /site-src/
+Disallow: /tools/
 
 Sitemap: https://basebimkw.com/sitemap.xml

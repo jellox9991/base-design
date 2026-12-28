@@ -2,55 +2,64 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-otSFSpHk4tJzZy5fhRmUrpzrrCv5OrPbtGuUgsT1RuE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data: https://formspree.io; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title data-title-en="Walk through the model | BASE Design Kuwait" data-title-ar="تجوّل داخل النموذج | BASE Design الكويت">Walk through the model | BASE Design Kuwait</title>
-<meta name="description" content="Walk through a Kuwait villa inside its BIM model, from the street to the roof terrace.">
+<title>Walk through a villa model | BASE Design Kuwait</title>
+<meta name="description" content="Walk from the street to the roof of a Kuwait villa, in the browser, inside its Revit model.">
 <meta name="theme-color" content="#0a0a0b">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Walk through the model | BASE Design Kuwait">
-<meta property="og:description" content="A Kuwait villa, from the street to the roof terrace, inside its BIM model.">
-<meta property="og:url" content="https://basebimkw.com/walk/">
-<meta property="og:image" content="https://basebimkw.com/assets/img/brand/og-boq.jpg">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="canonical" href="https://basebimkw.com/walk/">
-<link rel="icon" href="../assets/img/brand/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@200..600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/site.css?v=abf3bb85">
-<link rel="stylesheet" href="walk.css?v=abf3bb85">
-<script type="importmap">{ "imports": { "three": "../assets/vendor/three/three.module.min.js", "../js/bim.js": "../js/bim.js?v=abf3bb85", "../js/walk.js": "../js/walk.js?v=abf3bb85" } }</script>
+<link rel="alternate" hreflang="en" href="https://basebimkw.com/walk/">
+<link rel="alternate" hreflang="ar" href="https://basebimkw.com/ar/walk/">
+<link rel="alternate" hreflang="x-default" href="https://basebimkw.com/walk/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BASE Design">
+<meta property="og:title" content="Walk through a villa model | BASE Design Kuwait">
+<meta property="og:description" content="Walk from the street to the roof of a Kuwait villa, in the browser, inside its Revit model.">
+<meta property="og:url" content="https://basebimkw.com/walk/">
+<meta property="og:image" content="https://basebimkw.com/assets/img/og/base-en.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/brand/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/readex-pro-200-600-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/ibm-plex-sans-arabic-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/site.css?v=a26c4618">
+<link rel="stylesheet" href="/walk/walk.css?v=a26c4618">
+<script type="importmap">{"imports":{"three":"/assets/vendor/three/three.module.min.js","/js/bim.js":"/js/bim.js?v=a26c4618","/js/walk.js":"/js/walk.js?v=a26c4618"}}</script>
 </head>
 <body>
-<canvas id="canvas" tabindex="0" data-en-label="First-person view of the villa. Drag to look, W A S D or arrow keys to walk." data-ar-label="مشهد من داخل الفيلا. اسحب للنظر، واستخدم W A S D أو الأسهم للمشي.">First-person view of the villa</canvas>
+<canvas id="canvas" tabindex="0" aria-label="First-person view of the villa. Drag to look, W A S D or arrow keys to walk.">First-person view of the villa</canvas>
 
 <header class="bar">
-  <a class="nav-brand" href="../"><img src="../assets/img/brand/logo.png" alt="BASE, back to the site" width="112" height="28"></a>
-  <a class="bar-link" href="../viewer/" data-en="3D model" data-ar="النموذج">3D model</a>
-  <button class="lang" type="button">عربي</button>
+  <a class="nav-brand" href="/"><img src="/assets/img/brand/logo.png" alt="BASE, back to the site" width="112" height="28"></a>
+  <a class="bar-link" href="/viewer/">3D model</a>
+  <a class="lang" href="/ar/walk/" hreflang="ar" lang="ar">عربي</a>
 </header>
 
-<p class="status" id="status" role="status" data-en="Loading the villa" data-ar="جارٍ تحميل الفيلا">Loading the villa</p>
+<p class="status" id="status" role="status">Loading the villa</p>
 <ul class="stills" id="stills" hidden></ul>
 
 <div class="stick" id="stick" hidden aria-hidden="true"><i></i></div>
 
-<section class="dock" id="dock" hidden aria-label="Walkthrough controls" data-en-label="Walkthrough controls" data-ar-label="أدوات الجولة">
+<section class="dock" id="dock" hidden aria-label="Walkthrough controls">
   <div class="where">
     <h1 id="place" aria-live="polite"></h1>
     <p id="help"></p>
   </div>
-  <div class="modes" role="group" aria-label="Mode" data-en-label="Mode" data-ar-label="الوضع">
+  <div class="modes" role="group" aria-label="Mode">
     <button type="button" id="play" aria-pressed="false"></button>
-    <button type="button" id="free" aria-pressed="false" data-en="Walk freely" data-ar="تجوّل بحرية">Walk freely</button>
+    <button type="button" id="free" aria-pressed="false">Walk freely</button>
   </div>
   <div class="track">
-    <input type="range" id="along" min="0" max="1000" value="0" step="1" aria-label="Position on the route" data-en-label="Position on the route" data-ar-label="الموقع على المسار">
+    <input type="range" id="along" min="0" max="1000" value="0" step="1" aria-label="Position on the route">
     <ol id="stops"></ol>
   </div>
 </section>
-
-<script src="../js/config.js?v=abf3bb85"></script>
-<script src="../js/site.js?v=abf3bb85"></script>
-<script type="module" src="walk.js?v=abf3bb85"></script>
+<script src="/js/config.js?v=a26c4618" defer></script>
+<script src="/js/site.js?v=a26c4618" defer></script>
+<script src="/js/track.js?v=a26c4618" defer></script>
+<script type="module" src="/walk/walk.js?v=a26c4618"></script>
 </body>
 </html>

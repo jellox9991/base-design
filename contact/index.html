@@ -2,118 +2,89 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data: https://formspree.io; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title data-title-en="Contact | BASE Design Kuwait" data-title-ar="تواصل | BASE Design الكويت">Contact | BASE Design Kuwait</title>
-<meta name="description" content="Send your drawings to BASE Design Kuwait and get a price for your scope, by form, WhatsApp, phone or email.">
+<title>Request a BIM quote | BASE Design Kuwait</title>
+<meta name="description" content="Describe your building and the files you have. We review the scope and reply with a price, by form, WhatsApp, phone or email.">
 <meta name="theme-color" content="#0a0a0b">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Contact | BASE Design Kuwait">
-<meta property="og:description" content="Send your drawings to BASE Design Kuwait and get a price for your scope, by form, WhatsApp, phone or email.">
-<meta property="og:url" content="https://basebimkw.com/contact/">
-<meta property="og:image" content="https://basebimkw.com/assets/img/brand/og-boq.jpg">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="canonical" href="https://basebimkw.com/contact/">
-<link rel="icon" href="../assets/img/brand/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@200..600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/site.css?v=abf3bb85">
+<link rel="alternate" hreflang="en" href="https://basebimkw.com/contact/">
+<link rel="alternate" hreflang="ar" href="https://basebimkw.com/ar/contact/">
+<link rel="alternate" hreflang="x-default" href="https://basebimkw.com/contact/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BASE Design">
+<meta property="og:title" content="Request a BIM quote | BASE Design Kuwait">
+<meta property="og:description" content="Describe your building and the files you have. We review the scope and reply with a price, by form, WhatsApp, phone or email.">
+<meta property="og:url" content="https://basebimkw.com/contact/">
+<meta property="og:image" content="https://basebimkw.com/assets/img/og/base-en.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/brand/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/readex-pro-200-600-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/ibm-plex-sans-arabic-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/site.css?v=a26c4618">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://basebimkw.com/#organization", "name": "BASE Design", "alternateName": "BASE Architecture & Interior Design", "url": "https://basebimkw.com/", "logo": "https://basebimkw.com/assets/img/brand/logo-mark.png", "email": "basedesignkw@gmail.com", "telephone": "+96597116574", "address": {"@type": "PostalAddress", "addressCountry": "KW"}, "sameAs": ["https://instagram.com/base_architecture_"], "contactPoint": {"@type": "ContactPoint", "contactType": "sales", "telephone": "+96597116574", "email": "basedesignkw@gmail.com", "availableLanguage": ["ar", "en"]}, "areaServed": ["Kuwait", "Saudi Arabia", "Qatar", "United Arab Emirates", "Bahrain", "Oman"]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://basebimkw.com/"}, {"@type": "ListItem", "position": 2, "name": "Request a quote", "item": "https://basebimkw.com/contact/"}]}]}</script>
 </head>
 <body>
-<a class="skip" href="#main" data-en="Skip to content" data-ar="انتقل إلى المحتوى">Skip to content</a>
+<a class="skip" href="#main">Skip to content</a>
 <header class="nav" id="nav">
-  <a class="nav-brand" href="../"><img src="../assets/img/brand/logo.png" alt="BASE Architecture &amp; Interior Design" width="112" height="28"></a>
+  <a class="nav-brand" href="/"><img src="/assets/img/brand/logo.png" alt="BASE Design" width="112" height="28"></a>
   <nav class="nav-links" id="menu" aria-label="Main">
-    <a href="../about/" data-en="About" data-ar="من نحن">About</a>
-    <a href="../#projects" data-en="Projects" data-ar="المشاريع">Projects</a>
-    <a href="../walk/" data-en="Walkthrough" data-ar="الجولة">Walkthrough</a>
-    <a href="../viewer/" data-en="3D model" data-ar="النموذج">3D model</a>
-    <a href="../services/" data-en="Services" data-ar="الخدمات">Services</a>
-    <a href="../contact/" aria-current="page" data-en="Contact" data-ar="تواصل">Contact</a>
+    <a href="/about/">About</a>
+    <a href="/services/">Services</a>
+    <a href="/bim-outsourcing/">Outsourcing</a>
+    <a href="/projects/">Projects</a>
+    <a href="/viewer/">3D model</a>
+    <a href="/walk/">Walkthrough</a>
+    <a class="nav-quote" href="/contact/" aria-current="page" data-track="quote_click">Request a quote</a>
   </nav>
-  <button class="lang" type="button">عربي</button>
-  <button class="menu-btn" id="menuBtn" type="button" aria-controls="menu" aria-expanded="false" data-en="Menu" data-ar="القائمة">Menu</button>
+  <a class="lang" href="/ar/contact/" hreflang="ar" lang="ar">عربي</a>
+  <button class="menu-btn" id="menuBtn" type="button" aria-controls="menu" aria-expanded="false">Menu</button>
 </header>
-
 <main id="main">
 <section class="contact">
   <div class="contact-side">
-    <img src="../assets/img/villa/hero-phone.webp?v=3" width="1000" height="1700" alt="">
-    <h1 class="title" data-en="Send the drawings" data-ar="أرسل المخططات">Send the drawings</h1>
-    <p class="lede" data-en="Tell us about the project and we reply with a price for that scope. Drawings can follow on WhatsApp or by email." data-ar="أخبرنا عن المشروع ونرد عليك بسعر لنفس النطاق. ويمكن إرسال المخططات على واتساب أو بالبريد.">Tell us about the project and we reply with a price for that scope. Drawings can follow on WhatsApp or by email.</p>
-    <div class="cta"><a class="btn btn-red" data-wa href="https://wa.me/96597116574" target="_blank" rel="noopener" data-en="Message on WhatsApp" data-ar="راسلنا على واتساب">Message on WhatsApp</a></div>
+    <img src="/assets/img/villa/hero-phone.webp?v=3" width="1000" height="1700" alt="" fetchpriority="high">
+    <h1 class="title">Request a quote</h1>
+    <p class="lede">Describe the building and the files you have. We review the scope and reply with a price, usually within one working day.</p>
     <dl>
-      <div><dt data-en="Phone" data-ar="الهاتف">Phone</dt><dd><a href="tel:+96597116574" class="num" data-phone>+965 9711 6574</a></dd></div>
-      <div><dt data-en="Email" data-ar="البريد">Email</dt><dd><a href="mailto:basedesignkw@gmail.com" data-mail>basedesignkw@gmail.com</a></dd></div>
-      <div><dt data-en="Single villa" data-ar="فيلا واحدة">Single villa</dt><dd><a class="text-link" href="../quote.html" data-en="Quick quote (Arabic)" data-ar="عرض سعر سريع">Quick quote (Arabic)</a></dd></div>
+      <div><dt>WhatsApp</dt><dd><a class="text-link" href="https://wa.me/96597116574?text=Hello%20BASE%2C%20I%20would%20like%20to%20discuss%20a%20BIM%20project." target="_blank" rel="noopener">Send a message</a></dd></div>
+      <div><dt>Phone</dt><dd><a href="tel:+96597116574" class="num">+965 9711 6574</a></dd></div>
+      <div><dt>Email</dt><dd><a href="mailto:basedesignkw@gmail.com">basedesignkw@gmail.com</a></dd></div>
+      <div><dt>Single villa</dt><dd><a class="text-link" href="/quote.html">Quick quote (Arabic)</a></dd></div>
     </dl>
   </div>
-  <form class="form" id="contactForm" method="POST" novalidate>
-      <label><span data-en="Project type" data-ar="نوع المشروع">Project type</span>
-        <select name="type" id="f-type">
-          <option value="building" data-en="Apartment building" data-ar="عمارة">Apartment building</option>
-          <option value="tower" data-en="Tower" data-ar="برج">Tower</option>
-          <option value="villa" data-en="Villa" data-ar="فيلا">Villa</option>
-          <option value="plots" data-en="Several plots" data-ar="عدة قسائم">Several plots</option>
-          <option value="chalet" data-en="Chalet" data-ar="شاليه">Chalet</option>
-          <option value="commercial" data-en="Commercial" data-ar="تجاري">Commercial</option>
-          <option value="other" data-en="Something else" data-ar="غير ذلك">Something else</option>
-        </select></label>
-      <label><span data-en="Stage" data-ar="المرحلة">Stage</span>
-        <select name="stage" id="f-stage">
-          <option value="concept" data-en="Concept design" data-ar="تصميم أولي">Concept design</option>
-          <option value="permit" data-en="Permit drawings" data-ar="مخططات الترخيص">Permit drawings</option>
-          <option value="tender" data-en="Tender" data-ar="مناقصة">Tender</option>
-          <option value="construction" data-en="Under construction" data-ar="تحت التنفيذ">Under construction</option>
-        </select></label>
-      <label><span data-en="Scope" data-ar="نطاق العمل">Scope</span>
-        <select name="scope" id="f-scope">
-          <option value="bim" data-en="Revit model" data-ar="نموذج ريفيت">Revit model</option>
-          <option value="coordination" data-en="BIM coordination" data-ar="تنسيق BIM">BIM coordination</option>
-          <option value="both" data-en="Revit model and BOQ" data-ar="نموذج ريفيت وجدول كميات">Revit model and BOQ</option>
-          <option value="boq" data-en="BOQ" data-ar="جدول كميات">BOQ</option>
-          <option value="partner" data-en="Ongoing modelling support" data-ar="دعم نمذجة مستمر">Ongoing modelling support</option>
-        </select></label>
-      <label><span data-en="Revit version" data-ar="إصدار ريفيت">Revit version</span>
-        <select name="revit" id="f-revit">
-          <option value="none" data-en="Not needed" data-ar="غير مطلوب">Not needed</option>
-          <option value="2022" data-en="2022" data-ar="2022">2022</option>
-          <option value="2023" data-en="2023" data-ar="2023">2023</option>
-          <option value="2024" data-en="2024" data-ar="2024">2024</option>
-          <option value="2025" data-en="2025" data-ar="2025">2025</option>
-          <option value="2026" data-en="2026" data-ar="2026">2026</option>
-          <option value="any" data-en="Any version" data-ar="أي إصدار">Any version</option>
-        </select></label>
-      <label><span data-en="Deadline" data-ar="موعد التسليم">Deadline</span>
-        <input name="deadline" id="f-deadline" type="date"></label>
-      <label><span data-en="Company (optional)" data-ar="الشركة (اختياري)">Company (optional)</span>
-        <input name="company" id="f-company" type="text" autocomplete="organization"></label>
-      <label><span data-en="Name" data-ar="الاسم">Name</span>
-        <input name="name" id="f-name" type="text" required autocomplete="name"></label>
-      <label><span data-en="Phone" data-ar="رقم الهاتف">Phone</span>
-        <input name="phone" id="f-phone" type="tel" required autocomplete="tel" inputmode="tel" dir="ltr"></label>
-      <label class="full"><span data-en="Details (optional)" data-ar="تفاصيل (اختياري)">Details (optional)</span>
-        <textarea name="message" id="f-message" rows="4" data-en-ph="Floors, built-up area, what you need measured or modelled" data-ar-ph="عدد الأدوار، مسطح البناء، وما المطلوب حصره أو نمذجته"></textarea></label>
+  <form class="quote" id="quoteForm" method="POST" action="https://formspree.io/f/mbgokgra" accept-charset="utf-8">
+    <ol class="stepper" hidden><li data-to="1"><button type="button">Services</button></li><li data-to="2"><button type="button">Project</button></li><li data-to="3"><button type="button">Files</button></li><li data-to="4"><button type="button">Contact</button></li><li data-to="5"><button type="button">Review</button></li></ol>
+    <section class="step" data-step="1" aria-labelledby="q1"><h2 id="q1" tabindex="-1">Services</h2><div class="form"><fieldset class="full picks" data-name="services"><legend>What do you need? Choose one or more.</legend><label><input type="checkbox" name="services" value="architectural"><span>Architectural BIM</span></label><label><input type="checkbox" name="services" value="structural"><span>Structural BIM</span></label><label><input type="checkbox" name="services" value="mep"><span>MEP BIM</span></label><label><input type="checkbox" name="services" value="rebar"><span>Reinforcement</span></label><label><input type="checkbox" name="services" value="coordination"><span>Coordination and clash detection</span></label><label><input type="checkbox" name="services" value="boq"><span>Quantity takeoff</span></label><label><input type="checkbox" name="services" value="shop"><span>Shop drawings</span></label><label><input type="checkbox" name="services" value="cad"><span>CAD or PDF conversion</span></label><label><input type="checkbox" name="services" value="monthly"><span>Monthly outsourcing</span></label><label><input type="checkbox" name="services" value="other"><span>Other</span></label></fieldset></div></section><section class="step" data-step="2" aria-labelledby="q2"><h2 id="q2" tabindex="-1">Project</h2><div class="form"><label><span>Country</span><select name="country"><option value="kw">Kuwait</option><option value="sa">Saudi Arabia</option><option value="qa">Qatar</option><option value="ae">United Arab Emirates</option><option value="bh">Bahrain</option><option value="om">Oman</option><option value="other">Another country</option></select></label><label><span>Area or city</span><input name="location" type="text" autocomplete="address-level2" maxlength="120"></label><label><span>Building type</span><select name="type"><option value="">Choose</option><option value="villa">Villa</option><option value="building">Residential building</option><option value="tower">Tower</option><option value="chalet">Chalet</option><option value="commercial">Commercial</option><option value="plots">Several plots</option><option value="office">Several projects, ongoing</option><option value="other">Something else</option></select></label><label><span>Project stage</span><select name="stage"><option value="">Choose</option><option value="concept">Concept design</option><option value="permit">Permit drawings</option><option value="tender">Tender</option><option value="construction">Under construction</option><option value="asbuilt">As built</option></select></label><label><span>Basements</span><input name="basements" type="number" min="0" max="200" inputmode="numeric" dir="ltr"></label><label><span>Floors above ground</span><input name="floors" type="number" min="0" max="200" inputmode="numeric" dir="ltr"></label><label><span>Repeated typical floors</span><input name="typical" type="number" min="0" max="200" inputmode="numeric" dir="ltr"></label><label><span>Built-up area, m²</span><input name="area" type="number" min="0" max="2000000" inputmode="numeric" dir="ltr"></label><label><span>Needed by</span><input name="deadline" type="date" ></label></div></section><section class="step" data-step="3" aria-labelledby="q3"><h2 id="q3" tabindex="-1">Files</h2><div class="form"><fieldset class="full picks" data-name="have"><legend>Drawings you have</legend><label><input type="checkbox" name="have" value="PDF"><span>PDF</span></label><label><input type="checkbox" name="have" value="DWG"><span>DWG</span></label><label><input type="checkbox" name="have" value="RVT"><span>RVT</span></label><label><input type="checkbox" name="have" value="IFC"><span>IFC</span></label><label><input type="checkbox" name="have" value="scan"><span>Scanned drawings</span></label></fieldset><fieldset class="full picks" data-name="deliverables"><legend>Files you want back</legend><label><input type="checkbox" name="deliverables" value="RVT"><span>Revit model</span></label><label><input type="checkbox" name="deliverables" value="IFC"><span>IFC</span></label><label><input type="checkbox" name="deliverables" value="DWG"><span>DWG drawings</span></label><label><input type="checkbox" name="deliverables" value="XLSX"><span>BOQ in Excel</span></label><label><input type="checkbox" name="deliverables" value="BBS"><span>Bar bending schedules</span></label><label><input type="checkbox" name="deliverables" value="clash"><span>Clash report</span></label><label><input type="checkbox" name="deliverables" value="PDF"><span>PDF sheets</span></label></fieldset><label><span>Revit version</span><select name="revit"><option value="">Not decided</option><option value="2022">2022</option><option value="2023">2023</option><option value="2024">2024</option><option value="2025">2025</option><option value="2026">2026</option><option value="none">Not needed</option></select></label><label><span>Level of development</span><select name="lod"><option value="">Not sure</option><option value="200">LOD 200</option><option value="300">LOD 300</option><option value="350">LOD 350</option><option value="400">LOD 400</option></select></label><label class="full"><span>Anything else we should know</span><textarea name="details" rows="4" maxlength="2000"></textarea></label><p class="full aside">This form does not take file uploads, because we do not store client drawings on the website. After you send it, attach the drawings on WhatsApp or by email, or paste a private link above.</p></div></section><section class="step" data-step="4" aria-labelledby="q4"><h2 id="q4" tabindex="-1">Contact</h2><div class="form"><label><span>Your name</span><input name="name" type="text" required autocomplete="name" maxlength="120"></label><label><span>Company (optional)</span><input name="company" type="text" autocomplete="organization" maxlength="160"></label><label><span>WhatsApp number</span><input name="phone" type="tel" required autocomplete="tel" inputmode="tel" dir="ltr" maxlength="24"><small>With country code if outside Kuwait</small></label><label><span>Email (optional)</span><input name="email" type="email" autocomplete="email" dir="ltr" maxlength="160"></label><fieldset class="full picks" data-name="reach"><legend>How should we reply?</legend><label><input type="radio" name="reach" value="whatsapp" checked><span>WhatsApp</span></label><label><input type="radio" name="reach" value="phone"><span>Phone call</span></label><label><input type="radio" name="reach" value="email"><span>Email</span></label></fieldset></div></section>
+    <section class="step" data-step="5" aria-labelledby="q5"><h2 id="q5" tabindex="-1">Review and send</h2>
+      <dl class="qty" id="summary"></dl>
       <div class="trap" aria-hidden="true"><label>Leave this empty <input name="_gotcha" type="text" tabindex="-1" autocomplete="off"></label></div>
-      <button class="btn btn-red full" type="submit" data-en="Send request" data-ar="إرسال الطلب">Send request</button>
-      <p class="form-note full" id="formNote" role="status" aria-live="polite"></p>
+      <input type="hidden" name="language" value="en">
+      <p class="aside">We use these details only to answer this request. <a class="text-link" href="/privacy/">Privacy</a></p>
+      <div class="cta"><button class="btn btn-red" type="submit">Send request</button><button class="btn btn-line" type="button" id="byWhatsapp" hidden>Send on WhatsApp</button></div>
+    </section>
+    <p class="form-note" id="formNote" role="status" aria-live="polite"></p>
+    <div class="step-nav" hidden><button class="btn btn-line" type="button" id="back">Back</button><button class="btn btn-red" type="button" id="next">Next</button></div>
   </form>
 </section>
 </main>
-
-<footer class="foot wrap">
-  <span>© <span id="yr">2026</span> BASE Design, <span data-en="Kuwait" data-ar="الكويت">Kuwait</span></span>
-  <nav aria-label="Footer">
-    <a href="../services/bim.html" data-en="BIM modelling" data-ar="نمذجة BIM">BIM modelling</a>
-    <a href="../services/coordination.html" data-en="BIM coordination" data-ar="تنسيق BIM">BIM coordination</a>
-    <a href="../services/boq.html" data-en="BOQ" data-ar="جداول الكميات">BOQ</a>
-    <a href="../services/partner.html" data-en="Ongoing support" data-ar="دعم مستمر">Ongoing support</a>
-    <a href="../boq/villa/" data-en="Villa sample" data-ar="عينة فيلا">Villa sample</a>
-    <a href="../quote.html" data-en="Quote on WhatsApp (Arabic)" data-ar="عرض سعر على واتساب">Quote on WhatsApp (Arabic)</a>
+<footer class="foot">
+  <nav class="wrap foot-cols" aria-label="Footer"><div><h2>Modelling</h2><ul><li><a href="/bim-modelling/">BIM modelling</a></li><li><a href="/structural-bim/">Structural BIM</a></li><li><a href="/architectural-bim/">Architectural BIM</a></li><li><a href="/cad-to-revit/">CAD and PDF to Revit</a></li></ul></div><div><h2>Coordination</h2><ul><li><a href="/mep-bim/">MEP BIM</a></li><li><a href="/bim-coordination/">BIM coordination</a></li><li><a href="/clash-detection/">Clash detection</a></li></ul></div><div><h2>Quantities and drawings</h2><ul><li><a href="/reinforcement-modelling/">Reinforcement modelling</a></li><li><a href="/quantity-takeoff/">Quantity takeoff and BOQ</a></li><li><a href="/shop-drawings/">Shop drawings</a></li></ul></div><div><h2>Working together</h2><ul><li><a href="/bim-outsourcing/">BIM outsourcing</a></li><li><a href="/monthly-bim-support/">Monthly BIM support</a></li><li><a href="/kuwait-boq/">BOQ in Kuwait</a></li><li><a href="/bim-for-contractors/">BIM for contractors</a></li><li><a href="/bim-for-consultants/">BIM for consultants</a></li><li><a href="/bim-for-developers/">BIM for developers</a></li></ul></div><div><h2>BASE</h2><ul><li><a href="/about/">About</a></li><li><a href="/projects/">Projects</a></li><li><a href="/deliverables/">Deliverables and LOD</a></li><li><a href="/boq/villa/">Villa BOQ sample</a></li><li><a href="/quote.html">Villa quote (Arabic)</a></li><li><a href="/privacy/">Privacy</a></li></ul></div></nav>
+  <div class="wrap foot-end">
+    <span>© 2026 BASE Design, Kuwait</span>
+    <a href="tel:+96597116574" class="num">+965 9711 6574</a>
+    <a href="mailto:basedesignkw@gmail.com">basedesignkw@gmail.com</a>
     <a href="https://instagram.com/base_architecture_" target="_blank" rel="noopener" dir="ltr">@base_architecture_</a>
-  </nav>
+  </div>
 </footer>
 
-<script src="../js/config.js?v=abf3bb85"></script>
-<script src="../js/site.js?v=abf3bb85"></script>
+<script src="/js/config.js?v=a26c4618" defer></script>
+<script src="/js/site.js?v=a26c4618" defer></script>
+<script src="/js/track.js?v=a26c4618" defer></script>
+<script src="/js/quote.js?v=a26c4618" defer></script>
 </body>
 </html>

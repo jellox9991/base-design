@@ -1,16 +1,12 @@
 /* ============================================================
-   BASE · BOQ — the project archive
-   Plain JS, no libraries. Needs js/site.js for language and numbers.
+   BASE · tower ascent and gallery on the homepage
+   Plain JS, no libraries. Needs js/site.js (numbers) and js/models.js (model files).
    1 helpers      2 Revit-style renderer of the real models
-   3 tower ascent 4 projects + dialog      5 gallery, totals, start
+   3 tower ascent 4 gallery and start
    ============================================================ */
 (function(){
 "use strict";
 
-var P = window.BOQ_PROJECTS || [];
-/* models live next to this script (boq/models/), whichever page loads it */
-var SELF = document.currentScript && document.currentScript.src || "boq/boq.js";
-var MODEL_DIR = SELF.replace(/[^\/]*$/, "") + "models/", VERSION = (/\?.*$/.exec(SELF) || [""])[0];
 var B = window.BASE, fmt = B.fmt;
 var LANG = B.lang;
 var REDUCED = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -18,24 +14,7 @@ var $ = function(s, el){ return (el||document).querySelector(s); };
 var $$ = function(s, el){ return Array.prototype.slice.call((el||document).querySelectorAll(s)); };
 
 /* ---------- 1. helpers ---------- */
-function t(p){ return p[LANG] || p.en; }
-var KIND = {
-  tower:{ en:"Tower", ar:"برج" }, villa:{ en:"Villa", ar:"فيلا" },
-  chalet:{ en:"Chalet", ar:"شاليه" }, commercial:{ en:"Commercial", ar:"تجاري" }
-};
-var L = {
-  conc:{ en:"Concrete", ar:"خرسانة" }, steel:{ en:"Steel", ar:"حديد" },
-  ratio:{ en:"kg / m³", ar:"كغ / م³" }, levels:{ en:"Storeys", ar:"أدوار" },
-  src:{ en:"Source", ar:"المصدر" }, proj:{ en:"Project", ar:"مشروع" },
-  t:{ en:"t", ar:"طن" }, m3:{ en:"m³", ar:"م³" }, na:{ en:"not published", ar:"غير منشور" },
-  kasra:{ en:"Kasra plot", ar:"قسيمة كسرة" }
-};
-function l(k){ return L[k][LANG]; }
-
-/* totals across the archive */
-var TOT = { concrete:0, steel:0, projects:P.length, levels:0 };
-P.forEach(function(p){ TOT.concrete += p.concrete||0; TOT.steel += p.steel||0; TOT.levels += p.levels||0; });
-TOT.concrete = Math.round(TOT.concrete); TOT.steel = Math.round(TOT.steel);
+var hull2d = B.hull2d;
 
 /* ---------- 2. Revit "Realistic" renderer for the REAL models ----------
    boq/models/<no>.js holds every slab, column, beam, footing and RC wall of
@@ -50,43 +29,6 @@ function fitCanvas(cv){
   var W = Math.max(1, Math.round(r.width*dpr)), H = Math.max(1, Math.round(r.height*dpr));
   if(cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
   return { W:W, H:H, dpr:dpr };
-}
-
-/* --- model loading --- */
-var MODELS = {}, WAIT = {};
-window.BOQ_MODEL = function(m){
-  MODELS[m.no] = prepModel(m);
-  (WAIT[m.no]||[]).forEach(function(f){ f(MODELS[m.no]); }); delete WAIT[m.no];
-};
-function getModel(no, cb){
-  if(MODELS[no]){ cb(MODELS[no]); return; }
-  if(WAIT[no]){ WAIT[no].push(cb); return; }
-  WAIT[no] = [cb];
-  var s = document.createElement("script"); s.src = MODEL_DIR + no + ".js" + VERSION; s.async = true;
-  s.onerror = function(){ delete WAIT[no]; };
-  document.head.appendChild(s);
-}
-function hull2d(pts){
-  pts = pts.slice().sort(function(a,b){ return a[0]-b[0] || a[1]-b[1]; });
-  function cr(o,a,b){ return (a[0]-o[0])*(b[1]-o[1]) - (a[1]-o[1])*(b[0]-o[0]); }
-  var lo = [], hi = [], i;
-  for(i=0;i<pts.length;i++){ while(lo.length>1 && cr(lo[lo.length-2],lo[lo.length-1],pts[i]) <= 0) lo.pop(); lo.push(pts[i]); }
-  for(i=pts.length-1;i>=0;i--){ while(hi.length>1 && cr(hi[hi.length-2],hi[hi.length-1],pts[i]) <= 0) hi.pop(); hi.push(pts[i]); }
-  return lo.slice(0,-1).concat(hi.slice(0,-1));
-}
-function prepModel(m){
-  var all = [];
-  var els = m.e.map(function(r){
-    var pts = [], cx = 0, cy = 0, i;
-    for(i=4;i<r.length;i+=2){ pts.push([r[i]/10, r[i+1]/10]); cx += r[i]/10; cy += r[i+1]/10; }
-    cx /= pts.length; cy /= pts.length;
-    var e = { k:r[0], z0:r[1]/10, z1:r[2]/10, v:r[3]/10, pts:pts, cx:cx, cy:cy };
-    if(e.z1 > 0) for(i=0;i<pts.length;i++) all.push(pts[i]);
-    return e;
-  });
-  var vol = 0; els.forEach(function(e){ vol += e.v; });
-  return { no:m.no, w:m.bb[0], d:m.bb[1], zmin:m.bb[2], zmax:m.bb[3], vol:vol, els:els,
-           lv:(m.lv||[]).map(function(l){ return [l[0]/10, l[1]]; }), hull:hull2d(all.length ? all : [[0,0],[1,0],[0,1]]) };
 }
 
 /* --- concrete texture: tinted tiles, one per shade step --- */
@@ -241,7 +183,7 @@ View.prototype.chrome = function(){
 
 /* ---------- 3. tower ascent — the real Al-Riggae model, cut by scroll ---------- */
 var asc = { sec:$("#ascent"), cv:$("#towerCanvas"), p:0, visible:false, view:null, cut:-1e9, label:"" };
-var ASC_P = P.filter(function(p){ return p.no === "021"; })[0] || P[0];
+var ASC_P = { no:asc.sec.dataset.no, concrete:+asc.sec.dataset.concrete, steel:+asc.sec.dataset.steel }, MODEL = null;
 function ascProgress(){
   var r = asc.sec.getBoundingClientRect(), span = r.height - window.innerHeight;
   return Math.max(0, Math.min(1, -r.top / Math.max(1, span)));
@@ -251,7 +193,7 @@ function prettyLevel(name){
   return n ? n.toUpperCase() : "—";
 }
 function updateAscent(){
-  var v = asc.view, M = MODELS[ASC_P.no];
+  var v = asc.view, M = MODEL;
   if(!v || !M){ return; }
   var q = M.vol ? Math.min(1, v.vol / M.vol) : 0;
   var lv = M.lv.filter(function(l){ return !/^\s*level\s*\d+\s*$/i.test(l[1]) && l[0] <= asc.cut + .05; });
@@ -262,7 +204,7 @@ function updateAscent(){
   $("#aBar").style.width = (q*100).toFixed(2) + "%";
 }
 function ascentFrame(){
-  var M = MODELS[ASC_P.no]; if(!M) return;
+  var M = MODEL; if(!M) return;
   var mobile = window.innerWidth < 860;
   if(!asc.view) asc.view = new View(asc.cv, M, { rot:-0.62, cx:.5, cy:.5, pad: mobile ? .05 : .04 });
   var target = ascProgress();
@@ -275,146 +217,38 @@ function ascentFrame(){
   updateAscent();
 }
 
-/* ---------- 4. projects + modal ---------- */
-/* towers were rendered upright and take two rows (tools/render_projects.py) */
-var TALL = { "005":1, "011":1, "019":1, "021":1 };
-var filter = "all", sortKey = "concrete", list = [];
-function sorted(){
-  var a = P.slice();
-  a.sort(function(x,y){
-    if(sortKey === "no") return x.no < y.no ? -1 : 1;
-    var vx = x[sortKey], vy = y[sortKey];
-    if(vx == null && vy == null) return x.no < y.no ? -1 : 1;
-    if(vx == null) return 1; if(vy == null) return -1;
-    return vy - vx;
-  });
-  return a;
-}
-function floorsOf(p){ return p.floors ? p.floors[LANG] || p.floors.en : (fmt(p.levels) + " " + l("levels")); }
-var cardArt = [];
-function renderCards(){
-  var grid = $("#grid");
-  list = sorted().filter(function(p){ return filter === "all" || p.kind === filter; });
-  grid.innerHTML = list.map(function(p, i){
-    var tx = t(p);
-    return '<a class="work'+(TALL[p.no] ? " tall" : "")+'" href="#'+p.no+'" data-i="'+i+'">'+
-      '<img src="assets/img/work/'+p.no+'.webp" loading="lazy" width="'+(TALL[p.no] ? 1000 : 1200)+'" height="'+(TALL[p.no] ? 1500 : 900)+'" alt="">'+
-      '<div><h3>'+tx.name+'</h3><p>'+KIND[p.kind][LANG]+' · '+tx.place+' · '+floorsOf(p)+'</p></div></a>';
-  }).join("");
-  /* a tall picture takes two places; an odd place left over becomes a way to get in touch */
-  if(list.reduce(function(n, p){ return n + (TALL[p.no] ? 2 : 1); }, 0) % 2)
-    grid.insertAdjacentHTML("beforeend", '<a class="work ask" href="contact/"><div><h3>'+(LANG === "ar" ? "مشروعك التالي" : "Your project next")+'</h3><p>'+(LANG === "ar" ? "أرسل مخططاتك" : "Send your drawings")+'</p></div></a>');
-  cardArt = $$(".work:not(.ask)", grid).map(function(el, i){
-    el.addEventListener("click", function(e){ e.preventDefault(); openModal(i); });
-    return { el:el };
-  });
-}
-
-/* the window shows the project picture at once, then the live model over it (js/project.js) */
-var modalIdx = -1, modal = { el:$("#modal"), box:$(".modal-view"), cv:$("#modalCanvas"), img:$("#modalImg"), view:null, no:null, asked:false };
-function loadViewer(){
-  if(modal.asked) return; modal.asked = true;
-  import(new URL("../js/project.js" + VERSION, SELF).href).then(function(m){ modal.view = new m.ProjectView(modal.cv, { still:REDUCED }); })
-    .catch(function(e){ console.warn("3D view unavailable", e); });
-}
-function openModal(i){
-  modalIdx = i; modal.no = null; loadViewer(); fillModal();
-  modal.el.classList.add("open"); modal.el.setAttribute("aria-hidden","false");
-  document.body.style.overflow = "hidden";
-  setTimeout(function(){ $(".modal-x").focus(); }, 50);
-}
-function closeModal(){
-  modal.el.classList.remove("open"); modal.el.setAttribute("aria-hidden","true");
-  document.body.style.overflow = ""; var c = cardArt[modalIdx]; modalIdx = -1; modal.no = null;
-  if(c) c.el.focus();
-}
-function fillModal(){
-  var p = list[modalIdx]; if(!p) return; var tx = t(p);
-  if(modal.no !== p.no){ modal.box.classList.remove("live"); modal.img.src = "assets/img/work/" + p.no + ".webp"; }
-  $("#mNo").textContent = l("proj") + " " + p.no + " · " + KIND[p.kind][LANG] + (p.kasra ? " · " + l("kasra") : "") + " · " + l("src") + ": " + p.source;
-  $("#mName").textContent = tx.name; $("#mPlace").textContent = tx.place + " · " + floorsOf(p);
-  $("#mScope").textContent = tx.scope; $("#mNote").textContent = tx.note;
-  var ratio = (p.concrete && p.steel) ? fmt(Math.round(p.steel*1000/p.concrete)) : "—";
-  $("#mStats").innerHTML =
-    '<div><small>'+l("conc")+' '+l("m3")+'</small><b>'+(p.concrete!=null?fmt(p.concrete,1):"—")+'</b></div>'+
-    '<div><small>'+l("steel")+' '+l("t")+'</small><b>'+(p.steel!=null?fmt(p.steel,1):"—")+'</b></div>'+
-    '<div><small>'+l("ratio")+'</small><b>'+ratio+'</b></div>';
-}
-function modalFrame(now){
-  if(modalIdx < 0) return;
-  var p = list[modalIdx], M = MODELS[p.no];
-  if(!M){ getModel(p.no, function(){}); return; }
-  if(!modal.view) return;
-  if(modal.no !== p.no){ modal.no = p.no; modal.view.load(M); }
-  modal.view.tick(now); modal.box.classList.add("live");
-}
-function rotateModal(d){ if(modal.view) modal.view.spin(d); }
-function stepModal(d){ if(!list.length) return; modalIdx = (modalIdx + d + list.length) % list.length; fillModal(); }
-
-/* ---------- 5. gallery, totals, start ---------- */
+/* ---------- 4. gallery and start ---------- */
 var io = new IntersectionObserver(function(ents){
-  ents.forEach(function(e){
-    var el = e.target;
-    if(e.isIntersecting) el.classList.add("in");
-  });
+  ents.forEach(function(e){ if(e.isIntersecting) e.target.classList.add("in"); });
 }, { rootMargin:"0px 0px -8% 0px", threshold:.08 });
+$$("#reel figure").forEach(function(f){ io.observe(f); });
 
-function initReel(){
+(function reel(){
   var r = $("#reel"), down = false, sx = 0, sl = 0;
   r.addEventListener("pointerdown", function(e){ if(e.pointerType !== "mouse") return; down = true; sx = e.clientX; sl = r.scrollLeft; r.classList.add("drag"); });
   window.addEventListener("pointerup", function(){ down = false; r.classList.remove("drag"); });
   r.addEventListener("pointermove", function(e){ if(down){ r.scrollLeft = sl - (e.clientX - sx); } });
-}
+})();
 
-function showTotals(){
-  $$(".count").forEach(function(el){ el.textContent = fmt(TOT[el.dataset.key]); });
-}
-
+/* the drawing loop runs only while the tower is on screen */
+var running = false;
 function onScroll(){
   var r = asc.sec.getBoundingClientRect();
   asc.visible = r.bottom > 0 && r.top < innerHeight;
-  if(r.top < innerHeight*2) getModel(ASC_P.no, function(){});
+  if(r.top < innerHeight*2 && r.bottom > -innerHeight && !asc.asked){ asc.asked = true; B.getModel(ASC_P.no, function(m){ MODEL = m; onScroll(); }); }
+  if(asc.visible && MODEL && !running){ running = true; requestAnimationFrame(frame); }
 }
-
-function frame(now){
-  if(asc.visible) ascentFrame(now);
-  modalFrame(now);
+function frame(){
+  if(!asc.visible){ running = false; return; }
+  ascentFrame();
   requestAnimationFrame(frame);
 }
-
-function wire(){
-  $$("#filters button").forEach(function(b){
-    b.addEventListener("click", function(){
-      filter = b.dataset.f; $$("#filters button").forEach(function(x){ x.classList.toggle("on", x === b); }); renderCards();
-    });
-  });
-  $("#sort").addEventListener("change", function(e){ sortKey = e.target.value; renderCards(); });
-  $$("[data-close]").forEach(function(b){ b.addEventListener("click", closeModal); });
-  $("#mPrev").addEventListener("click", function(){ stepModal(-1); });
-  $("#mNext").addEventListener("click", function(){ stepModal(1); });
-  $("#mRotL").addEventListener("click", function(){ rotateModal(-1); });
-  $("#mRotR").addEventListener("click", function(){ rotateModal(1); });
-  document.addEventListener("keydown", function(e){
-    if(modalIdx < 0) return;
-    if(e.key === "Escape") closeModal();
-    if(e.key === "ArrowRight") stepModal(LANG === "ar" ? -1 : 1);
-    if(e.key === "ArrowLeft") stepModal(LANG === "ar" ? 1 : -1);
-  });
-  window.addEventListener("scroll", onScroll, { passive:true });
-  var rz = 0, lastW = innerWidth;
-  window.addEventListener("resize", function(){
-    if(innerWidth === lastW) return;                  // a phone's address bar sliding away
-    lastW = innerWidth; clearTimeout(rz);
-    rz = setTimeout(function(){ asc.view = null; onScroll(); }, 200);
-  });
-}
-
-B.onLang(function(lang){
-  LANG = lang;
-  renderCards(); showTotals();
-  asc.label = ""; updateAscent();
-  if(modalIdx >= 0) fillModal();
+window.addEventListener("scroll", onScroll, { passive:true });
+var rz = 0, lastW = innerWidth;
+window.addEventListener("resize", function(){
+  if(innerWidth === lastW) return;                  // a phone's address bar sliding away
+  lastW = innerWidth; clearTimeout(rz);
+  rz = setTimeout(function(){ asc.view = null; onScroll(); }, 200);
 });
-wire(); initReel(); onScroll();
-requestAnimationFrame(frame);
+onScroll();
 })();

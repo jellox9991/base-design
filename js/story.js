@@ -51,12 +51,12 @@ else new IntersectionObserver((seen, watch) => {          // the model loads whe
 function fallback() {
   story.classList.add("static");
   story.classList.remove("live");
-  fetch("assets/models/villa-01/model.json" + VERSION).then((r) => r.json()).then((m) => { bill = m.boq; panel(); }).catch(() => {});
+  fetch("/assets/models/villa-01/model.json" + VERSION).then((r) => r.json()).then((m) => { bill = m.boq; panel(); }).catch(() => {});
 }
 
 async function start() {
   b = new Building(canvas, { fine: true, maxDpr: innerWidth < 760 ? 1.75 : 2, edgeOpacity: .3 });
-  const m = await b.loadModel("assets/models/villa-01/model.json");
+  const m = await b.loadModel("/assets/models/villa-01/model.json");
   bill = m.boq;
   await b.loadGroup("structure");
   prepare(m);

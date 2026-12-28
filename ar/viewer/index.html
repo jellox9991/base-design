@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-otSFSpHk4tJzZy5fhRmUrpzrrCv5OrPbtGuUgsT1RuE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data: https://formspree.io; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>نموذج BIM تفاعلي لفيلا في الكويت | BASE Design</title>
+<meta name="description" content="اعزل التخصصات واقطع القطاعات وفكك نموذج ريفيت حقيقياً لفيلا في الكويت، مع بند الكميات لكل عنصر.">
+<meta name="theme-color" content="#0a0a0b">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="canonical" href="https://basebimkw.com/ar/viewer/">
+<link rel="alternate" hreflang="en" href="https://basebimkw.com/viewer/">
+<link rel="alternate" hreflang="ar" href="https://basebimkw.com/ar/viewer/">
+<link rel="alternate" hreflang="x-default" href="https://basebimkw.com/viewer/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BASE Design">
+<meta property="og:title" content="نموذج BIM تفاعلي لفيلا في الكويت | BASE Design">
+<meta property="og:description" content="اعزل التخصصات واقطع القطاعات وفكك نموذج ريفيت حقيقياً لفيلا في الكويت، مع بند الكميات لكل عنصر.">
+<meta property="og:url" content="https://basebimkw.com/ar/viewer/">
+<meta property="og:image" content="https://basebimkw.com/assets/img/og/base-ar.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ar_KW">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/brand/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/readex-pro-200-600-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/ibm-plex-sans-arabic-400-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/site.css?v=a26c4618">
+<link rel="stylesheet" href="/viewer/viewer.css?v=a26c4618">
+<script type="importmap">{"imports":{"three":"/assets/vendor/three/three.module.min.js","/js/bim.js":"/js/bim.js?v=a26c4618","/js/walk.js":"/js/walk.js?v=a26c4618"}}</script>
+</head>
+<body>
+<header class="bar">
+  <a class="nav-brand" href="/ar/"><img src="/assets/img/brand/logo.png" alt="BASE، العودة إلى الموقع" width="112" height="28"></a>
+  <h1>فيلا سكنية، الكويت</h1>
+  <a class="lang" href="/viewer/" hreflang="en" lang="en">English</a>
+  <a class="btn btn-red" href="/ar/contact/">أرسل مخططاتك</a>
+</header>
+
+<main class="app" id="app">
+  <div class="view" id="view">
+    <canvas id="canvas" tabindex="0" aria-label="نموذج ثلاثي الأبعاد. اسحب للتدوير، واسحب بالزر الأيمن للتحريك، ومرّر للتكبير."></canvas>
+    <img class="view-still" src="/assets/img/story/openings.webp" alt="" hidden>
+    <p class="status" id="status" role="status">جارٍ تحميل النموذج</p>
+    <div class="cams" role="group" aria-label="العرض">
+      <button type="button" data-cam="fit">ملاءمة</button>
+      <button type="button" data-cam="iso">ثلاثي</button>
+      <button type="button" data-cam="top">علوي</button>
+      <button type="button" data-cam="front">أمامي</button>
+      <button type="button" data-cam="side">جانبي</button>
+    </div>
+    <p class="hint" id="hint"><span class="mouse">اسحب للتدوير، والزر الأيمن للتحريك، ومرّر للتكبير، وانقر على عنصر</span><span class="touch">اسحب للتدوير، وبإصبعين للتحريك والتكبير، والمس عنصراً</span></p>
+  </div>
+
+  <aside class="panel" aria-label="أدوات النموذج">
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tab-show" aria-controls="pane-show" aria-selected="true">إظهار</button>
+      <button type="button" role="tab" id="tab-cut" aria-controls="pane-cut" aria-selected="false" tabindex="-1">تفكيك</button>
+      <button type="button" role="tab" id="tab-info" aria-controls="pane-info" aria-selected="false" tabindex="-1">العنصر</button>
+      <button type="button" role="tab" id="tab-boq" aria-controls="pane-boq" aria-selected="false" tabindex="-1">الكميات</button>
+    </div>
+
+    <section class="pane" role="tabpanel" id="pane-show" aria-labelledby="tab-show">
+      <h2>التخصصات</h2>
+      <div class="toggles" id="layers">
+        <label><input type="checkbox" value="concrete" checked><span>الخرسانة</span></label>
+        <label><input type="checkbox" value="rebar" disabled><span>حديد التسليح</span></label>
+        <label><input type="checkbox" value="architecture" checked><span>الطابوق والأبواب والنوافذ</span></label>
+        <label><input type="checkbox" value="mep" disabled><span>الأعمال الكهروميكانيكية</span></label>
+      </div>
+      <p class="fine" id="absent"></p>
+      <h2>الأدوار</h2>
+      <div class="chips" id="floors"></div>
+      <h2>الجدران</h2>
+      <div class="toggles"><label><input type="checkbox" id="xray"><span>رؤية ما خلف الجدران</span></label></div>
+    </section>
+
+    <section class="pane" role="tabpanel" id="pane-cut" aria-labelledby="tab-cut" hidden>
+      <h2 id="explodeLabel">افصل الأدوار</h2>
+      <input type="range" id="explode" min="0" max="100" value="0" aria-labelledby="explodeLabel">
+      <h2>مستوى القطع</h2>
+      <div class="chips" id="axis">
+        <button type="button" data-axis="" aria-pressed="true">بدون</button>
+        <button type="button" data-axis="y" aria-pressed="false">أفقي</button>
+        <button type="button" data-axis="x" aria-pressed="false">عرضي</button>
+        <button type="button" data-axis="z" aria-pressed="false">طولي</button>
+      </div>
+      <div class="cut" id="cutRow" hidden>
+        <input type="range" id="cut" min="0" max="1000" value="600" aria-label="موقع القطع">
+        <output id="cutAt" class="num"></output>
+        <button type="button" class="btn btn-line" id="flip">اعكس الجهة</button>
+      </div>
+    </section>
+
+    <section class="pane" role="tabpanel" id="pane-info" aria-labelledby="tab-info" hidden aria-live="polite">
+      <div id="info"></div>
+    </section>
+
+    <section class="pane" role="tabpanel" id="pane-boq" aria-labelledby="tab-boq" hidden>
+      <div id="boq"></div>
+      <p class="fine"><a href="/assets/samples/base-boq-sample.xlsx" download>عينة Excel</a> · <a href="/assets/samples/base-boq-sample.pdf">عينة PDF</a></p>
+    </section>
+  </aside>
+</main>
+<script src="/js/config.js?v=a26c4618" defer></script>
+<script src="/js/site.js?v=a26c4618" defer></script>
+<script src="/js/track.js?v=a26c4618" defer></script>
+<script type="module" src="/viewer/viewer.js?v=a26c4618"></script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-otSFSpHk4tJzZy5fhRmUrpzrrCv5OrPbtGuUgsT1RuE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data: https://formspree.io; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تجوّل داخل نموذج فيلا | BASE Design الكويت</title>
+<meta name="description" content="تجوّل من الشارع إلى سطح فيلا في الكويت داخل نموذج ريفيت من المتصفح.">
+<meta name="theme-color" content="#0a0a0b">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="canonical" href="https://basebimkw.com/ar/walk/">
+<link rel="alternate" hreflang="en" href="https://basebimkw.com/walk/">
+<link rel="alternate" hreflang="ar" href="https://basebimkw.com/ar/walk/">
+<link rel="alternate" hreflang="x-default" href="https://basebimkw.com/walk/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BASE Design">
+<meta property="og:title" content="تجوّل داخل نموذج فيلا | BASE Design الكويت">
+<meta property="og:description" content="تجوّل من الشارع إلى سطح فيلا في الكويت داخل نموذج ريفيت من المتصفح.">
+<meta property="og:url" content="https://basebimkw.com/ar/walk/">
+<meta property="og:image" content="https://basebimkw.com/assets/img/og/base-ar.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ar_KW">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/brand/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/readex-pro-200-600-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/ibm-plex-sans-arabic-400-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/site.css?v=a26c4618">
+<link rel="stylesheet" href="/walk/walk.css?v=a26c4618">
+<script type="importmap">{"imports":{"three":"/assets/vendor/three/three.module.min.js","/js/bim.js":"/js/bim.js?v=a26c4618","/js/walk.js":"/js/walk.js?v=a26c4618"}}</script>
+</head>
+<body>
+<canvas id="canvas" tabindex="0" aria-label="مشهد من داخل الفيلا. اسحب للنظر، واستخدم W A S D أو الأسهم للمشي.">First-person view of the villa</canvas>
+
+<header class="bar">
+  <a class="nav-brand" href="/ar/"><img src="/assets/img/brand/logo.png" alt="BASE، العودة إلى الموقع" width="112" height="28"></a>
+  <a class="bar-link" href="/ar/viewer/">النموذج</a>
+  <a class="lang" href="/walk/" hreflang="en" lang="en">English</a>
+</header>
+
+<p class="status" id="status" role="status">جارٍ تحميل الفيلا</p>
+<ul class="stills" id="stills" hidden></ul>
+
+<div class="stick" id="stick" hidden aria-hidden="true"><i></i></div>
+
+<section class="dock" id="dock" hidden aria-label="أدوات الجولة">
+  <div class="where">
+    <h1 id="place" aria-live="polite"></h1>
+    <p id="help"></p>
+  </div>
+  <div class="modes" role="group" aria-label="الوضع">
+    <button type="button" id="play" aria-pressed="false"></button>
+    <button type="button" id="free" aria-pressed="false">تجوّل بحرية</button>
+  </div>
+  <div class="track">
+    <input type="range" id="along" min="0" max="1000" value="0" step="1" aria-label="الموقع على المسار">
+    <ol id="stops"></ol>
+  </div>
+</section>
+<script src="/js/config.js?v=a26c4618" defer></script>
+<script src="/js/site.js?v=a26c4618" defer></script>
+<script src="/js/track.js?v=a26c4618" defer></script>
+<script type="module" src="/walk/walk.js?v=a26c4618"></script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 /* ============================================================
    BASE — site configuration
-   Edit these four lines and the whole site updates.
+   Edit these lines, then run  python tools/build_site.py
    ============================================================ */
 
 window.SITE = {
@@ -12,12 +12,20 @@ window.SITE = {
 
   email: "basedesignkw@gmail.com",
 
-  // Leave both empty and the Instagram row hides itself.
+  // Shown at the foot of every page.
   instagram: "https://instagram.com/base_architecture_",
   instagramHandle: "@base_architecture_",
 
   // Free email endpoint: sign up at https://formspree.io, create a form,
   // and paste its URL here, e.g. "https://formspree.io/f/abcdwxyz".
-  // Until then the form opens WhatsApp instead. See README → Contact form.
-  formEndpoint: "https://formspree.io/f/mbgokgra"
+  // With an empty value the form opens WhatsApp instead.
+  formEndpoint: "https://formspree.io/f/mbgokgra",
+
+  // A second copy of each request as JSON, for the office system. Empty until a private intake address exists.
+  leadEndpoint: "",
+
+  // Visit statistics. Empty = nothing loads and no question is shown. With an id, visitors are asked first.
+  ga4: "",             // "G-XXXXXXXXXX"
+  metaPixel: "",       // digits only
+  searchConsole: ""    // the content value of Google's verification tag
 };
