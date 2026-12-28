@@ -3,7 +3,7 @@
    Everything shown about an element comes from assets/models/<id>/model.json:
    sizes and volumes measured on the model, quantities copied from the issued BOQ.
    ============================================================ */
-import { Building, THREE, DISCIPLINE, groundPlane, webglAvailable } from "../js/bim.js";
+import { Building, THREE, VERSION, DISCIPLINE, groundPlane, webglAvailable } from "../js/bim.js";
 import { OrbitControls } from "../assets/vendor/three/OrbitControls.js";
 
 const $ = (id) => document.getElementById(id), BASE = window.BASE;
@@ -75,7 +75,7 @@ async function start() {
 
 /* the BOQ and a still image remain useful without 3D */
 async function withoutWebgl() {
-  model = await fetch("../assets/models/villa-01/model.json").then((r) => r.json());
+  model = await fetch("../assets/models/villa-01/model.json" + VERSION).then((r) => r.json());
   $("canvas").hidden = true; document.querySelector(".view-still").hidden = false; document.querySelector(".cams").hidden = true; $("hint").hidden = true;
   $("status").removeAttribute("data-en"); $("status").textContent = "";
   for (const t of tabs.slice(0, 3)) t.hidden = true;

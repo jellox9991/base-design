@@ -71,6 +71,13 @@ submissions to your site's domain.
 
 ---
 
+## Before publishing
+
+After changing css, js or models, run `python tools/stamp.py`. It puts a version in the
+file addresses, so returning visitors never get old files with a new page.
+
+---
+
 ## Running locally
 
 ```bash
@@ -96,7 +103,7 @@ Also update the absolute URLs in `index.html`, `robots.txt` and `sitemap.xml`.
 ## The villa model
 
 `assets/models/villa-01/` drives the homepage story and the viewer. It is the
-villa already public at `boq/villa/`, split into 911 separate elements.
+villa already public at `boq/villa/`, split into 910 separate elements. The ceiling cornice inside is left out.
 
 ```bash
 python tools/split_villa_model.py <folder>     # split boq/villa/model.json into elements

@@ -272,7 +272,10 @@ def main(out_dir):
         parts[name] = [metres[a:b] for a, b in solids(q)]
     found = concrete(parts["concrete"])
     found += masonry(parts["white"], "white") + masonry(parts["black"], "black")
-    found += [("facade", by_base(max(bounds(p)[0][1], 0)), p, []) for p in parts["facade"]]
+    # the ceiling cornice inside the ground floor is decoration, not construction, so it is left out.
+    # Its curved profile is the only trim with thousands of triangles
+    trim = [p for p in parts["facade"] if len(p) < 1000]
+    found += [("facade", by_base(max(bounds(p)[0][1], 0)), p, []) for p in trim]
     found += openings(parts["window"], "window") + openings(parts["door"], "door")
 
     # footings: one element per connected group of pieces
