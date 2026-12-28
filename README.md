@@ -146,7 +146,7 @@ they are not shown.
 ### Pictures
 
 `tools/render_projects.py` renders the project pictures from `boq/models/`, and
-`tools/render_villa.py` the opening villa picture. Both need Blender as a Python
+`tools/render_villa.py` the opening villa picture. Both need Blender as a Python (the homepage opening picture is supplied by BASE: set OUT to another folder so it is not overwritten)
 module (`pip install bpy`). Render a project again when its model changes.
 
 ---
