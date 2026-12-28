@@ -12,7 +12,10 @@ function frame(now) {
 }
 function run() { if (scene && visible && !document.hidden && !running) { running = true; requestAnimationFrame(frame); } }
 
+const webgl = () => { try { return !!document.createElement("canvas").getContext("webgl2"); } catch (e) { return false; } };
+
 async function start() {
+  if (!webgl()) return;                                            // the picture stays
   try {
     const { ProjectView } = await import("/js/project.js" + new URL(import.meta.url).search);
     BASE.getModel(box.dataset.project, (model) => {
@@ -24,5 +27,10 @@ new IntersectionObserver((list) => { visible = list[list.length - 1].isIntersect
 document.addEventListener("visibilitychange", run);
 view.addEventListener("click", (e) => { const b = e.target.closest("[data-turn]"); if (b && scene) { scene.spin(+b.dataset.turn); BASE.track?.("model_interaction", { model: box.dataset.project }); } });
 canvas.addEventListener("pointerdown", () => BASE.track?.("model_interaction", { model: box.dataset.project }), { once: true });
+/* phones ask first: the picture is enough for most visits and the model costs data and battery */
 const later = window.requestIdleCallback || ((f) => setTimeout(f, 300));
-if (document.readyState === "complete") later(start); else addEventListener("load", () => later(start));
+const open = view.querySelector(".case-open");
+if (matchMedia("(max-width: 860px)").matches || navigator.connection?.saveData) {
+  open.hidden = !webgl();
+  open.addEventListener("click", () => { open.disabled = true; open.textContent = "…"; start(); });
+} else if (document.readyState === "complete") later(start); else addEventListener("load", () => later(start));

@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-otSFSpHk4tJzZy5fhRmUrpzrrCv5OrPbtGuUgsT1RuE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data: https://formspree.io; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-oejxct2UeLBKOFcSq/rkzl0NLRhQzNSa/i/RMiKm2AQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data: https://formspree.io; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Interactive BIM model of a Kuwait villa | BASE Design</title>
 <meta name="description" content="Isolate disciplines, cut sections and take apart a real Revit model of a Kuwait villa, with the BOQ row behind each element.">
@@ -25,9 +25,9 @@
 <link rel="icon" href="/assets/img/brand/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/readex-pro-200-600-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/ibm-plex-sans-arabic-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/site.css?v=a26c4618">
-<link rel="stylesheet" href="/viewer/viewer.css?v=a26c4618">
-<script type="importmap">{"imports":{"three":"/assets/vendor/three/three.module.min.js","/js/bim.js":"/js/bim.js?v=a26c4618","/js/walk.js":"/js/walk.js?v=a26c4618"}}</script>
+<link rel="stylesheet" href="/css/site.css?v=86139dde">
+<link rel="stylesheet" href="/viewer/viewer.css?v=86139dde">
+<script type="importmap">{"imports":{"three":"/assets/vendor/three/three.module.min.js","/js/bim.js":"/js/bim.js?v=86139dde","/js/walk.js":"/js/walk.js?v=86139dde"}}</script>
 </head>
 <body>
 <header class="bar">
@@ -49,6 +49,10 @@
       <button type="button" data-cam="front">Front</button>
       <button type="button" data-cam="side">Side</button>
     </div>
+    <div class="cams cams-end" role="group" aria-label="Model">
+      <button type="button" id="reset">Reset</button>
+      <button type="button" id="full" aria-pressed="false">Full screen</button>
+    </div>
     <p class="hint" id="hint"><span class="mouse">Drag to orbit, right-drag to pan, scroll to zoom, click an element</span><span class="touch">Drag to orbit, two fingers to pan and zoom, tap an element</span></p>
   </div>
 
@@ -58,21 +62,27 @@
       <button type="button" role="tab" id="tab-cut" aria-controls="pane-cut" aria-selected="false" tabindex="-1">Take apart</button>
       <button type="button" role="tab" id="tab-info" aria-controls="pane-info" aria-selected="false" tabindex="-1">Element</button>
       <button type="button" role="tab" id="tab-boq" aria-controls="pane-boq" aria-selected="false" tabindex="-1">BOQ</button>
+      <button type="button" role="tab" id="tab-clash" aria-controls="pane-clash" aria-selected="false" tabindex="-1" hidden>Issues</button>
     </div>
 
     <section class="pane" role="tabpanel" id="pane-show" aria-labelledby="tab-show">
       <h2>Disciplines</h2>
       <div class="toggles" id="layers">
-        <label><input type="checkbox" value="concrete" checked><span>Concrete</span></label>
-        <label><input type="checkbox" value="rebar" disabled><span>Reinforcement</span></label>
-        <label><input type="checkbox" value="architecture" checked><span>Blockwork, doors, windows</span></label>
-        <label><input type="checkbox" value="mep" disabled><span>MEP</span></label>
+        <div><label><input type="checkbox" value="concrete" checked><span>Concrete</span></label><button type="button" data-only="concrete" aria-pressed="false" aria-label="Isolate: Concrete">Isolate</button></div>
+        <div><label><input type="checkbox" value="white" checked><span>White block</span></label><button type="button" data-only="white" aria-pressed="false" aria-label="Isolate: White block">Isolate</button></div>
+        <div><label><input type="checkbox" value="black" checked><span>Black block</span></label><button type="button" data-only="black" aria-pressed="false" aria-label="Isolate: Black block">Isolate</button></div>
+        <div><label><input type="checkbox" value="openings" checked><span>Doors, windows, facade</span></label><button type="button" data-only="openings" aria-pressed="false" aria-label="Isolate: Doors, windows, facade">Isolate</button></div>
       </div>
       <p class="fine" id="absent"></p>
       <h2>Floors</h2>
       <div class="chips" id="floors"></div>
-      <h2>Walls</h2>
-      <div class="toggles"><label><input type="checkbox" id="xray"><span>See through walls</span></label></div>
+      <h2 id="clearLabel">Transparency</h2>
+      <div class="chips" id="clear">
+        <button type="button" data-clear="" aria-pressed="true">Solid</button>
+        <button type="button" data-clear="walls" aria-pressed="false">Walls</button>
+        <button type="button" data-clear="all" aria-pressed="false">Everything</button>
+      </div>
+      <input type="range" id="clearBy" min="20" max="100" value="100" aria-labelledby="clearLabel" hidden>
     </section>
 
     <section class="pane" role="tabpanel" id="pane-cut" aria-labelledby="tab-cut" hidden>
@@ -100,11 +110,14 @@
       <div id="boq"></div>
       <p class="fine"><a href="/assets/samples/base-boq-sample.xlsx" download>Sample Excel</a> · <a href="/assets/samples/base-boq-sample.pdf">Sample PDF</a></p>
     </section>
+
+    <!-- stays hidden until model.json carries a "clashes" list from a cleared project -->
+    <section class="pane" role="tabpanel" id="pane-clash" aria-labelledby="tab-clash" hidden></section>
   </aside>
 </main>
-<script src="/js/config.js?v=a26c4618" defer></script>
-<script src="/js/site.js?v=a26c4618" defer></script>
-<script src="/js/track.js?v=a26c4618" defer></script>
-<script type="module" src="/viewer/viewer.js?v=a26c4618"></script>
+<script src="/js/config.js?v=86139dde" defer></script>
+<script src="/js/site.js?v=86139dde" defer></script>
+<script src="/js/track.js?v=86139dde" defer></script>
+<script type="module" src="/viewer/viewer.js?v=86139dde"></script>
 </body>
 </html>

@@ -18,6 +18,10 @@
       <button type="button" data-cam="front" data-en="Front" data-ar="أمامي">Front</button>
       <button type="button" data-cam="side" data-en="Side" data-ar="جانبي">Side</button>
     </div>
+    <div class="cams cams-end" role="group" aria-label="Model" data-en-label="Model" data-ar-label="النموذج">
+      <button type="button" id="reset" data-en="Reset" data-ar="إعادة">Reset</button>
+      <button type="button" id="full" aria-pressed="false" data-en="Full screen" data-ar="ملء الشاشة">Full screen</button>
+    </div>
     <p class="hint" id="hint"><span class="mouse" data-en="Drag to orbit, right-drag to pan, scroll to zoom, click an element" data-ar="اسحب للتدوير، والزر الأيمن للتحريك، ومرّر للتكبير، وانقر على عنصر">Drag to orbit, right-drag to pan, scroll to zoom, click an element</span><span class="touch" data-en="Drag to orbit, two fingers to pan and zoom, tap an element" data-ar="اسحب للتدوير، وبإصبعين للتحريك والتكبير، والمس عنصراً">Drag to orbit, two fingers to pan and zoom, tap an element</span></p>
   </div>
 
@@ -27,21 +31,27 @@
       <button type="button" role="tab" id="tab-cut" aria-controls="pane-cut" aria-selected="false" tabindex="-1" data-en="Take apart" data-ar="تفكيك">Take apart</button>
       <button type="button" role="tab" id="tab-info" aria-controls="pane-info" aria-selected="false" tabindex="-1" data-en="Element" data-ar="العنصر">Element</button>
       <button type="button" role="tab" id="tab-boq" aria-controls="pane-boq" aria-selected="false" tabindex="-1" data-en="BOQ" data-ar="الكميات">BOQ</button>
+      <button type="button" role="tab" id="tab-clash" aria-controls="pane-clash" aria-selected="false" tabindex="-1" hidden data-en="Issues" data-ar="الملاحظات">Issues</button>
     </div>
 
     <section class="pane" role="tabpanel" id="pane-show" aria-labelledby="tab-show">
       <h2 data-en="Disciplines" data-ar="التخصصات">Disciplines</h2>
       <div class="toggles" id="layers">
-        <label><input type="checkbox" value="concrete" checked><span data-en="Concrete" data-ar="الخرسانة">Concrete</span></label>
-        <label><input type="checkbox" value="rebar" disabled><span data-en="Reinforcement" data-ar="حديد التسليح">Reinforcement</span></label>
-        <label><input type="checkbox" value="architecture" checked><span data-en="Blockwork, doors, windows" data-ar="الطابوق والأبواب والنوافذ">Blockwork, doors, windows</span></label>
-        <label><input type="checkbox" value="mep" disabled><span data-en="MEP" data-ar="الأعمال الكهروميكانيكية">MEP</span></label>
+        <div><label><input type="checkbox" value="concrete" checked><span data-en="Concrete" data-ar="الخرسانة">Concrete</span></label><button type="button" data-only="concrete" aria-pressed="false" data-en-label="Isolate: Concrete" data-ar-label="عزل: الخرسانة" aria-label="Isolate: Concrete" data-en="Isolate" data-ar="عزل">Isolate</button></div>
+        <div><label><input type="checkbox" value="white" checked><span data-en="White block" data-ar="الطابوق الأبيض">White block</span></label><button type="button" data-only="white" aria-pressed="false" data-en-label="Isolate: White block" data-ar-label="عزل: الطابوق الأبيض" aria-label="Isolate: White block" data-en="Isolate" data-ar="عزل">Isolate</button></div>
+        <div><label><input type="checkbox" value="black" checked><span data-en="Black block" data-ar="الطابوق الأسود">Black block</span></label><button type="button" data-only="black" aria-pressed="false" data-en-label="Isolate: Black block" data-ar-label="عزل: الطابوق الأسود" aria-label="Isolate: Black block" data-en="Isolate" data-ar="عزل">Isolate</button></div>
+        <div><label><input type="checkbox" value="openings" checked><span data-en="Doors, windows, facade" data-ar="الأبواب والنوافذ والواجهة">Doors, windows, facade</span></label><button type="button" data-only="openings" aria-pressed="false" data-en-label="Isolate: Doors, windows, facade" data-ar-label="عزل: الأبواب والنوافذ والواجهة" aria-label="Isolate: Doors, windows, facade" data-en="Isolate" data-ar="عزل">Isolate</button></div>
       </div>
       <p class="fine" id="absent"></p>
       <h2 data-en="Floors" data-ar="الأدوار">Floors</h2>
       <div class="chips" id="floors"></div>
-      <h2 data-en="Walls" data-ar="الجدران">Walls</h2>
-      <div class="toggles"><label><input type="checkbox" id="xray"><span data-en="See through walls" data-ar="رؤية ما خلف الجدران">See through walls</span></label></div>
+      <h2 id="clearLabel" data-en="Transparency" data-ar="الشفافية">Transparency</h2>
+      <div class="chips" id="clear">
+        <button type="button" data-clear="" aria-pressed="true" data-en="Solid" data-ar="مصمت">Solid</button>
+        <button type="button" data-clear="walls" aria-pressed="false" data-en="Walls" data-ar="الجدران">Walls</button>
+        <button type="button" data-clear="all" aria-pressed="false" data-en="Everything" data-ar="الكل">Everything</button>
+      </div>
+      <input type="range" id="clearBy" min="20" max="100" value="100" aria-labelledby="clearLabel" hidden>
     </section>
 
     <section class="pane" role="tabpanel" id="pane-cut" aria-labelledby="tab-cut" hidden>
@@ -69,5 +79,8 @@
       <div id="boq"></div>
       <p class="fine"><a href="/assets/samples/base-boq-sample.xlsx" download data-en="Sample Excel" data-ar="عينة Excel">Sample Excel</a> · <a href="/assets/samples/base-boq-sample.pdf" data-en="Sample PDF" data-ar="عينة PDF">Sample PDF</a></p>
     </section>
+
+    <!-- stays hidden until model.json carries a "clashes" list from a cleared project -->
+    <section class="pane" role="tabpanel" id="pane-clash" aria-labelledby="tab-clash" hidden></section>
   </aside>
 </main>

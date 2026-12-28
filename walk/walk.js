@@ -22,17 +22,17 @@ function failed(err) {
   if (err) console.error(err);
   $("status").hidden = true;
   $("stills").hidden = false;
-  fetch("../assets/models/villa-01/walk.json" + VERSION).then((r) => r.json()).then((d) => BASE.onLang(() => {
+  fetch("/assets/models/villa-01/walk.json" + VERSION).then((r) => r.json()).then((d) => BASE.onLang(() => {
     $("stills").innerHTML = STILLS.map((id) => {
       const s = d.stops.find((x) => x.id === id), name = say(s.en, s.ar);
-      return `<li><img src="../assets/img/walk/${id}.webp" alt="${name}" width="1600" height="900"><p>${name}</p></li>`;
+      return `<li><img src="/assets/img/walk/${id}.webp" alt="${name}" width="1600" height="900"><p>${name}</p></li>`;
     }).join("");
   }));
 }
 
 async function start() {
   b = new Building(canvas, { fine: true, maxDpr: innerWidth < 760 ? 1.5 : 1.75, edgeOpacity: .16 });
-  const m = await b.loadModel("../assets/models/villa-01/model.json");
+  const m = await b.loadModel("/assets/models/villa-01/model.json");
   await Promise.all([b.loadGroup("structure"), b.loadGroup("masonry"), b.loadGroup("openings"), b.loadWalk()]);
   m.elements.forEach((_, i) => b.set(i, 1));
   walk = new Walk(b);

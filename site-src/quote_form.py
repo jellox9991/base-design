@@ -44,7 +44,7 @@ def render(L, t, link, wa, endpoint, phone, email, whatsapp, picture):
     bar = "".join(f'<li data-to="{i + 1}"><button type="button">{h}</button></li>' for i, (h, _) in enumerate([*steps, (s("Review", "المراجعة"), "")]))
     return f"""<section class="contact">
   <div class="contact-side">
-    {picture("/assets/img/villa/hero-phone.webp?v=3", eager=True)}
+    {picture("/assets/img/villa/hero-phone.webp?v=4", eager=True)}
     <h1 class="title">{s("Request a quote", "اطلب عرض سعر")}</h1>
     <p class="lede">{s("Describe the building and the files you have. We review the scope and reply with a price, usually within one working day.", "صف المبنى والملفات المتوفرة. نراجع النطاق ونرد عليك بالسعر، وغالباً خلال يوم عمل.")}</p>
     <dl>

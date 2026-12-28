@@ -210,7 +210,7 @@ def crumbs(L, trail):
 
 def lead(L, img, h1, lede, buttons, focus="", alt="", trail=()):
     if "villa/hero" in img:
-        pic = f'<picture><source media="(max-aspect-ratio:4/5)" srcset="/assets/img/villa/hero-phone.webp?v=3">{picture(img, alt, focus=focus, eager=True)}</picture>'
+        pic = f'<picture><source media="(max-aspect-ratio:4/5)" srcset="/assets/img/villa/hero-phone.webp?v=4">{picture(img, alt, focus=focus, eager=True)}</picture>'
     else:
         pic = picture(img, alt, focus=focus, eager=True)
     return f'<section class="lead">{pic}<div>{crumbs(L, trail)}<h1>{t(h1, L)}</h1><p class="lede">{t(lede, L)}</p>{buttons}</div></section>'
@@ -459,7 +459,7 @@ def home():
          ("BIM modelling, coordination and quantity takeoffs for contractors, consultants and developers in Kuwait and the GCC. By project, by month or as a dedicated partner.",
           "نمذجة معلومات البناء وتنسيق التخصصات وحصر الكميات للمقاولين والمكاتب الهندسية والمطورين في الكويت والخليج، بالمشروع أو شهرياً أو كشريك دائم."),
          body, css=["/boq/boq.css"], scripts=["/js/pages.js", "/js/models.js", "/boq/boq.js"], modules=["/js/story.js"], three=True,
-         preload='<link rel="preload" as="image" href="/assets/img/villa/hero.webp?v=3" media="(min-aspect-ratio:4/5)" fetchpriority="high">\n<link rel="preload" as="image" href="/assets/img/villa/hero-phone.webp?v=3" media="(max-aspect-ratio:4/5)" fetchpriority="high">\n',
+         preload='<link rel="preload" as="image" href="/assets/img/villa/hero.webp?v=3" media="(min-aspect-ratio:4/5)" fetchpriority="high">\n<link rel="preload" as="image" href="/assets/img/villa/hero-phone.webp?v=4" media="(max-aspect-ratio:4/5)" fetchpriority="high">\n',
          graph=lambda L, a: [{"@type": "WebSite", "@id": SITE + "/#website", "url": SITE + "/", "name": "BASE Design", "inLanguage": ["en", "ar"], "publisher": {"@id": SITE + "/#organization"}}])
 
 
@@ -519,6 +519,14 @@ def landing_pages():
         page(path, x["title"], x["desc"], body, trail=trail, hello=hello, bar=form)
 
 
+def in_short(p):
+    """search description of a project: only what its data says"""
+    work = [", ".join(S.SCOPE[k][0].replace("Structural BIM", "structure").lower() for k in p["scopes"]), "، ".join(S.SCOPE[k][1] for k in p["scopes"])]
+    figures = [f"{fmt(p['concrete'])} m³ of concrete" + (f" and {fmt(p['steel'])} t of steel" if p["steel"] else ""), f"{fmt(p['concrete'])} م³ خرسانة" + (f" و{fmt(p['steel'])} طن حديد" if p["steel"] else "")] if p["concrete"] else ["", ""]
+    return (f"{p['name'][0]}, {p['floors'][0].lower()}, modelled in Revit from {S.SOURCE[p['source']][0]}: {work[0]}." + (f" {figures[0]}." if figures[0] else "") + "",
+            f"{p['name'][1]}، {p['floors'][1]}، نموذج ريفيت من {S.SOURCE[p['source']][1]}: {work[1]}." + (f" {figures[1]}." if figures[1] else "") + "")
+
+
 def project_pages():
     kinds = [k for k in S.KINDS if any(p["kind"] == k for p in PROJECTS)]
 
@@ -562,7 +570,7 @@ def project_pages():
             scope = "".join(f"<li>{t(S.SCOPE[k], L)}</li>" for k in p["scopes"])
             turn = f'<div class="m-rot"><button type="button" data-turn="-1" aria-label="{"تدوير لليسار" if ar else "Rotate left"}">&#10226;</button><button type="button" data-turn="1" aria-label="{"تدوير لليمين" if ar else "Rotate right"}">&#10227;</button></div>'
             return f"""<section class="case" data-project="{p['no']}">
-  <div class="case-view">{picture(f"/assets/img/work/{p['no']}.webp", ("نموذج " if ar else "Model of ") + p["name"][ar], eager=True)}<canvas aria-label="{"نموذج ثلاثي الأبعاد، اسحب للتدوير" if ar else "3D model, drag to turn it"}"></canvas>{turn}</div>
+  <div class="case-view">{picture(f"/assets/img/work/{p['no']}.webp", ("نموذج " if ar else "Model of ") + p["name"][ar], eager=True)}<canvas aria-label="{"نموذج ثلاثي الأبعاد، اسحب للتدوير" if ar else "3D model, drag to turn it"}"></canvas>{turn}<button type="button" class="btn btn-line case-open" hidden>{"أدِر النموذج" if ar else "Turn it in 3D"}</button></div>
   <div class="case-text">{crumbs(L, trail)}<h1>{t(p['name'], L)}</h1><p class="lede">{t(p['scope'], L)}</p>
   {cta(L, (form, ("Request a similar project", "اطلب مشروعاً مشابهاً"), "red", 'data-track="quote_click"'), (wa(L, hello), UI["wa"], "line"))}</div>
 </section>
@@ -575,7 +583,7 @@ def project_pages():
 <section><div class="works three">{tile(before, L, 2)}{tile(after, L, 2)}<a class="work ask" href="{link('/projects/', L)}"><div><h2>{t(("All projects", "كل المشاريع"), L)}</h2><p>{len(PROJECTS)} {"مشروعاً" if ar else "models"}</p></div></a></div></section>
 {offers(L, services)}"""
         page(path, (f"{p['name'][0]} | BIM project | BASE Design", f"{p['name'][1]} | مشروع BIM | BASE Design"),
-             (f"{p['name'][0]}, {p['floors'][0]}. {p['note'][0]}"[:300], f"{p['name'][1]}، {p['floors'][1]}. {p['note'][1]}"[:300]),
+             in_short(p),
              body, current="/projects/", scripts=["/js/models.js"], modules=["/js/case.js"], three=True, trail=trail, image=f"/assets/img/og/{p['no']}.jpg", hello=hello, bar=form)
 
 

@@ -23,11 +23,12 @@ const SECTIONS = [["F", "Foundations", "الأساسات"], ["B", "Basement", "�
   ["2", "Second floor", "الثاني"], ["R", "Roof rooms", "غرف السطح"], ["X", "Outside works", "أعمال خارجية"], ["W", "Blockwork", "الطابوق"]];
 
 const view = {
-  layers: new Set(["concrete", "architecture"]), floors: new Set(), hidden: new Set(), only: null,
-  xray: false, explode: 0, axis: "", cut: .6, flip: false, selected: -1, row: null, section: "G",
+  layers: new Set(["concrete", "white", "black", "openings"]), floors: new Set(), hidden: new Set(), only: null,
+  clear: "", clearBy: 1, clash: null, explode: 0, axis: "", cut: .6, flip: false, selected: -1, row: null, section: "G",
 };
 const floorOf = (e) => (e.floor === "T" ? "R" : e.floor);
-const layerOf = (e) => Object.keys(DISCIPLINE).find((d) => DISCIPLINE[d].includes(e.cat));
+const LAYERS = ["concrete", "white", "black", "openings"];
+const layerOf = (e) => (e.cat === "block-white" ? "white" : e.cat === "block-black" ? "black" : DISCIPLINE.concrete.includes(e.cat) ? "concrete" : "openings");
 const seeThrough = (e) => e.cat.startsWith("block") || e.cat === "wall" || e.cat === "facade";
 
 let b, controls, model, lift = 0, flight = null;
@@ -42,12 +43,13 @@ function openTab(id, focus) {
     if (on && focus) t.focus();
   }
 }
-tabs.forEach((t, i) => {
+tabs.forEach((t) => {
   t.addEventListener("click", () => openTab(t.id.slice(4)));
   t.addEventListener("keydown", (e) => {
     const forward = document.documentElement.dir === "rtl" ? "ArrowLeft" : "ArrowRight", back = forward === "ArrowLeft" ? "ArrowRight" : "ArrowLeft";
     const d = e.key === forward ? 1 : e.key === back ? -1 : 0;
-    if (d) openTab(tabs[(i + d + tabs.length) % tabs.length].id.slice(4), true);
+    if (!d) return;
+    const seen = tabs.filter((x) => !x.hidden); openTab(seen[(seen.indexOf(t) + d + seen.length) % seen.length].id.slice(4), true);
   });
 });
 
@@ -59,7 +61,7 @@ start().catch((err) => {
 async function start() {
   if (!webglAvailable()) return withoutWebgl();
   b = new Building($("canvas"), { edgeOpacity: .32 });
-  model = await b.loadModel("../assets/models/villa-01/model.json");
+  model = await b.loadModel("/assets/models/villa-01/model.json");
   await b.loadGroup("structure");
   const ground = groundPlane(b, .16); ground.position.y = -.02; b.scene.add(ground);
   controls = new OrbitControls(b.camera, $("canvas"));
@@ -69,13 +71,14 @@ async function start() {
   b.resize(); look("iso", true);
   wire(); BASE.onLang(paint); apply();
   $("status").removeAttribute("data-en"); $("status").textContent = "";
-  requestAnimationFrame(frame);
+  requestAnimationFrame(frame); BASE.track("viewer_open", { model: "villa-01" });
   await b.loadGroup("masonry"); await b.loadGroup("openings");
 }
 
 /* the BOQ and a still image remain useful without 3D */
 async function withoutWebgl() {
-  model = await fetch("../assets/models/villa-01/model.json" + VERSION).then((r) => r.json());
+  document.querySelector(".cams-end").hidden = true;
+  model = await fetch("/assets/models/villa-01/model.json" + VERSION).then((r) => r.json());
   $("canvas").hidden = true; document.querySelector(".view-still").hidden = false; document.querySelector(".cams").hidden = true; $("hint").hidden = true;
   $("status").removeAttribute("data-en"); $("status").textContent = "";
   for (const t of tabs.slice(0, 3)) t.hidden = true;
@@ -88,10 +91,11 @@ function apply() {
   model.elements.forEach((e, i) => {
     const f = floorOf(e);
     let shown = view.layers.has(layerOf(e)) && (!view.floors.size || view.floors.has(f)) && !view.hidden.has(i);
-    let ghost = view.xray && seeThrough(e), red = i === view.selected;
-    if (view.only !== null && i !== view.only) ghost = true;
-    if (rows) { red = e.boq.some((r) => rows.has(String(r))); ghost = !red; if (red) shown = true; }
-    b.set(i, shown ? 1 : 0, (FLOORS.indexOf(f) - 1) * lift, red ? 1 : 0, ghost && !red ? 1 : 0);
+    let ghost = view.clear === "all" || (view.clear && seeThrough(e)) ? view.clearBy : 0, red = i === view.selected;
+    if (view.only !== null && i !== view.only) ghost = 1;
+    if (rows) { red = e.boq.some((r) => rows.has(String(r))); ghost = red ? 0 : 1; if (red) shown = true; }
+    if (view.clash) { red = view.clash.elements.includes(i); ghost = red ? 0 : 1; if (red) shown = true; }
+    b.set(i, shown ? 1 : 0, (FLOORS.indexOf(f) - 1) * lift, red ? 1 : 0, red ? 0 : ghost);
   });
   const lo = b.box.min, hi = b.box.max, cut = b.uniforms.uCut.value;
   if (view.axis) {
@@ -99,7 +103,7 @@ function apply() {
     cut.set(a === "x" ? s : 0, a === "y" ? s : 0, a === "z" ? s : 0, at * s);
     $("cutAt").textContent = a === "y" ? (at >= 0 ? "+" : "−") + num(Math.abs(at), 2) + " m" : num(at - lo[a], 2) + " m";
   } else cut.set(0, 1, 0, 1e6);
-  b.uniforms.uGhost.value = view.xray && view.only === null && !rows ? .28 : .25;
+  b.uniforms.uGhost.value = view.clear && view.only === null && !rows ? .28 : .25;
   b.touch(true);
 }
 
@@ -137,8 +141,17 @@ function frame() {
 /* ---------- controls ---------- */
 function wire() {
   document.querySelector(".cams").addEventListener("click", (e) => { const c = e.target.closest("[data-cam]"); if (c) look(c.dataset.cam); });
-  $("layers").addEventListener("change", (e) => { view.layers[e.target.checked ? "add" : "delete"](e.target.value); apply(); });
-  $("xray").addEventListener("change", (e) => { view.xray = e.target.checked; apply(); });
+  $("layers").addEventListener("change", (e) => { view.layers[e.target.checked ? "add" : "delete"](e.target.value); paintLayers(); apply(); });
+  $("layers").addEventListener("click", (e) => {
+    const only = e.target.closest("[data-only]")?.dataset.only; if (!only) return;
+    const alone = view.layers.size === 1 && view.layers.has(only);
+    view.layers = new Set(alone ? LAYERS : [only]); clearRow(); paintLayers(); apply(); BASE.track("viewer_isolate", { layer: only });
+  });
+  $("clear").addEventListener("click", (e) => { const c = e.target.closest("[data-clear]"); if (c) { view.clear = c.dataset.clear; paintLayers(); apply(); } });
+  $("clearBy").addEventListener("input", (e) => { view.clearBy = e.target.value / 100; apply(); });
+  $("reset").addEventListener("click", reset);
+  $("full").addEventListener("click", fullscreen);
+  document.addEventListener("fullscreenchange", paintFull);
   $("floors").addEventListener("click", (e) => {
     const f = e.target.closest("[data-f]"); if (!f) return;
     if (!f.dataset.f) view.floors.clear(); else view.floors[view.floors.has(f.dataset.f) ? "delete" : "add"](f.dataset.f);
@@ -149,7 +162,7 @@ function wire() {
     const a = e.target.closest("[data-axis]"); if (!a) return;
     view.axis = a.dataset.axis; view.flip = view.axis === "x" || view.axis === "z" ? view.flip : false;
     for (const x of $("axis").children) x.setAttribute("aria-pressed", x === a);
-    $("cutRow").hidden = !view.axis; apply();
+    $("cutRow").hidden = !view.axis; apply(); if (view.axis) BASE.track("viewer_section", { view: view.axis });
   });
   $("cut").addEventListener("input", (e) => { view.cut = e.target.value / 1000; apply(); });
   $("flip").addEventListener("click", () => { view.flip = !view.flip; apply(); });
@@ -181,10 +194,32 @@ function wire() {
 }
 
 function select(i) {
-  view.selected = i; view.only = null; clearRow();
+  view.selected = i; view.only = null; view.clash = null; clearRow();
   apply(); paintInfo();
   if (i >= 0) openTab("info");
 }
+/* everything back to the first view */
+function reset() {
+  Object.assign(view, { layers: new Set(LAYERS), only: null, clear: "", clearBy: 1, clash: null, explode: 0, axis: "", cut: .6, flip: false, selected: -1, row: null });
+  view.floors.clear(); view.hidden.clear();
+  $("explode").value = 0; $("cut").value = 600; $("clearBy").value = 100; $("cutRow").hidden = true;
+  for (const x of $("axis").children) x.setAttribute("aria-pressed", !x.dataset.axis);
+  paint(); apply(); look("iso");
+}
+
+/* iPhones have no full screen for pages, so there the panel folds away instead */
+function fullscreen() {
+  const app = $("app"), root = document.documentElement, fold = () => { app.classList.toggle("wide"); paintFull(); };
+  if (document.fullscreenElement) document.exitFullscreen();
+  else if (root.requestFullscreen && !app.classList.contains("wide")) root.requestFullscreen().catch(fold);
+  else fold();
+}
+function paintFull() {
+  const on = !!document.fullscreenElement || $("app").classList.contains("wide");
+  document.body.classList.toggle("is-full", on); $("full").setAttribute("aria-pressed", on);
+  $("full").textContent = on ? say("Exit", "خروج") : say("Full screen", "ملء الشاشة"); b.touch();
+}
+
 function hideSelected() {
   if (view.selected < 0) return;
   view.hidden.add(view.selected); view.only = null; view.selected = -1; apply(); paintInfo();
@@ -192,10 +227,38 @@ function hideSelected() {
 function clearRow() { if (view.row !== null) { view.row = null; paintBoq(); } }
 
 /* ---------- panel text ---------- */
-function paint() { paintFloors(); paintInfo(); paintBoq(); paintAbsent(); }
+function paint() { paintLayers(); paintClashes(); paintFull(); paintFloors(); paintInfo(); paintBoq(); paintAbsent(); }
 
 function paintAbsent() {
-  $("absent").textContent = say("Reinforcement and MEP are not in this web model, so they stay off.", "حديد التسليح والأعمال الكهروميكانيكية غير موجودة في هذا النموذج، لذلك هي غير مفعّلة.");
+  $("absent").textContent = say("Reinforcement and MEP are not in this web model.", "حديد التسليح والأعمال الكهروميكانيكية غير موجودة في هذا النموذج.");
+}
+
+function paintLayers() {
+  for (const box of $("layers").querySelectorAll("input")) box.checked = view.layers.has(box.value);
+  for (const x of $("layers").querySelectorAll("[data-only]")) x.setAttribute("aria-pressed", view.layers.size === 1 && view.layers.has(x.dataset.only));
+  for (const x of $("clear").children) x.setAttribute("aria-pressed", x.dataset.clear === view.clear);
+  $("clearBy").hidden = !view.clear;
+}
+
+/* Coordination issues. model.clashes = [{ id, status: "open" | "resolved", trades: ["structure", "mep"], floor, elements: [index, index],
+   title: { en, ar }, note: { en, ar }, decision: { en, ar } }]. The tab appears only when the model carries that list. */
+const STATUS = { open: ["Open", "مفتوحة"], resolved: ["Resolved", "محلولة"] };
+const TRADE = { structure: ["Structure", "إنشائي"], architecture: ["Architecture", "معماري"], mep: ["MEP", "كهروميكانيك"] };
+const safe = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+function paintClashes() {
+  const list = model.clashes || [], pane = $("pane-clash");
+  $("tab-clash").hidden = !list.length; if (!list.length) return;
+  pane.innerHTML = `<p>${say("Choose an issue to see the two elements in red.", "اختر ملاحظة لترى العنصرين باللون الأحمر.")}</p><ul class="issues">${list.map((c) => {
+    const on = view.clash === c, level = model.levels.find((l) => l.id === c.floor);
+    return `<li><button type="button" data-clash="${safe(c.id)}" aria-pressed="${on}"><b>${safe(c.id)}</b><span>${safe(c.title[BASE.lang])}</span><em>${say(...STATUS[c.status])}</em></button>
+      ${on ? `<p>${c.trades.map((t) => say(...TRADE[t])).join(say(" and ", " و"))}${level ? say(", ", "، ") + level[BASE.lang] : ""}. ${safe(c.note?.[BASE.lang])}</p>${c.decision ? `<p>${say("Decision: ", "القرار: ")}${safe(c.decision[BASE.lang])}</p>` : ""}` : ""}</li>`;
+  }).join("")}</ul>`;
+  pane.onclick = (e) => {
+    const id = e.target.closest("[data-clash]")?.dataset.clash; if (!id) return;
+    const c = list.find((x) => String(x.id) === id); view.clash = view.clash === c ? null : c;
+    Object.assign(view, { selected: -1, only: null, row: null }); paintClashes(); paintBoq(); apply(); look(view.clash ? "fit" : "iso");
+    pane.querySelector(`[data-clash="${CSS.escape(id)}"]`).focus();
+  };
 }
 
 function paintFloors() {
@@ -243,7 +306,7 @@ function wireBoq() {
     if (r) { pickRow(view.row === r.dataset.row ? null : r.dataset.row); $("boq").querySelector(`[data-row="${r.dataset.row}"]`).focus(); }
   });
 }
-function pickRow(no) { view.row = no; view.selected = -1; view.only = null; paintBoq(); if (b) { apply(); paintInfo(); } }
+function pickRow(no) { view.row = no; view.clash = null; view.selected = -1; view.only = null; paintBoq(); if (b) { apply(); paintInfo(); } }
 
 function paintBoq() {
   const ar = BASE.lang === "ar", W = view.section === "W", rows = model.boq.filter((r) => sectionOf(r) === view.section), dp = W ? 2 : 3;
