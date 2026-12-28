@@ -1,0 +1,239 @@
+<!-- Homepage. Names in double braces are filled by tools/build_site.py. -->
+<section class="cover" id="top">
+  <picture><source media="(max-aspect-ratio:4/5)" srcset="/assets/img/villa/hero-phone.webp?v=4"><img src="/assets/img/villa/hero.webp?v=3" width="1672" height="941" alt="Residential villa in Kuwait at a street corner, with white and black blockwork and concrete frame" data-ar-alt="فيلا سكنية في الكويت على زاوية شارع بطابوق أبيض وأسود وهيكل خرساني" fetchpriority="high"></picture>
+  <div class="cover-text wrap">
+    <h1 data-en="Your External BIM Department" data-ar="قسم نمذجة معلومات البناء الخاص بشركتك">Your External BIM Department</h1>
+    <p class="lede" data-en="Architectural, structural and MEP modelling, coordination and quantity takeoffs for contractors, consultants and developers in Kuwait and the GCC." data-ar="نمذجة معمارية وإنشائية وكهروميكانيكية، وتنسيق التخصصات وحصر الكميات لشركات المقاولات والمكاتب الهندسية والمطورين العقاريين في الكويت والخليج.">Architectural, structural and MEP modelling, coordination and quantity takeoffs for contractors, consultants and developers in Kuwait and the GCC.</p>
+    <div class="cta">
+      <a class="btn btn-red" href="/contact/" data-track="quote_click" data-en="Request a Quote" data-ar="اطلب عرض سعر">Request a Quote</a>
+      <a class="btn btn-line" href="/viewer/" data-track="model_open" data-en="Explore a Live BIM Model" data-ar="استكشف نموذجاً تفاعلياً">Explore a Live BIM Model</a>
+      <a class="cover-link" href="{{wa_monthly}}" target="_blank" rel="noopener" data-en="Discuss Monthly BIM Support" data-ar="ناقش الدعم الشهري">Discuss Monthly BIM Support</a>
+    </div>
+  </div>
+</section>
+
+{{packages}}
+
+<section class="projects" id="projects">
+  <div class="head wrap projects-head">
+    <h2 class="title" data-en="Buildings we have modelled" data-ar="مبانٍ قمنا بنمذجتها">Buildings we have modelled</h2>
+    <a class="btn btn-line" href="/projects/"><span data-en="All projects" data-ar="كل المشاريع">All projects</span>&nbsp;<span class="num">{{count}}</span></a>
+  </div>
+  <div class="works">{{projects}}</div>
+  <div class="wrap">{{totals}}</div>
+</section>
+
+<!-- ============ STORY: construction, walk and BOQ share one 3D canvas (js/story.js) ============ -->
+<div class="story" id="story">
+  <div class="stage" aria-hidden="true">
+    <picture><source media="(max-width:859px)" srcset="/assets/img/story/hero-phone.webp"><img class="poster" src="/assets/img/story/hero.webp" alt="" loading="lazy"></picture>
+    <canvas id="storyCanvas"></canvas>
+    <div class="hud" id="storyHud"><p id="storyLevel"></p><b class="num" id="storyTotal">0.0</b><span data-en="m³ of 763.18 placed" data-ar="م³ من أصل 763.18">m³ of 763.18 placed</span></div>
+  </div>
+
+  <section class="chapter wrap" data-chapter="hero" id="build">
+    <div>
+      <h2 class="title" data-en="One villa, built from its model" data-ar="فيلا واحدة، تُبنى من نموذجها">One villa, built from its model</h2>
+      <p data-en="Scroll to take it back to its footings and build it again, element by element, then walk inside." data-ar="مرّر لتعود إلى القواعد وتُبنى من جديد عنصراً بعد عنصر، ثم ادخلها.">Scroll to take it back to its footings and build it again, element by element, then walk inside.</p>
+    </div>
+    <img class="photo" src="/assets/img/story/openings.webp" width="1200" height="900" loading="lazy" alt="Finished villa model" data-ar-alt="نموذج الفيلا المكتمل">
+  </section>
+
+  <article class="chapter wrap" data-chapter="foundations" id="method">
+    <div>
+      <h2 data-en="Foundations" data-ar="الأساسات">Foundations</h2>
+      <p data-en="Footings first, then one raft across the 22.22 × 18.00 m footprint. Excavation is not in the model, so it is not shown." data-ar="القواعد أولاً، ثم لبشة واحدة بمسطح 22.22 × 18.00 م. الحفر غير موجود في النموذج، لذلك لا نعرضه.">Footings first, then one raft across the 22.22 × 18.00 m footprint. Excavation is not in the model, so it is not shown.</p>
+      <dl class="qty">
+        <div><dt data-en="Blinding" data-ar="صبة النظافة">Blinding</dt><dd><span class="num">39.996</span> <span data-en="m³" data-ar="م³">m³</span></dd></div>
+        <div><dt data-en="Raft" data-ar="اللبشة">Raft</dt><dd><span class="num">79.992</span> <span data-en="m³" data-ar="م³">m³</span></dd></div>
+        <div><dt data-en="Footings" data-ar="القواعد">Footings</dt><dd><span class="num">88.492</span> <span data-en="m³" data-ar="م³">m³</span></dd></div>
+      </dl>
+    </div>
+    <img class="photo" src="/assets/img/story/foundations.webp" width="1200" height="900" loading="lazy" alt="Footings and raft of the villa model" data-ar-alt="القواعد واللبشة في نموذج الفيلا">
+  </article>
+
+  <article class="chapter wrap" data-chapter="basement">
+    <div>
+      <h2 data-en="Basement" data-ar="السرداب">Basement</h2>
+      <p data-en="Retaining walls and columns rise 4.5 m to the beams and slab that carry the ground floor." data-ar="ترتفع الجدران الساندة والأعمدة 4.5 م إلى الجسور والبلاطة التي تحمل الدور الأرضي.">Retaining walls and columns rise 4.5 m to the beams and slab that carry the ground floor.</p>
+      <dl class="qty">
+        <div><dt data-en="Columns" data-ar="الأعمدة">Columns</dt><dd><span class="num">19.258</span> <span data-en="m³" data-ar="م³">m³</span></dd></div>
+        <div><dt data-en="RC walls" data-ar="الجدران الخرسانية">RC walls</dt><dd><span class="num">85.433</span> <span data-en="m³" data-ar="م³">m³</span></dd></div>
+        <div><dt data-en="Beams" data-ar="الجسور">Beams</dt><dd><span class="num">40.759</span> <span data-en="m³" data-ar="م³">m³</span></dd></div>
+        <div><dt data-en="Slab" data-ar="البلاطة">Slab</dt><dd><span class="num">40.941</span> <span data-en="m³" data-ar="م³">m³</span></dd></div>
+        <div><dt data-en="Stairs" data-ar="الدرج">Stairs</dt><dd><span class="num">2.784</span> <span data-en="m³" data-ar="م³">m³</span></dd></div>
+      </dl>
+    </div>
+    <img class="photo" src="/assets/img/story/basement.webp" width="1200" height="900" loading="lazy" alt="Basement structure of the villa model" data-ar-alt="هيكل السرداب في نموذج الفيلا">
+  </article>
+
+  <article class="chapter wrap" data-chapter="ground">
+    <div>
+      <h2 data-en="Ground floor" data-ar="الدور الأرضي">Ground floor</h2>
+      <p data-en="The widest spans are here. One set of beams is K 400, so the BOQ prices it on its own row." data-ar="أوسع البحور هنا. مجموعة من الجسور برتبة K 400، لذلك لها بند مستقل في جدول الكميات.">The widest spans are here. One set of beams is K 400, so the BOQ prices it on its own row.</p>
+      <dl class="qty">
+        <div><dt data-en="Columns" data-ar="الأعمدة">Columns</dt><dd><span class="num">25.638</span> <span data-en="m³" data-ar="م³">m³</span></dd></div>
+        <div><dt data-en="Beams" data-ar="الجسور">Beams</dt><dd><span class="num">50.629</span> <span data-en="m³" data-ar="م³">m³</span></dd></div>
+        <div><dt data-en="Beams, K 400" data-ar="جسور K 400">Beams, K 400</dt><dd><span class="num">7.591</span> <span data-en="m³" data-ar="م³">m³</span></dd></div>
+        <div><dt data-en="Slab" data-ar="البلاطة">Slab</dt><dd><span class="num">33.946</span> <span data-en="m³" data-ar="م³">m³</span></dd></div>
+        <div><dt data-en="Stairs" data-ar="الدرج">Stairs</dt><dd><span class="num">5.735</span> <span data-en="m³" data-ar="م³">m³</span></dd></div>
+        <div><dt data-en="Parapet columns" data-ar="أعمدة الدروة">Parapet columns</dt><dd><span class="num">2.697</span> <span data-en="m³" data-ar="م³">m³</span></dd></div>
+      </dl>
+    </div>
+    <img class="photo" src="/assets/img/story/ground.webp" width="1200" height="900" loading="lazy" alt="Ground floor structure of the villa model" data-ar-alt="هيكل الدور الأرضي في نموذج الفيلا">
+  </article>
+
+  <article class="chapter wrap" data-chapter="first">
+    <div>
+      <h2 data-en="First floor" data-ar="الدور الأول">First floor</h2>
+      <p data-en="Beams, slab and stair are joined in the model, so concrete is never counted twice where they meet." data-ar="الجسور والبلاطة والدرج مربوطة في النموذج، فلا تُحسب الخرسانة مرتين عند التقائها.">Beams, slab and stair are joined in the model, so concrete is never counted twice where they meet.</p>
+      <dl class="qty">
+        <div><dt data-en="Columns" data-ar="الأعمدة">Columns</dt><dd><span class="num">12.534</span> <span data-en="m³" data-ar="م³">m³</span></dd></div>
+        <div><dt data-en="Beams" data-ar="الجسور">Beams</dt><dd><span class="num">47.558</span> <span data-en="m³" data-ar="م³">m³</span></dd></div>
+        <div><dt data-en="Slab" data-ar="البلاطة">Slab</dt><dd><span class="num">31.249</span> <span data-en="m³" data-ar="م³">m³</span></dd></div>
+        <div><dt data-en="Stairs" data-ar="الدرج">Stairs</dt><dd><span class="num">2.810</span> <span data-en="m³" data-ar="م³">m³</span></dd></div>
+      </dl>
+    </div>
+    <img class="photo" src="/assets/img/story/first.webp" width="1200" height="900" loading="lazy" alt="First floor structure of the villa model" data-ar-alt="هيكل الدور الأول في نموذج الفيلا">
+  </article>
+
+  <article class="chapter wrap" data-chapter="second">
+    <div>
+      <h2 data-en="Second floor" data-ar="الدور الثاني">Second floor</h2>
+      <p data-en="The same structure, with lighter columns and the parapet columns for the roof edge." data-ar="نفس الهيكل بأعمدة أخف، مع أعمدة الدروة عند حافة السطح.">The same structure, with lighter columns and the parapet columns for the roof edge.</p>
+      <dl class="qty">
+        <div><dt data-en="Columns" data-ar="الأعمدة">Columns</dt><dd><span class="num">9.890</span> <span data-en="m³" data-ar="م³">m³</span></dd></div>
+        <div><dt data-en="Beams" data-ar="الجسور">Beams</dt><dd><span class="num">49.218</span> <span data-en="m³" data-ar="م³">m³</span></dd></div>
+        <div><dt data-en="Slab" data-ar="البلاطة">Slab</dt><dd><span class="num">31.313</span> <span data-en="m³" data-ar="م³">m³</span></dd></div>
+        <div><dt data-en="Stairs" data-ar="الدرج">Stairs</dt><dd><span class="num">2.810</span> <span data-en="m³" data-ar="م³">m³</span></dd></div>
+        <div><dt data-en="Parapet columns" data-ar="أعمدة الدروة">Parapet columns</dt><dd><span class="num">1.292</span> <span data-en="m³" data-ar="م³">m³</span></dd></div>
+      </dl>
+    </div>
+    <img class="photo" src="/assets/img/story/second.webp" width="1200" height="900" loading="lazy" alt="Second floor structure of the villa model" data-ar-alt="هيكل الدور الثاني في نموذج الفيلا">
+  </article>
+
+  <article class="chapter wrap" data-chapter="roof">
+    <div>
+      <h2 data-en="Roof and outside works" data-ar="السطح والأعمال الخارجية">Roof and outside works</h2>
+      <p data-en="Roof rooms, the outside stair and the yard slabs complete the concrete." data-ar="غرف السطح والدرج الخارجي وبلاطات الحوش تُكمل أعمال الخرسانة.">Roof rooms, the outside stair and the yard slabs complete the concrete.</p>
+      <dl class="qty">
+        <div><dt data-en="Columns" data-ar="الأعمدة">Columns</dt><dd><span class="num">6.800</span> <span data-en="m³" data-ar="م³">m³</span></dd></div>
+        <div><dt data-en="Beams" data-ar="الجسور">Beams</dt><dd><span class="num">15.751</span> <span data-en="m³" data-ar="م³">m³</span></dd></div>
+        <div><dt data-en="Slab" data-ar="البلاطة">Slab</dt><dd><span class="num">16.257</span> <span data-en="m³" data-ar="م³">m³</span></dd></div>
+        <div><dt data-en="Parapet columns" data-ar="أعمدة الدروة">Parapet columns</dt><dd><span class="num">0.636</span> <span data-en="m³" data-ar="م³">m³</span></dd></div>
+        <div><dt data-en="Outside stair" data-ar="الدرج الخارجي">Outside stair</dt><dd><span class="num">4.381</span> <span data-en="m³" data-ar="م³">m³</span></dd></div>
+        <div><dt data-en="Landing and yard slabs" data-ar="بلاطات البسطات والحوش">Landing and yard slabs</dt><dd><span class="num">6.792</span> <span data-en="m³" data-ar="م³">m³</span></dd></div>
+      </dl>
+    </div>
+    <img class="photo" src="/assets/img/story/roof.webp" width="1200" height="900" loading="lazy" alt="Completed concrete frame of the villa model" data-ar-alt="الهيكل الخرساني المكتمل للفيلا">
+  </article>
+
+  <article class="chapter wrap" data-chapter="blocks">
+    <div>
+      <h2 data-en="Blockwork" data-ar="الطابوق">Blockwork</h2>
+      <p data-en="White block outside, black block inside. 29,869 blocks, with 5% waste included in the count." data-ar="طابوق أبيض للخارج وأسود للداخل. 29,869 حبة شاملة هالك 5%.">White block outside, black block inside. 29,869 blocks, with 5% waste included in the count.</p>
+      <dl class="qty">
+        <div><dt data-en="External white block" data-ar="طابوق خارجي أبيض">External white block</dt><dd><span class="num">959.54</span> <span data-en="m²" data-ar="م²">m²</span></dd></div>
+        <div><dt data-en="Internal black block" data-ar="طابوق داخلي أسود">Internal black block</dt><dd><span class="num">1,554.32</span> <span data-en="m²" data-ar="م²">m²</span></dd></div>
+        <div><dt data-en="Roof parapets" data-ar="دروة السطح">Roof parapets</dt><dd><span class="num">191.07</span> <span data-en="m²" data-ar="م²">m²</span></dd></div>
+      </dl>
+    </div>
+    <img class="photo" src="/assets/img/story/blocks.webp" width="1200" height="900" loading="lazy" alt="Villa model with block walls" data-ar-alt="نموذج الفيلا مع جدران الطابوق">
+  </article>
+
+  <article class="chapter wrap" data-chapter="openings">
+    <div>
+      <h2 data-en="Doors, windows and facade" data-ar="الأبواب والنوافذ والواجهة">Doors, windows and facade</h2>
+      <p data-en="102 openings are deducted from the wall areas, so you order the block you will actually lay." data-ar="خُصمت 102 فتحة من مساحات الجدران، فتطلب الطابوق الذي ستبنيه فعلاً.">102 openings are deducted from the wall areas, so you order the block you will actually lay.</p>
+      <dl class="qty">
+        <div><dt data-en="Net wall area" data-ar="مساحة الجدران الصافية">Net wall area</dt><dd><span class="num">2,704.93</span> <span data-en="m²" data-ar="م²">m²</span></dd></div>
+        <div><dt data-en="Cement for mortar" data-ar="أسمنت المونة">Cement for mortar</dt><dd><span class="num">265</span> <span data-en="bags" data-ar="كيس">bags</span></dd></div>
+      </dl>
+    </div>
+    <img class="photo" src="/assets/img/story/openings.webp" width="1200" height="900" loading="lazy" alt="Finished villa model with doors, windows and facade" data-ar-alt="نموذج الفيلا مع الأبواب والنوافذ والواجهة">
+  </article>
+
+  <section class="tour" id="walk" data-chapter="walk">
+    <div class="tour-bar wrap">
+      <div><h2 data-en="Walk through it" data-ar="تجوّل فيها">Walk through it</h2><p id="tourPlace" data-en="From the street to the roof terrace." data-ar="من الشارع إلى السطح.">From the street to the roof terrace.</p></div>
+      <a class="btn btn-red" href="/walk/?free" data-en="Walk freely" data-ar="تجوّل بحرية">Walk freely</a>
+    </div>
+    <div class="tour-stills wrap"><img src="/assets/img/walk/street.webp" width="1600" height="900" loading="lazy" alt="Villa from the street" data-ar-alt="الفيلا من الشارع"><img src="/assets/img/walk/hall.webp" width="1600" height="900" loading="lazy" alt="Ground floor hall" data-ar-alt="صالة الدور الأرضي"><img src="/assets/img/walk/hall-stair.webp" width="1600" height="900" loading="lazy" alt="Hall and stair" data-ar-alt="الصالة والدرج"><img src="/assets/img/walk/first.webp" width="1600" height="900" loading="lazy" alt="First floor" data-ar-alt="الدور الأول"><img src="/assets/img/walk/second.webp" width="1600" height="900" loading="lazy" alt="Second floor" data-ar-alt="الدور الثاني"><img src="/assets/img/walk/roof.webp" width="1600" height="900" loading="lazy" alt="Roof terrace" data-ar-alt="السطح"></div>
+  </section>
+
+  <section class="boq wrap" id="boq" data-chapter="boq" aria-labelledby="boqTitle">
+    <div>
+      <h2 class="title" id="boqTitle" style="font-size:clamp(32px,3.4vw,52px)" data-en="Pick a row and see what it measures" data-ar="اختر بنداً وشاهد ما يقيسه">Pick a row and see what it measures</h2>
+      <p data-en="These are rows from the issued BOQ of this villa, with prices removed. Each one is tied to the elements it counts." data-ar="هذه بنود من جدول الكميات المعتمد لهذه الفيلا بدون أسعار. كل بند مربوط بالعناصر التي يحسبها.">These are rows from the issued BOQ of this villa, with prices removed. Each one is tied to the elements it counts.</p>
+      <div class="chips" id="boqFloors" role="group" aria-label="Floor" data-en-label="Floor" data-ar-label="الدور"></div>
+      <table class="bill">
+        <thead><tr><th scope="col" data-en="Item" data-ar="البند">Item</th><th scope="col" class="num" data-en="Grade" data-ar="الرتبة">Grade</th><th scope="col" class="num" id="boqUnit">m³</th></tr></thead>
+        <tbody id="boqRows"></tbody>
+        <tfoot><tr><td colspan="2" data-en="Subtotal" data-ar="المجموع">Subtotal</td><td class="num" id="boqSum"></td></tr></tfoot>
+      </table>
+      <div class="cta">
+        <a class="btn btn-red" href="/viewer/" data-en="Open the 3D model" data-ar="افتح النموذج">Open the 3D model</a>
+        <a class="btn btn-line" href="/assets/samples/base-boq-sample.xlsx" download data-en="Sample Excel" data-ar="عينة Excel">Sample Excel</a>
+        <a class="btn btn-line" href="/assets/samples/base-boq-sample.pdf" data-en="Sample PDF" data-ar="عينة PDF">Sample PDF</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+{{compare}}
+
+<section id="services">
+  <div class="head wrap"><h2 class="title" data-en="Services" data-ar="الخدمات">Services</h2></div>
+  <div class="tiles">{{services}}</div>
+  <div class="wrap also">{{others}}</div>
+</section>
+
+{{deliverables}}
+
+{{quality}}
+
+<!-- ============ TOWER ASCENT (scroll walkthrough) ============ -->
+<section class="ascent" id="ascent" data-no="021" data-concrete="9160" data-steel="1423.5">
+  <div class="ascent-pin">
+    <div class="ascent-copy">
+      <h2 class="title" data-en="Climb the tower, floor by floor." data-ar="اصعد البرج، دوراً بدور.">Climb the tower, floor by floor.</h2>
+      <p class="ascent-sub" id="ascentSub" data-en="Al-Riggae Residential Tower — scroll to build it." data-ar="برج الرقعي السكني — مرّر لتبنيه.">Al-Riggae Residential Tower — scroll to build it.</p>
+      <div class="ascent-read">
+        <div><small data-en="Level" data-ar="المنسوب">Level</small><b id="aLevel">Raft</b></div>
+        <div><small data-en="Concrete" data-ar="الخرسانة">Concrete</small><b><span id="aConc">0</span> m³</b></div>
+        <div><small data-en="Steel" data-ar="الحديد">Steel</small><b><span id="aSteel">0</span> t</b></div>
+      </div>
+      <div class="ascent-track"><span id="aBar"></span></div>
+      <p class="fine" data-en="The actual Revit model — every slab, column, beam and RC wall — drawn bottom-up. Running totals follow the volume of the elements drawn so far, scaled to the project's published figures." data-ar="نموذج ريفيت الفعلي — كل بلاطة وعمود وكمرة وجدار خرساني — يُرسم من الأسفل إلى الأعلى. المجاميع تتبع حجم العناصر المرسومة حتى الآن، منسوبة إلى أرقام المشروع المعتمدة.">The actual Revit model — every slab, column, beam and RC wall — drawn bottom-up. Running totals follow the volume of the elements drawn so far, scaled to the project's published figures.</p>
+    </div>
+    <div class="ascent-view" aria-hidden="true">
+      <canvas id="towerCanvas"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- ============ GALLERY ============ -->
+<section class="gallery" id="gallery">
+  <div class="head wrap">
+    <h2 class="title" data-en="Inside the models" data-ar="داخل النماذج">Inside the models</h2>
+  </div>
+  <div class="reel" id="reel">
+    <figure><img loading="lazy" src="/assets/img/projects/boq-01-full.webp" alt="Revit rebar model" data-ar-alt="نموذج حديد التسليح في ريفيت"></figure>
+    <figure><img loading="lazy" src="/assets/img/projects/boq-02-full.webp" alt="Rebar and BOQ study sheet" data-ar-alt="لوحة دراسة الحديد والكميات"></figure>
+    <figure><img loading="lazy" src="/assets/img/projects/boq-03-full.webp" alt="Footing reinforcement" data-ar-alt="تسليح القواعد"></figure>
+    <figure><img loading="lazy" src="/assets/img/projects/boq-04-full.webp" alt="Beam reinforcement" data-ar-alt="تسليح الجسور"></figure>
+    <figure><img loading="lazy" src="/assets/img/projects/boq-05-full.webp" alt="Structural model" data-ar-alt="النموذج الإنشائي"></figure>
+    <figure><img loading="lazy" src="/assets/img/projects/boq-06-full.webp" alt="Quantity schedule" data-ar-alt="جدول الكميات"></figure>
+  </div>
+</section>
+
+{{testimonials}}
+
+<section class="wrap closing" id="contact">
+  <h2 class="title" data-en="Send the drawings" data-ar="أرسل المخططات">Send the drawings</h2>
+  <p class="lede" data-en="Tell us about the project and we reply with a price for that scope." data-ar="أخبرنا عن المشروع ونرد عليك بسعر لنفس النطاق.">Tell us about the project and we reply with a price for that scope.</p>
+  <div class="cta">
+    <a class="btn btn-red" href="/contact/" data-track="quote_click" data-en="Request a quote" data-ar="اطلب عرض سعر">Request a quote</a>
+    <a class="btn btn-line" href="{{wa}}" target="_blank" rel="noopener" data-en="Message on WhatsApp" data-ar="راسلنا على واتساب">Message on WhatsApp</a>
+  </div>
+</section>

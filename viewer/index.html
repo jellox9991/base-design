@@ -2,84 +2,103 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-VbG9Gh7SO5gpqoDAyesouF2kfIe7/NUFaLjl/yqyu/c='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data: https://formspree.io; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title data-title-en="Interactive BIM model | BASE Design Kuwait" data-title-ar="نموذج BIM تفاعلي | BASE Design الكويت">Interactive BIM model | BASE Design Kuwait</title>
-<meta name="description" content="Orbit, section and take apart a real Revit model of a Kuwait villa, and see the BOQ row behind each element.">
+<title>Interactive BIM model of a Kuwait villa | BASE Design</title>
+<meta name="description" content="Isolate disciplines, cut sections and take apart a real Revit model of a Kuwait villa, with the BOQ row behind each element.">
 <meta name="theme-color" content="#0a0a0b">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Interactive BIM model | BASE Design Kuwait">
-<meta property="og:description" content="A real Revit model of a Kuwait villa, with the BOQ row behind each element.">
-<meta property="og:url" content="https://basebimkw.com/viewer/">
-<meta property="og:image" content="https://basebimkw.com/assets/img/brand/og-boq.jpg">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="canonical" href="https://basebimkw.com/viewer/">
-<link rel="icon" href="../assets/img/brand/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@200..600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/site.css?v=abf3bb85">
-<link rel="stylesheet" href="viewer.css?v=abf3bb85">
-<script type="importmap">{ "imports": { "three": "../assets/vendor/three/three.module.min.js", "../js/bim.js": "../js/bim.js?v=abf3bb85", "../js/walk.js": "../js/walk.js?v=abf3bb85" } }</script>
+<link rel="alternate" hreflang="en" href="https://basebimkw.com/viewer/">
+<link rel="alternate" hreflang="ar" href="https://basebimkw.com/ar/viewer/">
+<link rel="alternate" hreflang="x-default" href="https://basebimkw.com/viewer/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BASE Design">
+<meta property="og:title" content="Interactive BIM model of a Kuwait villa | BASE Design">
+<meta property="og:description" content="Isolate disciplines, cut sections and take apart a real Revit model of a Kuwait villa, with the BOQ row behind each element.">
+<meta property="og:url" content="https://basebimkw.com/viewer/">
+<meta property="og:image" content="https://basebimkw.com/assets/img/og/base-en.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/brand/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/readex-pro-200-600-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/ibm-plex-sans-arabic-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/site.css?v=ef3779fd">
+<link rel="stylesheet" href="/viewer/viewer.css?v=ef3779fd">
+<script type="importmap">{"imports":{"three":"/assets/vendor/three/three.module.min.js","/js/bim.js":"/js/bim.js?v=ef3779fd","/js/walk.js":"/js/walk.js?v=ef3779fd"}}</script>
 </head>
 <body>
 <header class="bar">
-  <a class="nav-brand" href="../"><img src="../assets/img/brand/logo.png" alt="BASE, back to the site" width="112" height="28"></a>
-  <h1 data-en="Residential villa, Kuwait" data-ar="فيلا سكنية، الكويت">Residential villa, Kuwait</h1>
-  <button class="lang" type="button">عربي</button>
-  <a class="btn btn-red" href="../contact/" data-en="Send your drawings" data-ar="أرسل مخططاتك">Send your drawings</a>
+  <a class="nav-brand" href="/"><img src="/assets/img/brand/logo.png" alt="BASE, back to the site" width="112" height="28"></a>
+  <h1>Residential villa, Kuwait</h1>
+  <a class="lang" href="/ar/viewer/" hreflang="ar" lang="ar">عربي</a>
+  <a class="btn btn-red" href="/contact/">Send your drawings</a>
 </header>
 
 <main class="app" id="app">
   <div class="view" id="view">
-    <canvas id="canvas" tabindex="0" data-en-label="3D model. Drag to orbit, right-drag to pan, scroll to zoom." data-ar-label="نموذج ثلاثي الأبعاد. اسحب للتدوير، واسحب بالزر الأيمن للتحريك، ومرّر للتكبير."></canvas>
-    <img class="view-still" src="../assets/img/story/openings.webp" alt="" hidden>
-    <p class="status" id="status" role="status" data-en="Loading the model" data-ar="جارٍ تحميل النموذج">Loading the model</p>
-    <div class="cams" role="group" aria-label="View" data-en-label="View" data-ar-label="العرض">
-      <button type="button" data-cam="fit" data-en="Fit" data-ar="ملاءمة">Fit</button>
-      <button type="button" data-cam="iso" data-en="3D" data-ar="ثلاثي">3D</button>
-      <button type="button" data-cam="top" data-en="Top" data-ar="علوي">Top</button>
-      <button type="button" data-cam="front" data-en="Front" data-ar="أمامي">Front</button>
-      <button type="button" data-cam="side" data-en="Side" data-ar="جانبي">Side</button>
+    <canvas id="canvas" tabindex="0" aria-label="3D model. Drag to orbit, right-drag to pan, scroll to zoom."></canvas>
+    <img class="view-still" src="/assets/img/story/openings.webp" alt="" hidden>
+    <p class="status" id="status" role="status">Loading the model</p>
+    <div class="cams" role="group" aria-label="View">
+      <button type="button" data-cam="fit">Fit</button>
+      <button type="button" data-cam="iso">3D</button>
+      <button type="button" data-cam="top">Top</button>
+      <button type="button" data-cam="front">Front</button>
+      <button type="button" data-cam="side">Side</button>
     </div>
-    <p class="hint" id="hint"><span class="mouse" data-en="Drag to orbit, right-drag to pan, scroll to zoom, click an element" data-ar="اسحب للتدوير، والزر الأيمن للتحريك، ومرّر للتكبير، وانقر على عنصر">Drag to orbit, right-drag to pan, scroll to zoom, click an element</span><span class="touch" data-en="Drag to orbit, two fingers to pan and zoom, tap an element" data-ar="اسحب للتدوير، وبإصبعين للتحريك والتكبير، والمس عنصراً">Drag to orbit, two fingers to pan and zoom, tap an element</span></p>
+    <div class="cams cams-end" role="group" aria-label="Model">
+      <button type="button" id="reset">Reset</button>
+      <button type="button" id="full" aria-pressed="false">Full screen</button>
+    </div>
+    <p class="hint" id="hint"><span class="mouse">Drag to orbit, right-drag to pan, scroll to zoom, click an element</span><span class="touch">Drag to orbit, two fingers to pan and zoom, tap an element</span></p>
   </div>
 
-  <aside class="panel" aria-label="Model controls" data-en-label="Model controls" data-ar-label="أدوات النموذج">
+  <aside class="panel" aria-label="Model controls">
     <div class="tabs" role="tablist">
-      <button type="button" role="tab" id="tab-show" aria-controls="pane-show" aria-selected="true" data-en="Show" data-ar="إظهار">Show</button>
-      <button type="button" role="tab" id="tab-cut" aria-controls="pane-cut" aria-selected="false" tabindex="-1" data-en="Take apart" data-ar="تفكيك">Take apart</button>
-      <button type="button" role="tab" id="tab-info" aria-controls="pane-info" aria-selected="false" tabindex="-1" data-en="Element" data-ar="العنصر">Element</button>
-      <button type="button" role="tab" id="tab-boq" aria-controls="pane-boq" aria-selected="false" tabindex="-1" data-en="BOQ" data-ar="الكميات">BOQ</button>
+      <button type="button" role="tab" id="tab-show" aria-controls="pane-show" aria-selected="true">Show</button>
+      <button type="button" role="tab" id="tab-cut" aria-controls="pane-cut" aria-selected="false" tabindex="-1">Take apart</button>
+      <button type="button" role="tab" id="tab-info" aria-controls="pane-info" aria-selected="false" tabindex="-1">Element</button>
+      <button type="button" role="tab" id="tab-boq" aria-controls="pane-boq" aria-selected="false" tabindex="-1">BOQ</button>
+      <button type="button" role="tab" id="tab-clash" aria-controls="pane-clash" aria-selected="false" tabindex="-1" hidden>Issues</button>
     </div>
 
     <section class="pane" role="tabpanel" id="pane-show" aria-labelledby="tab-show">
-      <h2 data-en="Disciplines" data-ar="التخصصات">Disciplines</h2>
+      <h2>Disciplines</h2>
       <div class="toggles" id="layers">
-        <label><input type="checkbox" value="concrete" checked><span data-en="Concrete" data-ar="الخرسانة">Concrete</span></label>
-        <label><input type="checkbox" value="rebar" disabled><span data-en="Reinforcement" data-ar="حديد التسليح">Reinforcement</span></label>
-        <label><input type="checkbox" value="architecture" checked><span data-en="Blockwork, doors, windows" data-ar="الطابوق والأبواب والنوافذ">Blockwork, doors, windows</span></label>
-        <label><input type="checkbox" value="mep" disabled><span data-en="MEP" data-ar="الأعمال الكهروميكانيكية">MEP</span></label>
+        <div><label><input type="checkbox" value="concrete" checked><span>Concrete</span></label><button type="button" data-only="concrete" aria-pressed="false" aria-label="Isolate: Concrete">Isolate</button></div>
+        <div><label><input type="checkbox" value="white" checked><span>White block</span></label><button type="button" data-only="white" aria-pressed="false" aria-label="Isolate: White block">Isolate</button></div>
+        <div><label><input type="checkbox" value="black" checked><span>Black block</span></label><button type="button" data-only="black" aria-pressed="false" aria-label="Isolate: Black block">Isolate</button></div>
+        <div><label><input type="checkbox" value="openings" checked><span>Doors, windows, facade</span></label><button type="button" data-only="openings" aria-pressed="false" aria-label="Isolate: Doors, windows, facade">Isolate</button></div>
       </div>
       <p class="fine" id="absent"></p>
-      <h2 data-en="Floors" data-ar="الأدوار">Floors</h2>
+      <h2>Floors</h2>
       <div class="chips" id="floors"></div>
-      <h2 data-en="Walls" data-ar="الجدران">Walls</h2>
-      <div class="toggles"><label><input type="checkbox" id="xray"><span data-en="See through walls" data-ar="رؤية ما خلف الجدران">See through walls</span></label></div>
+      <h2 id="clearLabel">Transparency</h2>
+      <div class="chips" id="clear">
+        <button type="button" data-clear="" aria-pressed="true">Solid</button>
+        <button type="button" data-clear="walls" aria-pressed="false">Walls</button>
+        <button type="button" data-clear="all" aria-pressed="false">Everything</button>
+      </div>
+      <input type="range" id="clearBy" min="20" max="100" value="100" aria-labelledby="clearLabel" hidden>
     </section>
 
     <section class="pane" role="tabpanel" id="pane-cut" aria-labelledby="tab-cut" hidden>
-      <h2 id="explodeLabel" data-en="Separate the floors" data-ar="افصل الأدوار">Separate the floors</h2>
+      <h2 id="explodeLabel">Separate the floors</h2>
       <input type="range" id="explode" min="0" max="100" value="0" aria-labelledby="explodeLabel">
-      <h2 data-en="Section plane" data-ar="مستوى القطع">Section plane</h2>
+      <h2>Section plane</h2>
       <div class="chips" id="axis">
-        <button type="button" data-axis="" aria-pressed="true" data-en="Off" data-ar="بدون">Off</button>
-        <button type="button" data-axis="y" aria-pressed="false" data-en="Plan" data-ar="أفقي">Plan</button>
-        <button type="button" data-axis="x" aria-pressed="false" data-en="Across" data-ar="عرضي">Across</button>
-        <button type="button" data-axis="z" aria-pressed="false" data-en="Along" data-ar="طولي">Along</button>
+        <button type="button" data-axis="" aria-pressed="true">Off</button>
+        <button type="button" data-axis="y" aria-pressed="false">Plan</button>
+        <button type="button" data-axis="x" aria-pressed="false">Across</button>
+        <button type="button" data-axis="z" aria-pressed="false">Along</button>
       </div>
       <div class="cut" id="cutRow" hidden>
-        <input type="range" id="cut" min="0" max="1000" value="600" data-en-label="Section position" data-ar-label="موقع القطع" aria-label="Section position">
+        <input type="range" id="cut" min="0" max="1000" value="600" aria-label="Section position">
         <output id="cutAt" class="num"></output>
-        <button type="button" class="btn btn-line" id="flip" data-en="Flip side" data-ar="اعكس الجهة">Flip side</button>
+        <button type="button" class="btn btn-line" id="flip">Flip side</button>
       </div>
     </section>
 
@@ -89,13 +108,16 @@
 
     <section class="pane" role="tabpanel" id="pane-boq" aria-labelledby="tab-boq" hidden>
       <div id="boq"></div>
-      <p class="fine"><a href="../assets/samples/base-boq-sample.xlsx" download data-en="Sample Excel" data-ar="عينة Excel">Sample Excel</a> · <a href="../assets/samples/base-boq-sample.pdf" data-en="Sample PDF" data-ar="عينة PDF">Sample PDF</a></p>
+      <p class="fine"><a href="/assets/samples/base-boq-sample.xlsx" download>Sample Excel</a> · <a href="/assets/samples/base-boq-sample.pdf">Sample PDF</a></p>
     </section>
+
+    <!-- stays hidden until model.json carries a "clashes" list from a cleared project -->
+    <section class="pane" role="tabpanel" id="pane-clash" aria-labelledby="tab-clash" hidden></section>
   </aside>
 </main>
-
-<script src="../js/config.js?v=abf3bb85"></script>
-<script src="../js/site.js?v=abf3bb85"></script>
-<script type="module" src="viewer.js?v=abf3bb85"></script>
+<script src="/js/config.js?v=ef3779fd" defer></script>
+<script src="/js/site.js?v=ef3779fd" defer></script>
+<script src="/js/track.js?v=ef3779fd" defer></script>
+<script type="module" src="/viewer/viewer.js?v=ef3779fd"></script>
 </body>
 </html>

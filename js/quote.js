@@ -1,0 +1,161 @@
+/* ============================================================
+   BASE · quote form: five steps, a summary, then Formspree or WhatsApp
+   Without this script the form is one long page that still posts to Formspree.
+   No prices are calculated here. No files are uploaded.
+   ============================================================ */
+(function(){
+"use strict";
+var S = window.SITE || {}, B = window.BASE, ar = B.lang === "ar", form = document.getElementById("quoteForm");
+if(!form) return;
+var $ = function(id){ return document.getElementById(id); }, $$ = function(s, el){ return [].slice.call((el || form).querySelectorAll(s)); };
+var say = function(en, a){ return ar ? a : en; }, note = $("formNote"), steps = $$(".step"), marks = $$(".stepper li"), at = 1, far = 1, LAST = steps.length;
+var DRAFT = "base-quote", query = new URLSearchParams(location.search);
+
+/* ---------- reading the answers ---------- */
+function fields(){            // [{ name, label, text, value }] for everything filled in, in page order
+  var out = [], seen = {};
+  [].forEach.call(form.elements, function(el){
+    var n = el.name; if(!n || n.charAt(0) === "_" || n === "language" || seen[n]) return;
+    if(el.type === "checkbox" || el.type === "radio"){
+      seen[n] = 1;
+      var picked = $$('[name="' + n + '"]:checked'); if(!picked.length) return;
+      out.push({ name:n, step:stepOf(el), label:el.closest("fieldset").querySelector("legend").textContent.split(/[.?؟]/)[0], text:picked.map(function(p){ return p.nextElementSibling.textContent; }).join(ar ? "، " : ", "), value:picked.map(function(p){ return p.value; }) });
+    } else if(el.value.trim()){
+      out.push({ name:n, step:stepOf(el), label:el.closest("label").querySelector("span").textContent.replace(/\s*\(.*\)/, ""), text:el.tagName === "SELECT" ? el.options[el.selectedIndex].text : el.value.trim(), value:el.value.trim() });
+    }
+  });
+  return out;
+}
+function stepOf(el){ return +el.closest(".step").dataset.step; }
+var ref = (query.get("ref") || "").replace(/[^a-z0-9\-]/g, "").slice(0, 60);
+var id = "WEB-" + new Date().toISOString().slice(2, 10).replace(/-/g, "") + "-" + Math.random().toString(36).slice(2, 6).toUpperCase();
+var SHORT = { services:["Services", "الخدمات"], have:["Drawings available", "المخططات المتوفرة"], deliverables:["Files wanted", "الملفات المطلوبة"], reach:["Reply by", "طريقة الرد"], name:["Name", "الاسم"], details:["Details", "التفاصيل"] };
+function named(f){ return SHORT[f.name] ? SHORT[f.name][ar ? 1 : 0] : f.label; }
+
+/* the same record for WhatsApp, the mailbox and a later link to the office system (docs: LEAD_ADAPTER.md) */
+function lead(){
+  var o = { schema:1, lead_id:id, date:new Date().toISOString(), language:B.lang, status:"new_enquiry", lead_source:"website", page:location.pathname, similar_to:ref || null, campaign:B.visit || {} };
+  fields().forEach(function(f){ o[f.name] = f.value; });
+  ["basements", "floors", "typical", "area"].forEach(function(k){ if(o[k] != null) o[k] = +o[k]; });
+  return o;
+}
+function message(){
+  var lines = [say("Hello BASE, I would like a quote.", "السلام عليكم، أرغب بعرض سعر."), ""];
+  fields().forEach(function(f){ lines.push(named(f) + ": " + f.text); });
+  if(ref) lines.push(say("Similar to", "مشابه لمشروع") + ": " + ref.replace(/-/g, " "));
+  lines.push("", say("Request no.", "رقم الطلب") + ": " + id, say("I will attach the drawings here.", "سأرفق المخططات هنا."));
+  return lines.join("\n");
+}
+function waUrl(){ return "https://wa.me/" + (S.whatsapp || "96597116574") + "?text=" + encodeURIComponent(message()); }
+
+/* ---------- checks ---------- */
+function digits(s){ return s.replace(/[٠-٩]/g, function(d){ return "٠١٢٣٤٥٦٧٨٩".indexOf(d); }).replace(/[۰-۹]/g, function(d){ return "۰۱۲۳۴۵۶۷۸۹".indexOf(d); }); }
+function problem(step){       // [element, message] or null
+  var e = form.elements;
+  if(step === 1 && !$$('[name="services"]:checked').length) return [$$('[name="services"]')[0], say("Choose at least one service.", "اختر خدمة واحدة على الأقل.")];
+  if(step === 2){
+    var bad = ["basements", "floors", "typical", "area"].filter(function(n){ return !e[n].validity.valid; })[0];
+    if(bad) return [e[bad], say("Enter a positive number.", "أدخل رقماً صحيحاً موجباً.")];
+    if(e.deadline.value && e.deadline.value < e.deadline.min) return [e.deadline, say("The date has already passed.", "هذا التاريخ مضى.")];
+  }
+  if(step === 4){
+    if(!e.name.value.trim()) return [e.name, say("Add your name so we know who to reply to.", "اكتب اسمك لنعرف على من نرد.")];
+    if(!/^\+?[\d\s().\-]{8,24}$/.test(digits(e.phone.value.trim())) || digits(e.phone.value).replace(/\D/g, "").length < 8) return [e.phone, say("Add a WhatsApp number with at least 8 digits.", "أدخل رقم واتساب من 8 أرقام على الأقل.")];
+    if(e.email.value.trim() && !e.email.validity.valid) return [e.email, say("Check the email address, or leave it empty.", "راجع البريد الإلكتروني أو اتركه فارغاً.")];
+    if(e.reach.value === "email" && !e.email.value.trim()) return [e.email, say("Add an email address so we can reply by email.", "أضف البريد الإلكتروني لنرد عليك بالبريد.")];
+  }
+  return null;
+}
+function clear(){ note.textContent = ""; note.className = "form-note"; $$(".is-bad").forEach(function(x){ x.classList.remove("is-bad"); }); $$("[aria-invalid]").forEach(function(x){ x.removeAttribute("aria-invalid"); x.removeAttribute("aria-describedby"); }); }
+function complain(p){
+  clear(); note.textContent = p[1]; note.className = "form-note is-err";
+  (p[0].closest("fieldset") || p[0]).classList.add("is-bad"); p[0].setAttribute("aria-invalid", "true"); p[0].setAttribute("aria-describedby", "formNote"); p[0].focus();
+}
+
+/* ---------- moving between steps ---------- */
+function show(n, quiet){
+  at = n; far = Math.max(far, n);
+  steps.forEach(function(s, i){ s.classList.toggle("on", i + 1 === n); });
+  marks.forEach(function(m, i){ m.classList.toggle("done", i + 1 < n); if(i + 1 === n) m.setAttribute("aria-current", "step"); else m.removeAttribute("aria-current"); m.firstChild.disabled = i + 1 > far; });
+  $("back").style.visibility = n === 1 ? "hidden" : ""; $("next").hidden = n === LAST;
+  if(n === LAST) summary();
+  if(!quiet){ steps[n - 1].querySelector("h2").focus({ preventScroll:true }); var top = form.getBoundingClientRect().top; if(top < 0 || top > innerHeight * .5) form.scrollIntoView(); B.track("quote_step", { step:n }); }
+}
+function go(n){
+  clear();
+  for(var i = at; i < n; i++){ var p = problem(i); if(p){ if(at !== i) show(i, true); complain(p); return; } }
+  show(n);
+}
+function summary(){
+  var box = $("summary"); box.textContent = "";
+  fields().concat(ref ? [{ name:"ref", label:say("Similar to", "مشابه لمشروع"), text:ref.replace(/-/g, " ") }] : []).forEach(function(f){
+    var row = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd");
+    dt.textContent = named(f); dd.textContent = f.text; if(f.name === "phone" || f.name === "email") dd.dir = "ltr"; row.append(dt, dd); box.append(row);
+  });
+}
+
+/* ---------- draft: survives a language switch, gone when the tab closes ---------- */
+function save(){ try{ var o = {}; fields().forEach(function(f){ o[f.name] = f.value; }); sessionStorage.setItem(DRAFT, JSON.stringify(o)); }catch(e){} }
+function pick(name, value){
+  $$('[name="' + name + '"]').forEach(function(el){
+    if(el.type === "checkbox" || el.type === "radio"){ if([].concat(value).indexOf(el.value) >= 0) el.checked = true; }
+    else if(el.tagName !== "SELECT" || [].some.call(el.options, function(o){ return o.value === value; })) el.value = value;
+  });
+}
+try{ var kept = JSON.parse(sessionStorage.getItem(DRAFT) || "{}"); Object.keys(kept).forEach(function(k){ if(/^[a-z]+$/.test(k)) pick(k, kept[k]); }); }catch(e){}
+
+/* links such as /contact/?for=boq&type=villa open the form with that choice made */
+var OLD = { bim:"structural", both:"boq", partner:"monthly", outsourcing:"monthly", project:"" }, wanted = query.get("for") || "";
+if(wanted in OLD) wanted = OLD[wanted];
+if(/^[a-z]+$/.test(wanted)) pick("services", wanted);
+if(query.get("for") === "both") pick("services", "structural");
+if(["monthly", "partner", "outsourcing"].indexOf(query.get("for")) >= 0) pick("type", "office");
+if(/^[a-z]+$/.test(query.get("type") || "")) pick("type", query.get("type"));
+form.elements.deadline.min = new Date().toLocaleDateString("en-CA");
+
+/* ---------- sending ---------- */
+function done(text){ clear(); note.textContent = text; note.className = "form-note is-ok"; }
+function finished(){ try{ sessionStorage.removeItem(DRAFT); }catch(e){} form.classList.add("sent"); }
+function attach(){ var a = document.createElement("a"); a.href = "https://wa.me/" + (S.whatsapp || "96597116574") + "?text=" + encodeURIComponent(say("Drawings for request ", "مخططات الطلب ") + id); a.target = "_blank"; a.rel = "noopener"; a.textContent = say("Attach the drawings on WhatsApp", "أرفق المخططات على واتساب"); note.append(" ", a); }
+
+$("byWhatsapp").addEventListener("click", function(){
+  window.open(waUrl(), "_blank", "noopener"); B.track("quote_sent", { method:"whatsapp" });
+  done(say("Your request is ready in WhatsApp. Attach the drawings there and send it.", "طلبك جاهز في واتساب. أرفق المخططات هناك وأرسله."));
+});
+form.addEventListener("submit", function(e){
+  e.preventDefault();
+  if(at < LAST){ go(at + 1); return; }                     // Enter inside a step moves on
+  for(var i = 1; i < LAST; i++){ var p = problem(i); if(p){ show(i, true); complain(p); return; } }
+  if(form.elements._gotcha.value){ done(say("Your request was sent.", "تم إرسال طلبك.")); return; }     // a bot filled the hidden field
+  var last = 0; try{ last = +sessionStorage.getItem("base-sent") || 0; }catch(x){}
+  if(Date.now() - last < 30000){ clear(); note.textContent = say("A request was just sent. Wait half a minute before sending another.", "أُرسل طلب للتو. انتظر نصف دقيقة قبل إرسال طلب آخر."); note.className = "form-note is-err"; return; }
+  if(!S.formEndpoint){ $("byWhatsapp").click(); return; }
+
+  var d = new FormData(), L = lead(), send = form.querySelector('[type="submit"]');
+  fields().forEach(function(f){ d.append(f.name === "email" ? "email" : named(f), f.text); });
+  d.append("Request no.", id); if(ref) d.append("Similar to", ref);
+  d.append("Page", L.page + " (" + B.lang + ")");
+  Object.keys(L.campaign).forEach(function(k){ d.append(k, L.campaign[k]); });
+  d.append("lead_json", JSON.stringify(L));
+  d.append("_subject", "Quote request " + id + ": " + (L.company || L.name));
+  clear(); note.textContent = say("Sending…", "جارٍ الإرسال…"); send.disabled = true;
+  fetch(S.formEndpoint, { method:"POST", body:d, headers:{ Accept:"application/json" } }).then(function(r){
+    if(!r.ok) throw new Error(r.status);
+    try{ sessionStorage.setItem("base-sent", Date.now()); }catch(x){}
+    if(S.leadEndpoint) fetch(S.leadEndpoint, { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(L) }).catch(function(){});      // the mailbox already has it
+    done(say("Your request " + id + " was sent. We usually reply within one working day.", "وصلنا طلبك رقم " + id + ". نرد غالباً خلال يوم عمل.")); attach(); finished(); B.track("quote_sent", { method:"form" });
+  }).catch(function(){
+    send.disabled = false; clear(); note.className = "form-note is-err";
+    note.textContent = say("The form could not send your request. Your answers are still here. Use the WhatsApp button to send the same request.", "تعذّر إرسال الطلب من النموذج. بياناتك ما زالت موجودة. استخدم زر واتساب لإرسال الطلب نفسه.");
+  });
+});
+
+/* ---------- start ---------- */
+form.noValidate = true; form.classList.add("stepped");
+[form.querySelector(".stepper"), form.querySelector(".step-nav"), $("byWhatsapp")].forEach(function(x){ x.hidden = false; });
+marks.forEach(function(m, i){ m.firstChild.addEventListener("click", function(){ go(i + 1); }); });
+$("next").addEventListener("click", function(){ go(at + 1); }); $("back").addEventListener("click", function(){ clear(); show(at - 1); });
+form.addEventListener("input", function(e){ if(e.target.getAttribute("aria-invalid")) clear(); save(); });
+form.addEventListener("change", function(e){ if(e.target.name === "services" && e.target.checked) B.track("service_select", { service:e.target.value }); save(); });
+show(1, true);
+})();
