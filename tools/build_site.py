@@ -4,7 +4,7 @@
     python tools/build_site.py --check    fail if the written pages are out of date
 
 Edit the text in site-src/, never the generated html. Projects live in site-src/projects.json; the totals,
-the project pages, the filters and boq/data.js all follow that file.
+the project pages, the filters and the totals all follow that file.
 """
 import base64
 import glob
