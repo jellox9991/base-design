@@ -521,10 +521,13 @@ def landing_pages():
 
 def in_short(p):
     """search description of a project: only what its data says"""
-    work = [", ".join(S.SCOPE[k][0].replace("Structural BIM", "structure").lower() for k in p["scopes"]), "، ".join(S.SCOPE[k][1] for k in p["scopes"])]
-    figures = [f"{fmt(p['concrete'])} m³ of concrete" + (f" and {fmt(p['steel'])} t of steel" if p["steel"] else ""), f"{fmt(p['concrete'])} م³ خرسانة" + (f" و{fmt(p['steel'])} طن حديد" if p["steel"] else "")] if p["concrete"] else ["", ""]
-    return (f"{p['name'][0]}, {p['floors'][0].lower()}, modelled in Revit from {S.SOURCE[p['source']][0]}: {work[0]}." + (f" {figures[0]}." if figures[0] else "") + "",
-            f"{p['name'][1]}، {p['floors'][1]}، نموذج ريفيت من {S.SOURCE[p['source']][1]}: {work[1]}." + (f" {figures[1]}." if figures[1] else "") + "")
+    out = []
+    for i, (made, dot, conc, steel) in enumerate(((", modelled in Revit from ", ", ", "m³ of concrete", "t of steel"), ("، نموذج ريفيت من ", "، ", "م³ خرسانة", "طن حديد"))):
+        text = f"{p['name'][i]}{dot}{p['floors'][i]}{made}{S.SOURCE[p['source']][i]}"
+        work = dot.join(S.SCOPE[k][i].replace("Structural BIM", "structure").replace("B", "b", 1).replace("R", "r", 1).replace("Q", "q", 1) for k in p["scopes"])
+        figures = "" if not p["concrete"] else f" {fmt(p['concrete'])} {conc}" + (f"{(' and ', ' و')[i]}{fmt(p['steel'])} {steel}" if p["steel"] else "") + "."
+        out.append(text + (f": {work}." if len(text + work + figures) < 168 else ".") + figures)
+    return tuple(out)
 
 
 def project_pages():

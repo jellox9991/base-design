@@ -56,7 +56,7 @@ html[lang="ar"] .title{ line-height:1.3; letter-spacing:0; }
 .nav-links{ display:flex; gap:clamp(16px,2vw,32px); margin-inline-start:auto; }
 .nav-links a{ font:400 15px/1 var(--f-d); color:var(--t-1); padding-block:14px; border-bottom:1px solid transparent; }
 .nav-links a:hover,.nav-links a[aria-current]{ border-color:var(--red); }
-.nav-links .nav-quote{ background:#e8002c; border:0; padding:15px 20px; margin-block:-1px; } .nav-links .nav-quote:hover{ background:#fff; color:#111; }
+.nav-links .nav-quote{ color:#fff; background:#e8002c; border:0; padding:15px 20px; margin-block:-1px; } .nav-links .nav-quote:hover{ background:#fff; color:#111; }
 .lang{ display:inline-flex; align-items:center; font:400 15px/1 var(--f-d); min-height:44px; padding-inline:16px; border:1px solid var(--line); }
 .lang:hover{ border-color:#fff; }
 .menu-btn{ display:none; min-height:44px; padding-inline:16px; font:400 15px/1 var(--f-d); border:1px solid var(--line); }
@@ -248,13 +248,14 @@ html[lang="ar"] .lead h1{ line-height:1.3; letter-spacing:0; }
 .contact-side dt{ color:var(--t-1); } .contact-side dd{ margin:0; } .contact-side dd a:hover{ color:var(--red-text); }
 .contact .quote{ display:grid; align-content:center; gap:24px; padding:calc(var(--nav-h) + 20px) var(--gut) clamp(24px,4vh,48px) clamp(24px,3.4vw,64px); }
 html[dir="rtl"] .contact-side{ padding-inline:var(--gut) clamp(24px,3.4vw,64px); } html[dir="rtl"] .contact .quote{ padding-inline:clamp(24px,3.4vw,64px) var(--gut); }
-@media (max-width:860px){ .contact{ grid-template-columns:1fr; } .contact-side{ min-height:88svh; padding-inline:var(--gut) !important; } .contact .quote{ padding:32px var(--gut) 48px !important; } }
+@media (max-width:860px){ .contact{ grid-template-columns:1fr; } .contact-side{ min-height:0; padding-top:26svh; padding-bottom:18px; padding-inline:var(--gut) !important; } .contact .quote{ padding:32px var(--gut) 48px !important; } }
 
 /* ---------- quote form in steps ---------- */
 .stepper{ list-style:none; display:flex; margin:0; padding:0; gap:4px; } .stepper li{ flex:1; }
 .stepper button{ width:100%; min-height:44px; padding:10px 0; text-align:start; font-size:15px; color:var(--t-2); border-top:3px solid var(--line); } .stepper button:disabled{ cursor:default; }
-.stepper .done button{ border-color:var(--t-2); } .stepper [aria-current]{ color:#fff; border-color:var(--red); }
-.step{ display:grid; gap:20px; } .step h2{ font-size:clamp(26px,2.4vw,40px); line-height:1.25; outline:0; } .stepped .step:not(.on){ display:none; }
+.stepper .done button{ border-color:var(--t-2); } .stepper [aria-current] button{ color:#fff; border-color:var(--red); }
+.step[data-step="1"] .picks{ display:grid; grid-template-columns:1fr 1fr; } .step[data-step="1"] legend{ grid-column:1/-1; } .form .step[data-step="1"] .picks span{ min-height:clamp(52px,7.4svh,76px); font-size:17px; }
+.step{ display:grid; gap:20px; } .step h2{ font-size:clamp(26px,2.4vw,40px); line-height:1.25; outline:0; } .quote{ scroll-margin-top:var(--nav-h); } .stepped .step:not(.on){ display:none; }
 .picks{ border:0; margin:0; padding:0; min-width:0; display:flex; flex-wrap:wrap; gap:8px; } .picks legend{ padding:0 0 10px; font-size:15px; color:var(--t-2); }
 .form .picks label{ position:relative; display:block; } .picks input{ position:absolute; inset:0; width:100%; height:100%; min-height:0; opacity:0; cursor:pointer; margin:0; }
 .form .picks span{ display:flex; align-items:center; min-height:48px; padding:10px 16px; border:1px solid var(--line); font-size:16px; line-height:1.3; color:var(--t-1); }
