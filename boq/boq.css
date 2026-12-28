@@ -60,11 +60,13 @@ html[dir="rtl"] .ascent-track span{ inset:0 0 0 auto; }
 .modal.open{ visibility:visible; }
 .modal-bg{ position:absolute; inset:0; background:rgba(0,0,0,.82); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); opacity:0; transition:opacity .5s var(--ease); }
 .modal.open .modal-bg{ opacity:1; }
-.modal-card{ position:relative; width:min(1180px,100%); max-height:calc(100svh - 32px); overflow:auto; display:grid; grid-template-columns:1.1fr 1fr; background:var(--ink);
+.modal-card{ position:relative; width:min(1560px,100%); height:min(920px,calc(100svh - 32px)); overflow:auto; display:grid; grid-template-columns:minmax(0,1.75fr) minmax(360px,1fr); background:var(--ink);
   border:1px solid var(--line); opacity:0; transform:translateY(40px) scale(.98); transition:opacity .6s var(--ease), transform .7s var(--ease); }
 .modal.open .modal-card{ opacity:1; transform:none; }
-.modal-view{ position:relative; background:#eef1f4; min-height:420px; border-inline-end:1px solid var(--line-2); }
-.modal-view canvas{ width:100%; height:100%; min-height:420px; display:block; }
+.modal-view{ position:relative; background:#b9b0a6; min-height:0; overflow:hidden; }
+.modal-view :is(img,canvas){ position:absolute; inset:0; width:100%; height:100%; display:block; }
+.modal-view img{ object-fit:cover; }
+.modal-view canvas{ opacity:0; transition:opacity .5s; cursor:grab; } .modal-view canvas:active{ cursor:grabbing; } .modal-view.live canvas{ opacity:1; }
 .modal-info{ padding:clamp(28px,4vw,56px); display:flex; flex-direction:column; }
 .modal-info h3{ font-family:var(--f-d); font-weight:300; font-size:clamp(34px,3.6vw,54px); line-height:1.02; margin:0 0 8px; }
 .m-place{ color:var(--t-3); margin:0 0 22px; font-size:14px; }
@@ -79,7 +81,7 @@ html[dir="rtl"] .ascent-track span{ inset:0 0 0 auto; }
 .m-nav button:hover,.modal-x:hover{ background:var(--red); border-color:var(--red); }
 html[dir="rtl"] .m-nav button{ transform:scaleX(-1); }
 .modal-x{ position:absolute; top:16px; inset-inline-end:16px; z-index:2; font-size:24px; line-height:1; background:rgba(0,0,0,.5); }
-@media (max-width:860px){ .modal-card{ grid-template-columns:1fr; } .modal-view,.modal-view canvas{ min-height:300px; } .modal-view{ border:0; border-bottom:1px solid var(--line-2); } }
+@media (max-width:860px){ .modal-card{ grid-template-columns:1fr; } .modal-card{ height:auto; max-height:calc(100svh - 32px); } .modal-view{ height:min(56svh,520px); } }
 
 .m-rot{ position:absolute; left:14px; top:14px; display:flex; gap:6px; }
 .m-rot button{ width:36px; height:36px; border-radius:50%; background:rgba(255,255,255,.85); color:#223; border:1px solid rgba(40,60,90,.25); font-size:17px; transition:background .3s, color .3s; }

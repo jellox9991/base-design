@@ -162,6 +162,7 @@ quote.html                  Arabic quick quote
 js/config.js                contact details + form endpoint   <- edit
 js/site.js                  language, menu, contact form (every page)
 js/bim.js                   building renderer shared by story, walk and viewer
+js/project.js               3D view in the project window
 js/walk.js                  route, eye height, collision and exposure for the walk
 js/story.js                 scroll-driven construction
 css/site.css                shared styling, full RTL
