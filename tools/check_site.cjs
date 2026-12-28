@@ -98,6 +98,8 @@ const jobs = {
         const p = await open(browser); await p.goto(URL_ + "/cad-to-revit/"); const r = p.locator(".versus-box input").first(); await r.scrollIntoViewIfNeeded(); await r.focus(); const at = () => p.locator(".versus-box").evaluate((x) => getComputedStyle(x).getPropertyValue("--at"));
         const a = await at(); await p.keyboard.press("ArrowRight"); await p.keyboard.press("ArrowRight"); ok(a !== (await at()), "slider moves with the keyboard");
         await p.click(".versus .chips button:nth-child(3)"); ok((await p.locator(".versus .chips button:nth-child(3)").getAttribute("aria-pressed")) === "true", "comparison picture changes");
+        await p.goto(URL_ + "/ar/cad-to-revit/"); await r.scrollIntoViewIfNeeded(); await p.waitForTimeout(400); const b = await p.locator(".versus-box").boundingBox(); await p.mouse.click(b.x + b.width * .8, b.y + b.height / 2);
+        ok(Math.abs(parseFloat(await at()) - 80) < 3, "Arabic slider follows the pointer, divider at " + await at());
         await p.goto(URL_ + "/deliverables/"); await p.click('.lod-tabs button:nth-child(4)'); ok(await p.locator('.lod [role="tabpanel"]:visible h3').count() === 1, "one LOD panel shows"); ok(!p.problems.length, "deliverables " + p.problems);
       })(),
       (async () => {
