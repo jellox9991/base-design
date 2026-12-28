@@ -9,7 +9,8 @@
 
 var P = window.BOQ_PROJECTS || [];
 /* models live next to this script (boq/models/), whichever page loads it */
-var MODEL_DIR = (document.currentScript && document.currentScript.src || "boq/boq.js").replace(/[^\/]*$/, "") + "models/";
+var SELF = document.currentScript && document.currentScript.src || "boq/boq.js";
+var MODEL_DIR = SELF.replace(/[^\/]*$/, "") + "models/", VERSION = (/\?.*$/.exec(SELF) || [""])[0];
 var B = window.BASE, fmt = B.fmt;
 var LANG = B.lang;
 var REDUCED = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -61,7 +62,7 @@ function getModel(no, cb){
   if(MODELS[no]){ cb(MODELS[no]); return; }
   if(WAIT[no]){ WAIT[no].push(cb); return; }
   WAIT[no] = [cb];
-  var s = document.createElement("script"); s.src = MODEL_DIR + no + ".js"; s.async = true;
+  var s = document.createElement("script"); s.src = MODEL_DIR + no + ".js" + VERSION; s.async = true;
   s.onerror = function(){ delete WAIT[no]; };
   document.head.appendChild(s);
 }
@@ -309,20 +310,27 @@ function renderCards(){
   });
 }
 
-var modalIdx = -1, modal = { el:$("#modal"), cv:$("#modalCanvas"), view:null, rot:-0.62 };
+/* the window shows the project picture at once, then the live model over it (js/project.js) */
+var modalIdx = -1, modal = { el:$("#modal"), box:$(".modal-view"), cv:$("#modalCanvas"), img:$("#modalImg"), view:null, no:null, asked:false };
+function loadViewer(){
+  if(modal.asked) return; modal.asked = true;
+  import(new URL("../js/project.js" + VERSION, SELF).href).then(function(m){ modal.view = new m.ProjectView(modal.cv, { still:REDUCED }); })
+    .catch(function(e){ console.warn("3D view unavailable", e); });
+}
 function openModal(i){
-  modalIdx = i; modal.view = null; modal.rot = -0.62; fillModal();
+  modalIdx = i; modal.no = null; loadViewer(); fillModal();
   modal.el.classList.add("open"); modal.el.setAttribute("aria-hidden","false");
   document.body.style.overflow = "hidden";
   setTimeout(function(){ $(".modal-x").focus(); }, 50);
 }
 function closeModal(){
   modal.el.classList.remove("open"); modal.el.setAttribute("aria-hidden","true");
-  document.body.style.overflow = ""; var c = cardArt[modalIdx]; modalIdx = -1; modal.view = null;
+  document.body.style.overflow = ""; var c = cardArt[modalIdx]; modalIdx = -1; modal.no = null;
   if(c) c.el.focus();
 }
 function fillModal(){
   var p = list[modalIdx]; if(!p) return; var tx = t(p);
+  if(modal.no !== p.no){ modal.box.classList.remove("live"); modal.img.src = "assets/img/work/" + p.no + ".webp"; }
   $("#mNo").textContent = l("proj") + " " + p.no + " · " + KIND[p.kind][LANG] + (p.kasra ? " · " + l("kasra") : "") + " · " + l("src") + ": " + p.source;
   $("#mName").textContent = tx.name; $("#mPlace").textContent = tx.place + " · " + floorsOf(p);
   $("#mScope").textContent = tx.scope; $("#mNote").textContent = tx.note;
@@ -332,16 +340,16 @@ function fillModal(){
     '<div><small>'+l("steel")+' '+l("t")+'</small><b>'+(p.steel!=null?fmt(p.steel,1):"—")+'</b></div>'+
     '<div><small>'+l("ratio")+'</small><b>'+ratio+'</b></div>';
 }
-function modalFrame(){
+function modalFrame(now){
   if(modalIdx < 0) return;
   var p = list[modalIdx], M = MODELS[p.no];
   if(!M){ getModel(p.no, function(){}); return; }
-  if(!modal.view) modal.view = new View(modal.cv, M, { rot:modal.rot, viewport:true, cx:.5, cy:.52, pad:.1 });
-  var v = modal.view;
-  if(!v.done()) v.drawTo(v.i + (REDUCED ? 1e9 : Math.max(8, Math.ceil(v.list.length/70))));
+  if(!modal.view) return;
+  if(modal.no !== p.no){ modal.no = p.no; modal.view.load(M); }
+  modal.view.tick(now); modal.box.classList.add("live");
 }
-function rotateModal(d){ modal.rot += d*Math.PI/4; modal.view = null; }
-function stepModal(d){ if(!list.length) return; modalIdx = (modalIdx + d + list.length) % list.length; modal.view = null; fillModal(); }
+function rotateModal(d){ if(modal.view) modal.view.spin(d); }
+function stepModal(d){ if(!list.length) return; modalIdx = (modalIdx + d + list.length) % list.length; fillModal(); }
 
 /* ---------- 5. gallery, totals, start ---------- */
 var io = new IntersectionObserver(function(ents){
@@ -370,7 +378,7 @@ function onScroll(){
 
 function frame(now){
   if(asc.visible) ascentFrame(now);
-  modalFrame();
+  modalFrame(now);
   requestAnimationFrame(frame);
 }
 
@@ -397,7 +405,7 @@ function wire(){
   window.addEventListener("resize", function(){
     if(innerWidth === lastW) return;                  // a phone's address bar sliding away
     lastW = innerWidth; clearTimeout(rz);
-    rz = setTimeout(function(){ asc.view = null; modal.view = null; onScroll(); }, 200);
+    rz = setTimeout(function(){ asc.view = null; onScroll(); }, 200);
   });
 }
 
