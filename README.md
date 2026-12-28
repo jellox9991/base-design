@@ -4,7 +4,7 @@ Website for **BASE Design**, BIM modelling and coordination in Kuwait, with
 quantities (concrete, reinforcement, blockwork) measured from the Revit models,
 for villas, towers, chalets and commercial work.
 
-**Live:** https://jellox9991.github.io/base-design/
+**Live:** https://basebimkw.com/ (the old address, https://jellox9991.github.io/base-design/, redirects there)
 
 Static HTML/CSS/JS. No build step and no framework. three.js is vendored in
 `assets/vendor/three/`. Bilingual
@@ -92,13 +92,21 @@ Then open http://localhost:5173
 
 ## Custom domain
 
-1. Add a file named `CNAME` at the repo root containing your domain, e.g. `basedesign.com`
-2. At your registrar, point the domain at GitHub Pages:
-   - `A` records to `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
-   - or a `CNAME` record for `www` to `jellox9991.github.io`
-3. In the repo: **Settings → Pages → Custom domain**, then tick **Enforce HTTPS**
+The `CNAME` file at the repo root sets the domain, `basebimkw.com`. Once it is on `main`, GitHub
+redirects the old address to the domain, so the domain's DNS has to work before that.
 
-Also update the absolute URLs in `index.html`, `robots.txt` and `sitemap.xml`.
+| Type | Name | Value |
+| --- | --- | --- |
+| `A` | `@` | `185.199.108.153` |
+| `A` | `@` | `185.199.109.153` |
+| `A` | `@` | `185.199.110.153` |
+| `A` | `@` | `185.199.111.153` |
+| `CNAME` | `www` | `jellox9991.github.io` |
+
+Remove any other `A`, `AAAA` or parking record on `@` and `www`, and don't add a wildcard (`*`) record.
+Then tick **Settings → Pages → Enforce HTTPS** when GitHub offers it, which can take up to 24 hours.
+
+To change the domain, edit `CNAME` and the absolute addresses in the pages, `robots.txt` and `sitemap.xml`.
 
 ---
 
