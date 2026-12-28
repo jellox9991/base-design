@@ -25,9 +25,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@200..600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=4b085662">
-<link rel="stylesheet" href="boq/boq.css?v=4b085662">
-<script type="importmap">{ "imports": { "three": "./assets/vendor/three/three.module.min.js", "./js/bim.js": "./js/bim.js?v=4b085662", "./js/walk.js": "./js/walk.js?v=4b085662" } }</script>
+<link rel="stylesheet" href="css/site.css?v=fcef382a">
+<link rel="stylesheet" href="boq/boq.css?v=fcef382a">
+<script type="importmap">{ "imports": { "three": "./assets/vendor/three/three.module.min.js", "./js/bim.js": "./js/bim.js?v=fcef382a", "./js/walk.js": "./js/walk.js?v=fcef382a" } }</script>
 </head>
 <body>
 
@@ -35,11 +35,12 @@
 <header class="nav" id="nav">
   <a class="nav-brand" href="./"><img src="assets/img/brand/logo.png" alt="BASE Architecture &amp; Interior Design" width="112" height="28"></a>
   <nav class="nav-links" id="menu" aria-label="Main">
+    <a href="about/" data-en="About" data-ar="من نحن">About</a>
     <a href="#projects" data-en="Projects" data-ar="المشاريع">Projects</a>
     <a href="walk/" data-en="Walkthrough" data-ar="الجولة">Walkthrough</a>
     <a href="viewer/" data-en="3D model" data-ar="النموذج">3D model</a>
-    <a href="#services" data-en="Services" data-ar="الخدمات">Services</a>
-    <a href="#contact" data-en="Contact" data-ar="تواصل">Contact</a>
+    <a href="services/" data-en="Services" data-ar="الخدمات">Services</a>
+    <a href="contact/" data-en="Contact" data-ar="تواصل">Contact</a>
   </nav>
   <button class="lang" type="button">عربي</button>
   <button class="menu-btn" id="menuBtn" type="button" aria-controls="menu" aria-expanded="false" data-en="Menu" data-ar="القائمة">Menu</button>
@@ -53,7 +54,7 @@
     <h1 data-en="BIM modelling and coordination" data-ar="نمذجة وتنسيق BIM">BIM modelling and coordination</h1>
     <p class="lede" data-en="Villas, buildings and towers in Kuwait, modelled in Revit from your drawings and coordinated in one model." data-ar="فلل وعمارات وأبراج في الكويت، تُنمذج في ريفيت من مخططاتك وتُنسَّق في نموذج واحد.">Villas, buildings and towers in Kuwait, modelled in Revit from your drawings and coordinated in one model.</p>
     <div class="cta">
-      <a class="btn btn-red" href="#contact" data-en="Send your drawings" data-ar="أرسل مخططاتك">Send your drawings</a>
+      <a class="btn btn-red" href="contact/" data-en="Send your drawings" data-ar="أرسل مخططاتك">Send your drawings</a>
       <a class="btn btn-line" href="walk/" data-en="Walk through this villa" data-ar="تجوّل في هذه الفيلا">Walk through this villa</a>
     </div>
   </div>
@@ -313,67 +314,13 @@
 </section>
 
 <!-- ============ CONTACT ============ -->
-<section class="contact wrap" id="contact">
-  <div class="contact-side">
-    <h2 class="title" data-en="Send the drawings" data-ar="أرسل المخططات">Send the drawings</h2>
-    <p class="lede" data-en="Tell us about the project and we reply with a price for that scope. Drawings can follow on WhatsApp or by email." data-ar="أخبرنا عن المشروع ونرد عليك بسعر لنفس النطاق. ويمكن إرسال المخططات على واتساب أو بالبريد.">Tell us about the project and we reply with a price for that scope. Drawings can follow on WhatsApp or by email.</p>
-    <div class="cta"><a class="btn btn-red" data-wa href="https://wa.me/96597116574" target="_blank" rel="noopener" data-en="Message on WhatsApp" data-ar="راسلنا على واتساب">Message on WhatsApp</a></div>
-    <dl>
-      <div><dt data-en="Phone" data-ar="الهاتف">Phone</dt><dd><a href="tel:+96597116574" class="num" data-phone>+965 9711 6574</a></dd></div>
-      <div><dt data-en="Email" data-ar="البريد">Email</dt><dd><a href="mailto:basedesignkw@gmail.com" data-mail>basedesignkw@gmail.com</a></dd></div>
-      <div><dt data-en="Single villa" data-ar="فيلا واحدة">Single villa</dt><dd><a class="text-link" href="quote.html" data-en="Quick quote (Arabic)" data-ar="عرض سعر سريع">Quick quote (Arabic)</a></dd></div>
-    </dl>
+<section class="wrap closing" id="contact">
+  <h2 class="title" data-en="Send the drawings" data-ar="أرسل المخططات">Send the drawings</h2>
+  <p class="lede" data-en="Tell us about the project and we reply with a price for that scope." data-ar="أخبرنا عن المشروع ونرد عليك بسعر لنفس النطاق.">Tell us about the project and we reply with a price for that scope.</p>
+  <div class="cta">
+    <a class="btn btn-red" href="contact/" data-en="Contact us" data-ar="تواصل معنا">Contact us</a>
+    <a class="btn btn-line" data-wa href="https://wa.me/96597116574" target="_blank" rel="noopener" data-en="Message on WhatsApp" data-ar="راسلنا على واتساب">Message on WhatsApp</a>
   </div>
-  <form class="form" id="contactForm" method="POST" novalidate>
-      <label><span data-en="Project type" data-ar="نوع المشروع">Project type</span>
-        <select name="type" id="f-type">
-          <option value="building" data-en="Apartment building" data-ar="عمارة">Apartment building</option>
-          <option value="tower" data-en="Tower" data-ar="برج">Tower</option>
-          <option value="villa" data-en="Villa" data-ar="فيلا">Villa</option>
-          <option value="plots" data-en="Several plots" data-ar="عدة قسائم">Several plots</option>
-          <option value="chalet" data-en="Chalet" data-ar="شاليه">Chalet</option>
-          <option value="commercial" data-en="Commercial" data-ar="تجاري">Commercial</option>
-          <option value="other" data-en="Something else" data-ar="غير ذلك">Something else</option>
-        </select></label>
-      <label><span data-en="Stage" data-ar="المرحلة">Stage</span>
-        <select name="stage" id="f-stage">
-          <option value="concept" data-en="Concept design" data-ar="تصميم أولي">Concept design</option>
-          <option value="permit" data-en="Permit drawings" data-ar="مخططات الترخيص">Permit drawings</option>
-          <option value="tender" data-en="Tender" data-ar="مناقصة">Tender</option>
-          <option value="construction" data-en="Under construction" data-ar="تحت التنفيذ">Under construction</option>
-        </select></label>
-      <label><span data-en="Scope" data-ar="نطاق العمل">Scope</span>
-        <select name="scope" id="f-scope">
-          <option value="bim" data-en="Revit model" data-ar="نموذج ريفيت">Revit model</option>
-          <option value="coordination" data-en="BIM coordination" data-ar="تنسيق BIM">BIM coordination</option>
-          <option value="both" data-en="Revit model and BOQ" data-ar="نموذج ريفيت وجدول كميات">Revit model and BOQ</option>
-          <option value="boq" data-en="BOQ" data-ar="جدول كميات">BOQ</option>
-          <option value="partner" data-en="Ongoing modelling support" data-ar="دعم نمذجة مستمر">Ongoing modelling support</option>
-        </select></label>
-      <label><span data-en="Revit version" data-ar="إصدار ريفيت">Revit version</span>
-        <select name="revit" id="f-revit">
-          <option value="none" data-en="Not needed" data-ar="غير مطلوب">Not needed</option>
-          <option value="2022" data-en="2022" data-ar="2022">2022</option>
-          <option value="2023" data-en="2023" data-ar="2023">2023</option>
-          <option value="2024" data-en="2024" data-ar="2024">2024</option>
-          <option value="2025" data-en="2025" data-ar="2025">2025</option>
-          <option value="2026" data-en="2026" data-ar="2026">2026</option>
-          <option value="any" data-en="Any version" data-ar="أي إصدار">Any version</option>
-        </select></label>
-      <label><span data-en="Deadline" data-ar="موعد التسليم">Deadline</span>
-        <input name="deadline" id="f-deadline" type="date"></label>
-      <label><span data-en="Company (optional)" data-ar="الشركة (اختياري)">Company (optional)</span>
-        <input name="company" id="f-company" type="text" autocomplete="organization"></label>
-      <label><span data-en="Name" data-ar="الاسم">Name</span>
-        <input name="name" id="f-name" type="text" required autocomplete="name"></label>
-      <label><span data-en="Phone" data-ar="رقم الهاتف">Phone</span>
-        <input name="phone" id="f-phone" type="tel" required autocomplete="tel" inputmode="tel" dir="ltr"></label>
-      <label class="full"><span data-en="Details (optional)" data-ar="تفاصيل (اختياري)">Details (optional)</span>
-        <textarea name="message" id="f-message" rows="4" data-en-ph="Floors, built-up area, what you need measured or modelled" data-ar-ph="عدد الأدوار، مسطح البناء، وما المطلوب حصره أو نمذجته"></textarea></label>
-      <div class="trap" aria-hidden="true"><label>Leave this empty <input name="_gotcha" type="text" tabindex="-1" autocomplete="off"></label></div>
-      <button class="btn btn-red full" type="submit" data-en="Send request" data-ar="إرسال الطلب">Send request</button>
-      <p class="form-note full" id="formNote" role="status" aria-live="polite"></p>
-  </form>
 </section>
 </main>
 
@@ -413,10 +360,10 @@
   </article>
 </div>
 
-<script src="js/config.js?v=4b085662"></script>
-<script src="js/site.js?v=4b085662"></script>
-<script src="boq/data.js?v=4b085662"></script>
-<script src="boq/boq.js?v=4b085662"></script>
-<script type="module" src="js/story.js?v=4b085662"></script>
+<script src="js/config.js?v=fcef382a"></script>
+<script src="js/site.js?v=fcef382a"></script>
+<script src="boq/data.js?v=fcef382a"></script>
+<script src="boq/boq.js?v=fcef382a"></script>
+<script type="module" src="js/story.js?v=fcef382a"></script>
 </body>
 </html>
