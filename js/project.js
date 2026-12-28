@@ -40,6 +40,10 @@ export class ProjectView {
   constructor(canvas, { still = false } = {}) {
     this.canvas = canvas; this.still = still;
     const r = this.renderer = new THREE.WebGLRenderer({ canvas, powerPreference: "high-performance" });
+    if (!r.extensions.has("EXT_color_buffer_float") && !r.extensions.has("EXT_color_buffer_half_float")) {
+      r.dispose();
+      throw new Error("no half-float render targets");                  // the project picture stays
+    }
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = false;
     r.outputColorSpace = THREE.LinearSRGBColorSpace;                    // the last pass does the tone curve and sRGB
     const small = matchMedia("(pointer:coarse)").matches;
