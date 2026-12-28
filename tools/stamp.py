@@ -13,7 +13,7 @@ import re
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 FILES = ["css/*.css", "js/*.js", "boq/*.css", "boq/*.js", "boq/models/*.js", "viewer/*.css", "viewer/*.js",
          "walk/*.css", "walk/*.js", "assets/models/villa-01/*"]
-PAGES = ["index.html", "walk/index.html", "viewer/index.html", "services/*.html"]
+PAGES = ["index.html", "walk/index.html", "viewer/index.html", "services/*.html", "about/index.html", "contact/index.html"]
 
 digest = hashlib.sha256()
 for path in sorted(p for f in FILES for p in glob.glob(os.path.join(ROOT, f))):

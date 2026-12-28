@@ -303,7 +303,7 @@ function renderCards(){
   }).join("");
   /* a tall picture takes two places; an odd place left over becomes a way to get in touch */
   if(list.reduce(function(n, p){ return n + (TALL[p.no] ? 2 : 1); }, 0) % 2)
-    grid.insertAdjacentHTML("beforeend", '<a class="work ask" href="#contact"><div><h3>'+(LANG === "ar" ? "مشروعك التالي" : "Your project next")+'</h3><p>'+(LANG === "ar" ? "أرسل مخططاتك" : "Send your drawings")+'</p></div></a>');
+    grid.insertAdjacentHTML("beforeend", '<a class="work ask" href="contact/"><div><h3>'+(LANG === "ar" ? "مشروعك التالي" : "Your project next")+'</h3><p>'+(LANG === "ar" ? "أرسل مخططاتك" : "Send your drawings")+'</p></div></a>');
   cardArt = $$(".work:not(.ask)", grid).map(function(el, i){
     el.addEventListener("click", function(e){ e.preventDefault(); openModal(i); });
     return { el:el };
