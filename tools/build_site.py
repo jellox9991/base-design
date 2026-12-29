@@ -344,7 +344,7 @@ def boq_panel(L):
 
 # ---------------------------------------------------------------- the page itself
 ORG = {
-    "@type": "Organization", "@id": SITE + "/#organization", "name": "BASE Design", "alternateName": "BASE Architecture & Interior Design", "url": SITE + "/", "logo": SITE + "/assets/img/brand/logo-mark.png",
+    "@type": "Organization", "@id": SITE + "/#organization", "name": "BASE Design", "alternateName": ["BASE Design Kuwait", "BASE Kuwait", "BASE BIM Kuwait", "BASE Architecture & Interior Design", "بيس ديزاين الكويت"], "url": SITE + "/", "logo": SITE + "/assets/img/brand/logo-mark.png",
     "email": EMAIL, "telephone": "+" + WHATSAPP, "address": {"@type": "PostalAddress", "addressCountry": "KW"}, "sameAs": [INSTAGRAM],
     "contactPoint": {"@type": "ContactPoint", "contactType": "sales", "telephone": "+" + WHATSAPP, "email": EMAIL, "availableLanguage": ["ar", "en"]},
     "areaServed": ["Kuwait", "Saudi Arabia", "Qatar", "United Arab Emirates", "Bahrain", "Oman"],
@@ -455,19 +455,19 @@ def home():
                  "services": services, "others": others, "deliverables": deliverables(L), "quality": quality(L), "testimonials": testimonials(L)}
         return re.sub(r"\{\{(\w+)\}\}", lambda m: parts[m.group(1)], text)
 
-    page("/", ("BASE Design Kuwait | Your external BIM department", "BASE Design الكويت | قسم نمذجة معلومات البناء لشركتك"),
-         ("BIM modelling, coordination and quantity takeoffs for contractors, consultants and developers in Kuwait and the GCC. By project, by month or as a dedicated partner.",
-          "نمذجة معلومات البناء وتنسيق التخصصات وحصر الكميات للمقاولين والمكاتب الهندسية والمطورين في الكويت والخليج، بالمشروع أو شهرياً أو كشريك دائم."),
+    page("/", ("BASE Design Kuwait | BIM services, Revit modelling and BOQ", "BASE Design الكويت | خدمات BIM ونمذجة ريفيت وحصر كميات"),
+         ("BASE is a BIM practice in Kuwait. Revit modelling, coordination and quantity takeoffs for contractors, consultants and developers, by project or by month.",
+          "بيس (BASE) مكتب BIM في الكويت: نمذجة معلومات البناء بريفيت وتنسيق التخصصات وحصر الكميات للمقاولين والمكاتب الهندسية والمطورين، بالمشروع أو شهرياً."),
          body, css=["/boq/boq.css"], scripts=["/js/pages.js", "/js/models.js", "/boq/boq.js"], modules=["/js/story.js"], three=True,
          preload='<link rel="preload" as="image" href="/assets/img/villa/hero.webp?v=3" media="(min-aspect-ratio:4/5)" fetchpriority="high">\n<link rel="preload" as="image" href="/assets/img/villa/hero-phone.webp?v=4" media="(max-aspect-ratio:4/5)" fetchpriority="high">\n',
-         graph=lambda L, a: [{"@type": "WebSite", "@id": SITE + "/#website", "url": SITE + "/", "name": "BASE Design", "inLanguage": ["en", "ar"], "publisher": {"@id": SITE + "/#organization"}}])
+         graph=lambda L, a: [{"@type": "WebSite", "@id": SITE + "/#website", "url": SITE + "/", "name": "BASE Design", "alternateName": ["BASE Design Kuwait", "BASE BIM Kuwait", "basebimkw.com"], "inLanguage": ["en", "ar"], "publisher": {"@id": SITE + "/#organization"}}])
 
 
 def about():
     def body(L):
         return localize(source("about"), L).replace("{{concrete}}", fmt(TOTALS["concrete"])).replace("{{steel}}", fmt(TOTALS["steel"])).replace("{{measured}}", str(TOTALS["measured"]))
-    page("/about/", ("About BASE Design Kuwait | BIM modelling and coordination", "من نحن | BASE Design الكويت"),
-         ("BASE is a Kuwait BIM practice. We model, coordinate and measure buildings for contractors, engineering offices and developers.", "BASE مكتب نمذجة معلومات بناء في الكويت. ننمذج المباني وننسقها ونحصر كمياتها للمقاولين والمكاتب الهندسية والمطورين."),
+    page("/about/", ("About BASE Design Kuwait | BIM modelling and coordination", "من نحن | مكتب BIM في الكويت | BASE Design"),
+         ("BASE is a Kuwait BIM practice. We model, coordinate and measure buildings for contractors, engineering offices and developers.", "بيس (BASE) مكتب نمذجة معلومات بناء BIM في الكويت. ننمذج المباني وننسقها ونحصر كمياتها للمقاولين والمكاتب الهندسية والمطورين."),
          body, current="/about/", trail=trail_of(("/about/", ("About", "من نحن"))))
 
 

@@ -23,7 +23,7 @@ LANDING = [
 {
  "slug": "bim-for-contractors", "form": "structural", "img": "/assets/img/work/021.webp", "focus": "38%",
  "name": ("BIM for contractors", "نمذجة المباني للمقاولين"),
- "title": ("BIM for contractors in Kuwait and the GCC | Models, quantities, shop drawings", "نمذجة معلومات البناء للمقاولين | نماذج وكميات ومخططات ورشة"),
+ "title": ("BIM for contractors in Kuwait and the GCC | Models, quantities, shop drawings", "خدمات BIM للمقاولين في الكويت | نماذج وكميات ومخططات ورشة"),
  "desc": ("BIM support for general, structural and MEP contractors: tender quantities, construction models, clash reports and shop drawings for an overloaded technical office.",
           "دعم نمذجة للمقاولين: كميات المناقصات ونماذج التنفيذ وتقارير التعارضات ومخططات الورشة للمكتب الفني المزدحم."),
  "h1": ("BIM support for contractors", "دعم نمذجة للمقاولين"),
@@ -42,7 +42,7 @@ LANDING = [
 {
  "slug": "bim-for-consultants", "form": "outsourcing", "img": "/assets/img/services/hall.webp",
  "name": ("BIM for consultants", "نمذجة المباني للمكاتب الهندسية"),
- "title": ("BIM production support for engineering consultants | BASE Design Kuwait", "دعم نمذجة للمكاتب الهندسية والاستشارية | BASE Design الكويت"),
+ "title": ("BIM production support for engineering consultants | BASE Design Kuwait", "دعم BIM للمكاتب الهندسية والاستشارية | BASE Design الكويت"),
  "desc": ("Revit production for engineering offices and architects: your template, your standards, your name on the sheets. Models, coordination and documentation from your design.",
           "إنتاج نماذج ريفيت للمكاتب الهندسية والمعمارية: قالبكم ومعاييركم واسمكم على اللوحات. نماذج وتنسيق ومستندات من تصميمكم."),
  "h1": ("Revit production for engineering offices", "إنتاج نماذج ريفيت للمكاتب الهندسية"),
@@ -61,7 +61,7 @@ LANDING = [
 {
  "slug": "bim-for-developers", "form": "outsourcing", "img": "/assets/img/services/service-partner.webp",
  "name": ("BIM for developers", "نمذجة المباني للمطورين"),
- "title": ("BIM for real estate developers in Kuwait and the GCC | BASE Design", "نمذجة معلومات البناء للمطورين العقاريين | الكويت والخليج"),
+ "title": ("BIM for real estate developers in Kuwait and the GCC | BASE Design", "خدمات BIM للمطورين العقاريين | الكويت والخليج"),
  "desc": ("One model per building type for developers with several plots or phases: independent quantities, coordinated drawings and a clear record of every change.",
           "نموذج واحد لكل نوع مبنى للمطورين أصحاب القسائم والمراحل: كميات مستقلة ومخططات منسقة وسجل واضح لكل تعديل."),
  "h1": ("One model standard across your developments", "معيار نمذجة واحد لكل مشاريعك"),
