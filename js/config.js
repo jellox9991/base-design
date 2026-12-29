@@ -27,5 +27,5 @@ window.SITE = {
   // Visit statistics. Empty = nothing loads and no question is shown. With an id, visitors are asked first.
   ga4: "",             // "G-XXXXXXXXXX"
   metaPixel: "",       // digits only
-  searchConsole: ""    // the content value of Google's verification tag
+  searchConsole: "xU6VXvL2eDxWq0CxQC97Og5ZqkVD3DQU_5wAlfD0UdQ"    // the content value of Google's verification tag
 };
