@@ -374,6 +374,7 @@ html[dir="rtl"] .case-view .m-rot{ right:auto; left:var(--gut); }
   *,*::before,*::after{ animation:none !important; transition-duration:.01ms !important; }
   html{ scroll-behavior:auto; }
 }
+.quote .check:not(:empty){ margin:0 0 18px; }
 
 /* ---------- reinforcement: a full-width film of the real model ---------- */
 .steel{ position:relative; background:#101012; display:grid; } .steel-film{ position:relative; aspect-ratio:16/9; max-height:92svh; width:100%; overflow:hidden; } .steel-film :is(img,video){ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; } .steel-film video{ opacity:0; transition:opacity .6s; } .steel-film video.on{ opacity:1; }

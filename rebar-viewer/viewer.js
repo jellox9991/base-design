@@ -18,7 +18,8 @@ const kg = (d) => d * d / 162, M_FLOOR = 3.2;                       // metres be
 
 const S = { concrete: true, rebar: true, color: "dia", opacity: .18, mode: "xray", kinds: new Set(), floors: new Set(), dias: new Set(), hidden: new Set(), only: null, focus: null, sel: new Set(), barSet: null, light: false, showDia: null };
 let M, V, ready = false, opened = performance.now();
-const once = new Set(), track = (name, data) => BASE.track(name, { model: M?.id || "", ...data }), trackOnce = (name, data) => { if (!once.has(name)) { once.add(name); track(name, data); } };
+const once = new Set(), ID = root.split("/").filter(Boolean).pop(), note = (name, data) => BASE.track(name, { model: ID, ...data });      // names and facts are the ones js/track.js and the office counter know
+const track = (name, data) => { note(name, data); BASE.useModel?.(ID); }, trackOnce = (name, data) => { const k = name + (data?.layer || ""); if (!once.has(k)) { once.add(k); track(name, data); } };
 
 /* ---------- loading ---------- */
 const progress = (text, value) => { $("loadText").textContent = text; $("loadBar").value = value; };
@@ -32,10 +33,10 @@ function part(name, onProgress) {
     w.postMessage({ url, total: f.bytes });
   });
 }
-start().catch((e) => { console.error(e); $("loadBar").hidden = true; progress(say("The model could not load. Reload the page to try again.", "تعذّر تحميل النموذج. أعد تحميل الصفحة للمحاولة مرة أخرى."), 0); app.classList.add("failed"); BASE.track("rebar_load_failed", { label: String(e.message).slice(0, 50) }); });
+start().catch((e) => { console.error(e); $("loadBar").hidden = true; progress(say("The model could not load. Reload the page to try again.", "تعذّر تحميل النموذج. أعد تحميل الصفحة للمحاولة مرة أخرى."), 0); app.classList.add("failed"); note("model_fail", { why: e.name || "Error" }); });
 
 async function start() {
-  BASE.track("rebar_open", { label: root.split("/").filter(Boolean).pop() });
+  note("model_open"); BASE.useModel?.(ID, app, false);
   M = await fetch(root + "project.json" + VERSION).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
   M.kinds.forEach((_, i) => M.elements.some((e) => e[0] === i) && S.kinds.add(i)); M.floors.forEach((_, i) => S.floors.add(i)); M.diameters.forEach((d) => S.dias.add(d));
   M.elements.forEach((e) => { e.sets = []; }); M.sets.forEach((s, i) => { if (s[0] >= 0) M.elements[s[0]].sets.push(i); });
@@ -52,12 +53,12 @@ async function start() {
   progress(say(`Preparing ${num(M.totals.bars)} reinforcement bars`, `جارٍ تجهيز ${num(M.totals.bars)} سيخ حديد`), 86); await breathe();
   V.addRebar(bars); progress(say("Optimizing interactive viewer", "جارٍ تحسين العرض التفاعلي"), 95); await breathe();
   apply(); $("load").hidden = true; app.classList.add("done");
-  const ms = performance.now() - opened; track("rebar_loaded", { label: ms < 2000 ? "under 2 s" : ms < 5000 ? "2 to 5 s" : ms < 10000 ? "5 to 10 s" : "over 10 s" });
+  note("model_load", { ms: Math.round(performance.now() - opened) });
   if (location.hash === "#tour") tour.start();
 }
 function fallback() {
   $("load").hidden = false; $("loadBar").hidden = true; app.classList.add("flat");
-  progress(say("This device cannot open the 3D model. The quantities are listed on this page.", "هذا الجهاز لا يستطيع فتح النموذج ثلاثي الأبعاد. الكميات معروضة في هذه الصفحة."), 0); track("rebar_load_failed", { label: "not supported" });
+  progress(say("This device cannot open the 3D model. The quantities are listed on this page.", "هذا الجهاز لا يستطيع فتح النموذج ثلاثي الأبعاد. الكميات معروضة في هذه الصفحة."), 0); note("model_fail", { why: "no-webgl" });
 }
 
 /* ---------- which elements and bars are in the picture ---------- */
@@ -123,14 +124,14 @@ function fold(side, shut) { app.classList.toggle("no-" + side, shut); const b = 
 function filters(e) {
   const b = e.target; for (const [name, set] of [["dia", S.dias], ["kind", S.kinds], ["floor", S.floors]]) if (b.hasAttribute("data-" + name)) {
     const v = +b.getAttribute("data-" + name); b.checked ? set.add(v) : set.delete(v); S.focus = null; apply();
-    if (name === "dia") track("rebar_diameter", { layer: "D" + v }); if (name === "floor") track("rebar_floor", { layer: M.floors[v].id });
+    if (name === "dia") track("model_isolate", { layer: "D" + v }); if (name === "floor") track("model_floor", { floor: M.floors[v].id });
   }
 }
 function clicks(e) {
   const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
   if (d.mode) { setMode(d.mode); apply(); }
   if (d.all) { const [set, from] = { dia: [S.dias, M.diameters], kind: [S.kinds, M.kinds.map((_, i) => i)], floor: [S.floors, M.floors.map((_, i) => i)] }[d.all]; from.forEach((v) => set.add(v)); S.focus = S.only = null; apply(); }
-  if (d.solo) { const [name, i] = d.solo.split(":"), set = name === "kind" ? S.kinds : S.floors; set.clear(); set.add(+i); S.focus = S.only = null; keepSelection(); apply(); if (V) view(null); if (name === "floor") track("rebar_floor", { layer: M.floors[i].id }); }
+  if (d.solo) { const [name, i] = d.solo.split(":"), set = name === "kind" ? S.kinds : S.floors; set.clear(); set.add(+i); S.focus = S.only = null; keepSelection(); apply(); if (V) view(null); if (name === "floor") track("model_floor", { floor: M.floors[i].id }); }
   if (d.act) act(d.act);
 }
 function keepSelection() { S.sel = new Set([...S.sel].filter(inPlay)); S.barSet = null; describe(); }
@@ -154,10 +155,10 @@ function describe() {
 function restore() { S.hidden.clear(); S.only = S.focus = S.barSet = null; S.sel.clear(); V.spin = false; M.kinds.forEach((_, i) => M.elements.some((e) => e[0] === i) && S.kinds.add(i)); M.floors.forEach((_, i) => S.floors.add(i)); M.diameters.forEach((d) => S.dias.add(d)); describe(); }
 function act(id) {
   const ids = [...S.sel]; if (id !== "restore" && !ids.length) return;
-  if (id === "isolate") { S.only = new Set(ids); S.focus = null; track("rebar_isolate", { layer: M.kinds[M.elements[ids[0]][0]].id }); }
+  if (id === "isolate") { S.only = new Set(ids); S.focus = null; track("model_isolate", { layer: M.kinds[M.elements[ids[0]][0]].id }); }
   if (id === "hide") { ids.forEach((i) => S.hidden.add(i)); S.sel.clear(); S.focus = null; describe(); }
   if (id === "similar") { S.sel = new Set(ids.flatMap(alike).filter((i) => !S.hidden.has(i))); S.sel.forEach((i) => { S.kinds.add(M.elements[i][0]); S.floors.add(M.elements[i][1]); }); S.only = null; S.focus = new Set(S.sel); describe(); }
-  if (id === "bars") { S.focus = new Set(ids); S.rebar = true; if (S.mode === "concrete") setMode("xray"); track("rebar_isolate", { layer: "bars" }); $("selClear").value = 85; }
+  if (id === "bars") { S.focus = new Set(ids); S.rebar = true; if (S.mode === "concrete") setMode("xray"); track("model_isolate", { layer: "bars" }); $("selClear").value = 85; }
   if (id === "floor") { S.floors = new Set(ids.map((i) => M.elements[i][1])); S.only = S.focus = null; }
   if (id === "orbit") { V.spin = !V.spin; describe(); if (V.spin) V.look(null, V.boxOf(ids), { pad: 1.7 }); }
   if (id === "restore") restore();
@@ -180,7 +181,7 @@ function setCut() {
   const c = V.cut; c.on = c.lo.some((v) => v > 0) || c.hi.some((v) => v < 1);
   const g = [[V.min.x, V.max.x], [V.min.y, V.top()], [V.min.z, V.max.z]];
   g.forEach(([lo, hi], k) => { document.querySelector(`[data-axis="${k}"][data-end="lo"]`).value = c.lo[k] * 1000; document.querySelector(`[data-axis="${k}"][data-end="hi"]`).value = c.hi[k] * 1000; $("cutOut" + k).textContent = `${num((k === 1 ? lo : 0) + (hi - lo) * c.lo[k], 2)} – ${num((k === 1 ? lo : 0) + (hi - lo) * c.hi[k], 2)} m`; });
-  document.querySelector('[data-pop="cut"]').classList.toggle("used", c.on); V.applyCut(); if (c.on) trackOnce("rebar_section");
+  document.querySelector('[data-pop="cut"]').classList.toggle("used", c.on); V.applyCut(); if (c.on) trackOnce("model_section");
 }
 /* ---------- everything the visitor can press ---------- */
 function wire() {
@@ -188,13 +189,16 @@ function wire() {
   canvas.addEventListener("pointerdown", (e) => { down = e.isPrimary ? [e.clientX, e.clientY, performance.now()] : null; canvas.classList.add("held"); });
   addEventListener("pointerup", () => canvas.classList.remove("held"));
   canvas.addEventListener("pointerup", (e) => {
+    if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) trackOnce("model_rotate");
     if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6 || performance.now() - down[2] > 700 || e.button) return;
     let hit = V.pick(e.clientX, e.clientY); const more = e.shiftKey || e.ctrlKey || e.metaKey;
     if (hit && !more && S.sel.size === 1 && S.sel.has(hit.element)) { const bar = hit.set !== undefined ? hit : V.pick(e.clientX, e.clientY, true); if (bar && bar.element === hit.element && bar.set !== S.barSet) { S.barSet = bar.set; describe(); apply(); return; } }
     if (hit?.set !== undefined && !more) { select(hit.element); S.barSet = hit.set; describe(); apply(); } else select(hit ? hit.element : null, more && !!hit);
+    if (hit) track("model_element", { element: M.kinds[M.elements[hit.element][0]].id });
   });
+  canvas.addEventListener("wheel", () => trackOnce("model_zoom"), { passive: true });
   V.onTouch = () => { tour.pause(); if (S.sel.size && V.spin) { V.spin = false; describe(); } };
-  $("opacity").addEventListener("input", () => { S.opacity = 1 - $("opacity").value / 100; S.mode = S.opacity === 1 ? "solid" : S.rebar ? "xray" : "concrete"; apply(); trackOnce("rebar_transparency"); });
+  $("opacity").addEventListener("input", () => { S.opacity = 1 - $("opacity").value / 100; S.mode = S.opacity === 1 ? "solid" : S.rebar ? "xray" : "concrete"; apply(); trackOnce("model_isolate", { layer: "see-through" }); });
   document.addEventListener("click", (e) => { const b = e.target.closest("[data-view]"); if (b) { view(VIEWS.find((v) => v[0] === b.dataset.view)[3]); if (b.closest(".pop") && phone.matches) pop(null); } const c = e.target.closest("[data-cut]"); if (c) { const k = { plan: 1, across: 0, along: 2 }[c.dataset.cut]; V.cut.lo = [0, 0, 0]; V.cut.hi = [1, 1, 1]; if (k !== undefined) V.cut.hi[k] = .55; setCut(); } });
   $("axes").addEventListener("input", (e) => { const k = +e.target.dataset.axis, end = e.target.dataset.end; let v = e.target.value / 1000; v = end === "lo" ? Math.min(v, V.cut.hi[k] - .01) : Math.max(v, V.cut.lo[k] + .01); V.cut[end][k] = v; setCut(); });
   $("explode").addEventListener("input", () => explode($("explode").value / 100));
@@ -202,7 +206,7 @@ function wire() {
   $("fit").addEventListener("click", () => (S.sel.size ? V.look(null, V.boxOf([...S.sel]), { pad: 1.6 }) : view(null)));
   $("ortho").addEventListener("click", () => { const on = V.camera !== V.ortho; V.setOrtho(on); $("ortho").setAttribute("aria-pressed", on); });
   $("theme").addEventListener("click", () => { S.light = !S.light; document.body.dataset.theme = S.light ? "light" : "dark"; $("theme").setAttribute("aria-pressed", S.light); V.theme(S.light); apply(); });
-  $("reset").addEventListener("click", reset);
+  $("reset").addEventListener("click", () => { reset(); track("model_reset"); });
   $("full").addEventListener("click", () => { const el = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen().catch(() => big(true)); else big(!document.body.classList.contains("is-full")); });
   document.addEventListener("fullscreenchange", () => big(!!document.fullscreenElement));
   $("tourStart").addEventListener("click", () => tour.start()); $("tourPrev").addEventListener("click", () => tour.go(tour.at - 1)); $("tourNext").addEventListener("click", () => tour.go(tour.at + 1)); $("tourPlay").addEventListener("click", () => (tour.playing ? tour.pause() : tour.play())); $("tourAgain").addEventListener("click", () => { tour.go(0); tour.play(); }); $("tourExit").addEventListener("click", () => tour.exit());
@@ -210,8 +214,8 @@ function wire() {
   setCut();
 }
 function pop(id) { document.querySelectorAll(".pop").forEach((p) => { p.hidden = p.id !== "pop-" + id; }); document.querySelectorAll("[data-pop]").forEach((b) => b.setAttribute("aria-expanded", b.dataset.pop === id)); }
-function explode(k) { V.explode(k * M_FLOOR); $("explode").value = k * 100; $("explodeOut").textContent = Math.round(k * 100) + "%"; document.querySelector('[data-pop="explode"]').classList.toggle("used", k > 0); setCut(); if (k > 0) trackOnce("rebar_explode"); }
-function big(on) { document.body.classList.toggle("is-full", on); $("full").setAttribute("aria-pressed", on); if (on) trackOnce("rebar_fullscreen"); }
+function explode(k) { V.explode(k * M_FLOOR); $("explode").value = k * 100; $("explodeOut").textContent = Math.round(k * 100) + "%"; document.querySelector('[data-pop="explode"]').classList.toggle("used", k > 0); setCut(); if (k > 0) trackOnce("model_explode"); }
+function big(on) { document.body.classList.toggle("is-full", on); $("full").setAttribute("aria-pressed", on); if (on) trackOnce("model_full"); }
 function reset() { tour.exit(true); restore(); setMode("xray"); S.color = "dia"; V.cut.lo = [0, 0, 0]; V.cut.hi = [1, 1, 1]; explode(0); setCut(); apply(); view(M.cameras?.start || [.78, .5, 1]); }
 
 /* ---------- guided tour: only the stages this model has ---------- */
@@ -233,13 +237,13 @@ const tour = {
       [null, "rebar", [-.78, .45, 1], ["All the reinforcement", "كامل حديد التسليح"], [`${num(T.bars)} bars. Colours show the diameter.`, `${num(T.bars)} سيخ. الألوان تدل على القطر.`]],
       [null, "xray", [.78, .5, 1], ["Concrete and steel together", "الخرسانة والحديد معاً"], ["One coordinated model. Now explore it yourself.", "نموذج واحد متكامل. والآن استكشفه بنفسك."]]].filter(([set, how]) => !set || (set.size && (how !== "bars" || q(set).bars)));
   },
-  start() { if (!V?.rebar) return; this.list = this.stages(); pop(null); $("tour").hidden = false; app.classList.add("touring"); document.querySelectorAll("[data-sheet]").forEach((x) => { x.setAttribute("aria-pressed", false); $(x.dataset.sheet).classList.remove("open"); }); restore(); V.cut.lo = [0, 0, 0]; V.cut.hi = [1, 1, 1]; explode(0); setCut(); track("rebar_tour_start"); this.go(0); this.play(); $("tourPlay").focus(); },
+  start() { if (!V?.rebar) return; this.list = this.stages(); pop(null); $("tour").hidden = false; app.classList.add("touring"); document.querySelectorAll("[data-sheet]").forEach((x) => { x.setAttribute("aria-pressed", false); $(x.dataset.sheet).classList.remove("open"); }); restore(); V.cut.lo = [0, 0, 0]; V.cut.hi = [1, 1, 1]; explode(0); setCut(); track("villa_start"); this.go(0); this.play(); $("tourPlay").focus(); },
   go(i) {
     const n = this.list.length; if (i < 0) i = 0; if (i >= n) { this.pause(); return; } this.at = i; const [set, how, dir, title, text] = this.list[i]; restore();
     setMode(how === "bars" ? "xray" : how === "rebar" ? "dia" : how); S.color = "dia"; S.concrete = how !== "rebar"; if (how === "bars") S.opacity = .1;
     if (set) S.focus = new Set(M.elements.flatMap((e, k) => (set.has(e[0]) ? [k] : [])));
     apply(); view(dir); $("tourAt").textContent = `${i + 1} / ${n}`; $("tourTitle").textContent = two(title); $("tourText").textContent = two(text); $("tourPrev").disabled = i === 0; $("tourNext").disabled = i === n - 1;
-    if (i === n - 1) trackOnce("rebar_tour_done"); if (this.playing) this.wait();
+    if (i === n - 1) trackOnce("villa_end"); if (this.playing) this.wait();
   },
   wait() { clearTimeout(this.timer); this.timer = setTimeout(() => { if (this.at === this.list.length - 1) this.pause(); else this.go(this.at + 1); }, 6500); },
   play() { this.playing = true; if (this.at === this.list.length - 1) this.go(0); this.label(); this.wait(); },
@@ -248,8 +252,7 @@ const tour = {
   exit(quiet) { this.pause(); if ($("tour").hidden) return; $("tour").hidden = true; app.classList.remove("touring"); if (!quiet) { restore(); setMode("xray"); S.color = "dia"; apply(); view([.78, .5, 1]); $("tourStart").focus(); } },
 };
 
-/* ---------- time spent, counted only while the page is in front, sent once ---------- */
-let since = document.hidden ? 0 : performance.now(), spent = 0;
-document.addEventListener("visibilitychange", () => { if (document.hidden) { if (since) spent += performance.now() - since; since = 0; tour.pause(); } else since = performance.now(); });
-addEventListener("pagehide", (e) => { if (since) spent += performance.now() - since; since = 0; const s = spent / 1000; trackOnce("rebar_time", { label: s < 30 ? "under 30 s" : s < 120 ? "30 s to 2 min" : s < 300 ? "2 to 5 min" : "over 5 min" }); if (!e.persisted) V?.dispose(); });
-addEventListener("pageshow", (e) => { if (e.persisted) { since = performance.now(); V?.wake(); } });
+/* ---------- leaving and coming back ---------- */
+document.addEventListener("visibilitychange", () => { if (document.hidden) tour.pause(); });
+addEventListener("pagehide", (e) => { if (!e.persisted) V?.dispose(); });
+addEventListener("pageshow", (e) => { if (e.persisted) V?.wake(); });

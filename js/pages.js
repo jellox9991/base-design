@@ -25,7 +25,7 @@ if(grid){
   };
   $$(".filters button").forEach(function(b){
     b.addEventListener("click", function(){
-      var k = "kind" in b.dataset ? "kind" : "scope"; on[k] = b.dataset[k]; show();
+      var k = "kind" in b.dataset ? "kind" : "scope"; on[k] = b.dataset[k]; show(); track("filter_select", { filter:k + "-" + (on[k] || "all") });
       var u = new URL(location.href); if(on[k]) u.searchParams.set(k, on[k]); else u.searchParams.delete(k);
       history.replaceState(null, "", u);
     });
@@ -46,7 +46,6 @@ $$("[data-compare]").forEach(function(box){
     c.addEventListener("click", function(){
       chips.forEach(function(x){ x.setAttribute("aria-pressed", x === c); });
       $$("img", box).forEach(function(img){ img.src = "/assets/img/compare/" + c.dataset.view + "-" + img.dataset.side + ".webp"; });
-      track("compare_view", { view:c.dataset.view });
     });
   });
 });
