@@ -49,7 +49,7 @@ TURNSTILE = setting("turnstileSiteKey")
 
 # ---------------------------------------------------------------- version of css, js and models
 digest = hashlib.sha256()
-for f in ["css/*.css", "js/*.js", "boq/*.css", "boq/boq.js", "boq/models/*.js", "viewer/*.css", "viewer/*.js", "walk/*.css", "walk/*.js", "assets/models/villa-01/*", "rebar-viewer/*.css", "rebar-viewer/*.js", "assets/rebar/*/*.json", "assets/rebar/*/*.bin"]:
+for f in ["css/*.css", "js/*.js", "boq/*.css", "boq/boq.js", "boq/models/*.js", "viewer/*.css", "viewer/*.js", "villa-gallery/*.css", "villa-gallery/*.js", "walk/*.css", "walk/*.js", "assets/models/villa-01/*", "rebar-viewer/*.css", "rebar-viewer/*.js", "assets/rebar/*/*.json", "assets/rebar/*/*.bin"]:
     for path in sorted(glob.glob(os.path.join(ROOT, f))):
         digest.update(open(path, "rb").read())
 V = "?v=" + digest.hexdigest()[:8]
@@ -386,7 +386,7 @@ ORG = {
     "contactPoint": {"@type": "ContactPoint", "contactType": "sales", "telephone": "+" + WHATSAPP, "email": EMAIL, "availableLanguage": ["ar", "en"]},
     "areaServed": ["Kuwait", "Saudi Arabia", "Qatar", "United Arab Emirates", "Bahrain", "Oman"],
 }
-MAP = {"imports": {"three": "/assets/vendor/three/three.module.min.js", "/js/bim.js": "/js/bim.js" + V, "/js/walk.js": "/js/walk.js" + V, "/rebar-viewer/scene.js": "/rebar-viewer/scene.js" + V}}
+MAP = {"imports": {"three": "/assets/vendor/three/three.module.min.js", "/js/bim.js": "/js/bim.js" + V, "/js/walk.js": "/js/walk.js" + V, "/js/project.js": "/js/project.js" + V, "/rebar-viewer/scene.js": "/rebar-viewer/scene.js" + V}}
 
 
 def csp(inline, extra=(), turnstile=False):
@@ -668,6 +668,50 @@ def rebar_pages():
             page(path, title, r["desc"], body, css=["/rebar-viewer/viewer.css"], modules=["/rebar-viewer/viewer.js"], three=True, chrome=False, index=main, image="/assets/img/og/rebar.jpg", trail=trail_of(("/rebar-viewer/", ("Reinforcement viewer", "استعراض حديد التسليح"))))
 
 
+def gallery_page():
+    """/villa-gallery/: every villa with checked figures, one at a time in the live 3D view. Without scripts the pictures lead to the project pages."""
+    villas = [p for p in PROJECTS if p["kind"] == "villa" and p["verified"]]
+    name, trail = ("Villa gallery", "معرض الفلل"), trail_of(("/villa-gallery/", ("Villa gallery", "معرض الفلل")))
+    count, r = len(villas), REBAR[0]
+
+    def body(L):
+        ar = L == "ar"
+        m3, ton = ("م³", "طن") if ar else ("m³", "t")
+        num = lambda v, unit: f'<span class="num">{fmt(v, 1 if v % 1 else 0)}</span> {unit}'   # noqa: E731
+        strip = panels = ""
+        for i, p in enumerate(villas):
+            on = i == 0
+            href = link(f"/projects/{p['slug']}/", L)
+            strip += (f'<li><a href="{href}" data-villa="{p["no"]}" data-slug="{p["slug"]}"{" aria-current=" + chr(34) + "true" + chr(34) if on else ""}>{picture(f"/assets/img/gallery/{p['no']}.webp", sizes="240px")}<span>{t(p["name"], L)}</span></a></li>')
+            rows = [(("Floors", "الأدوار"), t(p["floors"], L)), (("Concrete", "الخرسانة"), p["concrete"] and num(p["concrete"], m3)), (("Reinforcement", "حديد التسليح"), p["steel"] and num(p["steel"], ton)),
+                    (("Elements in the 3D model", "عناصر النموذج"), num(p["elements"], "")), (("Modelled from", "المصدر"), t(S.SOURCE[p["source"]], L))]
+            table = "".join(f"<div><dt>{t(k, L)}</dt><dd>{v}</dd></div>" for k, v in rows if v)
+            panels += (f'<article data-panel="{p["no"]}"{"" if on else " hidden"}><h2>{t(p["name"], L)}</h2><p>{t(p["place"], L)}</p><dl class="qty">{table}</dl>'
+                       + cta(L, (f"/contact/?type=villa&ref={p['slug']}", ("Request a similar project", "اطلب مشروعاً مشابهاً"), "red", 'data-track="quote_click"'), (f"/projects/{p['slug']}/", ("Project details", "تفاصيل المشروع"), "line")) + "</article>")
+        strip += f'<li><a href="{link("/rebar-viewer/", L)}" class="vg-rebar">{picture(f"/assets/rebar/{r['id']}/poster.webp", sizes="240px")}<span>{t(r["name"], L)}<small>{t(("Reinforcement in 3D", "حديد التسليح ثلاثي الأبعاد"), L)}</small></span></a></li>'
+        kinds = "".join(f'<button type="button" data-mark="{k}" aria-pressed="false">{t(n, L)}</button>' for k, n in ((1, ("Columns", "الأعمدة")), (2, ("Beams", "الكمرات")), (0, ("Slabs", "البلاطات")), (4, ("Concrete walls", "الجدران الخرسانية"))))
+        turn = f'<div class="m-rot"><button type="button" data-turn="-1" aria-label="{"تدوير لليسار" if ar else "Rotate left"}">&#10226;</button><button type="button" data-turn="1" aria-label="{"تدوير لليمين" if ar else "Rotate right"}">&#10227;</button></div>'
+        first = villas[0]
+        return f"""<section class="vg" id="gallery">
+  <div class="wrap vg-top">{crumbs(L, trail)}<h1 class="title">{t(name, L)}</h1><p class="lede">{t((f"The concrete structure of {count} Kuwait villas, taken from their Revit models. Choose a villa, turn it, and build it up storey by storey.", f"الهيكل الخرساني لـ {count} فلل في الكويت من نماذج ريفيت. اختر فيلا وأدرها وشاهد بناءها دوراً بعد دور."), L)}</p></div>
+  <div class="vg-main">
+    <div class="case-view vg-view" id="vgView">{picture(f"/assets/img/gallery/{first['no']}.webp", ("نموذج " if ar else "Model of ") + first["name"][ar], eager=True, sizes="(max-width:1000px) 100vw, 72vw")}<canvas tabindex="0" aria-label="{"نموذج ثلاثي الأبعاد، اسحب للتدوير أو استخدم الأسهم" if ar else "3D model, drag to turn it or use the arrow keys"}"></canvas>{turn}<button type="button" class="btn btn-line case-open" hidden>{"أدِر النموذج" if ar else "Turn it in 3D"}</button></div>
+    <div class="vg-side">
+      <div aria-live="polite">{panels}</div>
+      <div class="vg-tools" id="vgTools" hidden>
+        <h3 id="vgUp">{t(("Storeys built", "الأدوار المنفذة"), L)}</h3><div class="chips" id="vgLevels" role="group" aria-labelledby="vgUp" data-all="{"الكل" if ar else "All"}"></div>
+        <h3 id="vgMark">{t(("Highlight", "إبراز"), L)}</h3><div class="chips" role="group" aria-labelledby="vgMark">{kinds}</div>
+      </div>
+    </div>
+  </div>
+  <ul class="vg-strip" id="vgStrip" aria-label="{"الفلل" if ar else "Villas"}">{strip}</ul>
+  <p class="wrap fine vg-fine">{t(("The view shows the concrete structure, without stairs, blockwork or finishes. Client names stay private.", "يعرض النموذج الهيكل الخرساني دون الأدراج والطابوق والتشطيبات. أسماء العملاء تبقى خاصة."), L)}</p>
+</section>""" + closing(L, ("Have a villa to model?", "لديك فيلا للنمذجة؟"), ("Send the drawings you have, PDF, CAD or scans.", "أرسل المخططات المتوفرة لديك، PDF أو كاد أو نسخاً ممسوحة."), ("/contact/?type=villa", UI["quote"], "red", 'data-track="quote_click"'), (wa(L), UI["wa"], "line"))
+    page("/villa-gallery/", ("Villa gallery in 3D | Kuwait villa structures | BASE Design", "معرض الفلل ثلاثي الأبعاد | هياكل فلل الكويت | BASE Design"),
+         (f"Turn {count} Kuwait villa structures in 3D, taken from their Revit models, and build each one up storey by storey with its concrete and steel quantities.", f"أدر هياكل {count} فلل في الكويت بعرض ثلاثي الأبعاد من نماذج ريفيت، وشاهد بناء كل فيلا دوراً بعد دور مع كميات الخرسانة والحديد."),
+         body, css=["/villa-gallery/gallery.css"], scripts=["/js/models.js"], modules=["/villa-gallery/gallery.js"], three=True, trail=trail, image=f"/assets/img/og/{villas[0]['no']}.jpg", bar="/contact/?type=villa")
+
+
 def small_pages():
     page("/privacy/", ("Privacy | BASE Design Kuwait", "الخصوصية | BASE Design الكويت"), ("What happens to the details and drawings you send to BASE Design.", "ماذا يحدث للبيانات والمخططات التي ترسلها إلى BASE Design."),
          lambda L: localize(source("privacy"), L), trail=trail_of(("/privacy/", ("Privacy", "الخصوصية"))))
@@ -691,9 +735,9 @@ def data_files():
     OUT["robots.txt"] = f"User-agent: *\nAllow: /\nDisallow: /site-src/\nDisallow: /tools/\n\nSitemap: {SITE}/sitemap.xml\n"
 
 
-BILINGUAL |= {"/", "/about/", "/services/", "/projects/", "/deliverables/", "/contact/", "/viewer/", "/walk/", "/privacy/", "/rebar-viewer/"}
+BILINGUAL |= {"/", "/about/", "/services/", "/projects/", "/deliverables/", "/contact/", "/viewer/", "/walk/", "/privacy/", "/rebar-viewer/", "/villa-gallery/"}
 BILINGUAL |= {f"/{s['slug']}/" for s in SERVICES + LANDING} | {f"/projects/{p['slug']}/" for p in PROJECTS} | {f"/rebar-viewer/{r['id']}/" for r in REBAR}
-for build in (home, about, service_pages, landing_pages, project_pages, deliverables_page, contact_page, tools_pages, rebar_pages, small_pages, data_files):
+for build in (home, about, service_pages, landing_pages, project_pages, deliverables_page, contact_page, tools_pages, rebar_pages, gallery_page, small_pages, data_files):
     build()
 
 def older_pages():

@@ -4,7 +4,7 @@ NAV = [("/about/", ("About", "من نحن")), ("/services/", ("Services", "ال�
        ("/projects/", ("Projects", "المشاريع"))]
 
 EXPLORE_NAME = ("Explore 3D", "استكشف النماذج ثلاثية الأبعاد")
-EXPLORE = [("/viewer/", ("Interactive BIM Model", "نموذج BIM التفاعلي")), ("/rebar-viewer/", ("Reinforcement Viewer", "استعراض حديد التسليح")), ("/walk/", ("Villa Walkthrough", "جولة داخل الفيلا")),
+EXPLORE = [("/villa-gallery/", ("Villa Gallery", "معرض الفلل")), ("/viewer/", ("Interactive BIM Model", "نموذج BIM التفاعلي")), ("/rebar-viewer/", ("Reinforcement Viewer", "استعراض حديد التسليح")), ("/walk/", ("Villa Walkthrough", "جولة داخل الفيلا")),
            ("/#build", ("Construction Sequence", "مراحل البناء")), ("/#ascent", ("Tower Construction", "مراحل إنشاء البرج"))]
 
 GROUPS = [("model", ("Modelling", "النمذجة")), ("coordinate", ("Coordination", "التنسيق")), ("quantify", ("Quantities and drawings", "الكميات والمخططات")), ("partner", ("Working together", "التعاون"))]

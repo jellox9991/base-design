@@ -4,7 +4,7 @@ import os
 from PIL import Image
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "assets", "img"))
-for path in glob.glob(ROOT + "/work/*.webp") + glob.glob(ROOT + "/services/*.webp") + glob.glob(ROOT + "/story/*.webp") + glob.glob(ROOT + "/walk/*.webp") + glob.glob(ROOT + "/projects/*-full.webp"):
+for path in glob.glob(ROOT + "/work/*.webp") + glob.glob(ROOT + "/gallery/*.webp") + glob.glob(ROOT + "/services/*.webp") + glob.glob(ROOT + "/story/*.webp") + glob.glob(ROOT + "/walk/*.webp") + glob.glob(ROOT + "/projects/*-full.webp"):
     if path.endswith("-800.webp"):
         continue
     im = Image.open(path).convert("RGB")
