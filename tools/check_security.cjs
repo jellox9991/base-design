@@ -13,7 +13,7 @@ async function open(browser, o = {}) {
   await context.route((u) => !u.href.startsWith(URL_) && /^https?:/.test(u.protocol), (r) => {
     const u = r.request().url(); page.outside.push(u);
     if (/formspree/.test(u)) page.sent.push(r.request().postData() || "");
-    if (/turnstile/.test(u)) return r.fulfill({ contentType: "text/javascript", body: 'window.turnstile={ready:f=>f(),render:(b,o)=>{window.__o=o;b.textContent="check";return 7},getResponse:()=>window.__token||"",reset(){window.__reset=1}}' });
+    if (/turnstile/.test(u)) return r.fulfill({ contentType: "text/javascript", body: 'window.turnstile={ready:f=>f(),render:(b,o)=>{window.__o=o;b.innerHTML="<input type=hidden name=cf-turnstile-response value=x>check";return 7},getResponse:()=>window.__token||"",reset(){window.__reset=1}}' });
     return r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: '{"ok":true}' });
   });
   page.on("pageerror", (e) => page.problems.push(e.message));
@@ -48,6 +48,7 @@ const send = (page) => page.click('#quoteForm [type="submit"]');
     ok(p.sent.length === 1 && !/\u202e/.test(p.sent[0]) && /WEB-\d{6}-[A-Z0-9]{6}/.test(p.sent[0]), "one clean request with its number");
     ok(!p.outside.some((u) => /turnstile/.test(u)), "no Cloudflare check while no key is set");
     await fill(p); await send(p); await p.waitForSelector(".is-ok"); ok(p.sent.length === 1 && /already sent/.test(await p.textContent("#formNote")), "the same answers are not sent twice");
+    ok((await p.getAttribute("#formNote a", "href")).includes(/WEB-\d{6}-[A-Z0-9]{6}/.exec(p.sent[0])[0]), "a repeat still names the request that was sent");
     p = await open(browser); await fill(p); await p.evaluate(() => { document.querySelector('[name="_gotcha"]').value = "http://spam"; }); await send(p); await p.waitForSelector(".is-ok"); ok(!p.sent.length, "a robot that fills the hidden field sends nothing");
     p = await open(browser); await p.goto(URL_ + "/contact/"); await p.check('[name="services"][value="boq"]', { force: true }); await p.click("#next"); await p.fill('[name="floors"]', "3"); await p.fill('[name="typical"]', "9"); await p.click("#next"); ok(/Repeated floors/.test(await p.textContent("#formNote")), "impossible floors refused");
 
