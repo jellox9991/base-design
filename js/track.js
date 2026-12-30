@@ -57,6 +57,7 @@ function add(name, data, when){
   if(queue.length >= 40) flush();
 }
 function flush(){
+  if(on && (answer() === "no" || get("localStorage", "base-not-me"))) forget();      // refused meanwhile in another tab, or before this page came back with the Back button
   var time = full ? active - given : 0;
   if(!on || (!queue.length && !time && !heat.length)) return;
   var now = Date.now(), body = { sid:sid, full:full, lang:B.lang, entry:entry, landing:full ? (B.visit.landing || page()) : page(), src:full ? B.visit : here, age:Math.round((now - born) / 1000),
