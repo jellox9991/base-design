@@ -123,7 +123,7 @@ function buildPanels() {
 function fold(side, shut) { app.classList.toggle("no-" + side, shut); const b = document.querySelector(`[data-fold="${side}"]`); b.setAttribute("aria-expanded", !shut); b.textContent = shut ? (side === "left" ? say("Show", "العرض") : say("Quantities", "الكميات")) : say("Hide", "إخفاء"); }
 function filters(e) {
   const b = e.target; for (const [name, set] of [["dia", S.dias], ["kind", S.kinds], ["floor", S.floors]]) if (b.hasAttribute("data-" + name)) {
-    const v = +b.getAttribute("data-" + name); b.checked ? set.add(v) : set.delete(v); S.focus = null; apply();
+    const v = +b.getAttribute("data-" + name); b.checked ? set.add(v) : set.delete(v); S.focus = null; if (name !== "dia") keepSelection(); apply();
     if (name === "dia") track("model_isolate", { layer: "D" + v }); if (name === "floor") track("model_floor", { floor: M.floors[v].id });
   }
 }
