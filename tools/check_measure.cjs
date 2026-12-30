@@ -49,7 +49,7 @@ const jobs = [
   async (b) => { for (const u of ["/quote.html", "/boq/villa/"]) { const v = await visitor(b, { viewport: { width: 390, height: 844 } }); await v.page.goto(SITE + u); await v.page.waitForTimeout(3000); ok(await v.page.isVisible(".ask-visits"), u + " asks"); await agree(v.page); if (u.includes("villa")) ok(await v.page.evaluate(() => !!document.querySelector("canvas")?.width), "older 3D page draws"); await leave(v); ok(v.count("page_view") === 1, u + " counted"); ok(!v.page.problems.length, u + " errors " + v.page.problems); } },
 ];
 (async () => {
-  const name = process.argv[2] || "chromium", browser = await pw[name].launch(name === "chromium" ? { args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] } : {});
+  const name = process.argv[2] || "chromium", browser = await pw[name].launch(name === "chromium" ? { args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] } : name === "firefox" ? { headless: !process.env.DISPLAY, firefoxUserPrefs: { "webgl.force-enabled": true } } : {});
   const list = jobs.slice(); await Promise.all([0, 1, 2, 3].map(async () => { for (let j; (j = list.shift());) await j(browser).catch((e) => ok(false, e.message.slice(0, 300))); }));
   await browser.close(); console.log(`${name} measurement: ${done - fails.length} of ${done} checks passed`); process.exit(fails.length ? 1 : 0);
 })();
