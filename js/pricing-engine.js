@@ -63,6 +63,7 @@ function read(j){
 var B = BigInt;
 function halfUp(num, den){ return (2n * num + den) / (2n * den); }
 function toStep(fils, step){ return halfUp(fils, step) * step; }
+function atLeast(fils, low, step){ return big(toStep(fils, step), (low + step - 1n) / step * step); }       // the lowest price is rounded up
 function big(a, b){ return a > b ? a : b; }
 
 function effective(rules, q, family){            // [numerator, denominator] of the area the price is based on; the real area never changes
@@ -164,7 +165,7 @@ function calculate(rules, j){
     if(has(BOQ, c)){
       var got = boqLine(rules.boq, c, q, eff);
       if(typeof got === "string") return review(c, got);
-      fils = toStep(big(halfUp(got.num, got.den), got.low), step);
+      fils = atLeast(halfUp(got.num, got.den), got.low, step);
       if(fils <= 0n) return review(c, "not_published");
       priced[c] = { id:c, fils:fils, full:fils, low:fils, bim:false }; return;
     }
@@ -179,7 +180,7 @@ function calculate(rules, j){
     var num = eff[0] * B(svc.rate), den = eff[1] * 100n, low = B(svc.min);
     factors.forEach(function(f){ num *= B(f[0]); den *= ONEN; });
     fils = halfUp(num, den);
-    priced[c] = { id:c, fils:toStep(big(fils, low), step), full:fils, low:low, bim:true, minimum:fils < low, effective_c:Number(halfUp(eff[0], eff[1])) };
+    priced[c] = { id:c, fils:atLeast(fils, low, step), full:fils, low:low, bim:true, minimum:fils < low, effective_c:Number(halfUp(eff[0], eff[1])) };
   });
   var parts = MEP_PARTS.filter(function(c){ return priced[c]; }), whole = get(rules.services, "mep") || {};
   if(parts.length >= 2 && whole.on && get(whole, "rate") !== null && get(whole, "min") !== null){
