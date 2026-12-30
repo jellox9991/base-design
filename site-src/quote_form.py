@@ -51,6 +51,7 @@ def render(L, t, link, wa, endpoint, phone, email, whatsapp, picture):
       <div><dt>{s("WhatsApp", "واتساب")}</dt><dd><a class="text-link" href="{E(wa)}" target="_blank" rel="noopener">{s("Send a message", "أرسل رسالة")}</a></dd></div>
       <div><dt>{s("Phone", "الهاتف")}</dt><dd><a href="tel:+{whatsapp}" class="num">{phone}</a></dd></div>
       <div><dt>{s("Email", "البريد")}</dt><dd><a href="mailto:{email}">{email}</a></dd></div>
+      <div><dt>{s("Example", "مثال")}</dt><dd><a class="text-link" href="{link("/rebar-viewer/", L)}">{s("Reinforcement model in 3D", "نموذج حديد تسليح ثلاثي الأبعاد")}</a></dd></div>
       <div><dt>{s("Single villa", "فيلا واحدة")}</dt><dd><a class="text-link" href="/quote.html">{s("Quick quote (Arabic)", "عرض سعر سريع")}</a></dd></div>
     </dl>
   </div>

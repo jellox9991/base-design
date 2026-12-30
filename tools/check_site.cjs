@@ -2,6 +2,7 @@
      node tools/check_site.cjs pages  [chromium|firefox|webkit]    all pages in the sitemap: errors, links, titles, overflow
      node tools/check_site.cjs form   [browser]                    the quote form, with sending intercepted (nothing leaves the machine)
      node tools/check_site.cjs parts  [browser]                    language, filters, slider, tabs, menu, 3D pages
+     node tools/check_site.cjs rebar  [browser]                    the reinforcement viewer: counts, filters, isolation, section, floors, tour, widths, quote links
    BASE_URL changes the address (default http://localhost:5173). */
 const pw = require("playwright"), fs = require("fs"), path = require("path");
 const [what = "pages", name = "chromium"] = process.argv.slice(2), URL_ = process.env.BASE_URL || "http://localhost:5173";
@@ -20,15 +21,44 @@ async function open(browser, options = {}) {
 }
 
 const jobs = {
+  async rebar(browser) {
+    const M = JSON.parse(fs.readFileSync(path.join(root, "assets/rebar/villa-032/project.json"), "utf8")), n = (v) => +v.replace(/[^\d.]/g, "");
+    ok(!/revit|OST_|\.rvt|users|\d{6,}/i.test(JSON.stringify([M.types, M.kinds, M.floors, M.name, M.files])), "no Revit ids, files or paths in the public data");
+    ok(M.sets.reduce((a, s) => a + s[2], 0) === 18836, "18,836 bars in the data");
+    const visit = async (lang, width, job) => {
+      const page = await open(browser, { viewport: { width, height: width < 800 ? 780 : 900 }, reducedMotion: "reduce", ...(width < 800 ? { hasTouch: true, isMobile: true } : {}) });
+      await page.goto(URL_ + lang + "/rebar-viewer/"); await page.waitForSelector(".app.done", { timeout: process.env.CI ? 90000 : 40000 });
+      page.cell = (r) => page.evaluate((r) => document.querySelectorAll("#totals tr")[r].lastChild.innerText || document.querySelectorAll("#totals tr")[r].lastChild.textContent, r);
+      ok(n(await page.cell(3)) === 18836 && n(await page.cell(6)) === 427, `${lang} ${width} totals`);
+      ok((await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, `${lang} ${width} too wide`);
+      if (job) await job(page); ok(!page.problems.length, `${lang} ${width} ${page.problems.join(" | ").slice(0, 300)}`); await page.context().close();
+    };
+    const desktop = async (page) => {
+      let bars = 0; for (const d of M.diameters) { for (const e of M.diameters) await page.locator(`input[data-dia="${e}"]`).setChecked(e === d); bars += n(await page.cell(3)); } ok(bars === 18836, "diameters add up to " + bars); await page.click('[data-all="dia"]');
+      bars = 0; for (const [i] of M.floors.entries()) { await page.click(`#floors [data-solo="floor:${i}"]`); bars += n(await page.cell(3)); } ok(bars === 18836, "floors add up to " + bars); await page.click('[data-all="floor"]');
+      const seen = () => page.evaluate(() => { const c = document.getElementById("canvas"), r = c.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
+      const [x, y] = await seen(); await page.mouse.click(x, y); ok(await page.isVisible("#element"), "a click selects an element"); const one = await page.cell(3);
+      await page.click('[data-act="isolate"]'); ok((await page.cell(6)).trim() === "1" && (await page.cell(3)) === one, "isolate"); await page.click('[data-act="restore"]'); ok(n(await page.cell(6)) === 427, "restore");
+      await page.mouse.click(x, y); for (const [i] of M.floors.entries()) await page.locator(`input[data-floor="${i}"]`).setChecked(false); ok(!await page.isVisible("#element") && n(await page.cell(3)) === 0, "hiding the floor of a selected element clears the selection"); await page.click('[data-all="floor"]'); ok(n(await page.cell(3)) === 18836, "all floors again");
+      await page.click('[data-pop="cut"]'); await page.click('[data-cut="plan"]'); ok(/6\.9/.test(await page.textContent("#cutOut1")), "horizontal cut"); await page.click('[data-cut=""]');
+      await page.click('[data-pop="explode"]'); await page.fill("#explode", "100"); ok((await page.textContent("#explodeOut")) === "100%", "explode"); await page.click("#reset"); ok((await page.textContent("#explodeOut")) === "0%", "reset");
+      await page.click("#tourStart"); for (let i = 0; i < 10; i++) await page.click("#tourNext"); ok(/11 \/ 11/.test(await page.textContent("#tourAt")), "tour"); await page.click("#tourExit"); ok(n(await page.cell(6)) === 427, "after the tour");
+      await page.click("#ask summary"); const wa = decodeURIComponent(await page.getAttribute("#ask .btn-line", "href")); ok(/reinforcement model|نموذج التسليح/.test(wa), "WhatsApp message"); await page.click("#ask .btn-red"); await page.waitForSelector("#quoteForm");
+      ok((await page.evaluate(() => [...document.querySelectorAll('[name="services"]:checked')].map((c) => c.value).join())) === "structural,rebar", "services chosen in the quote form");
+    };
+    await visit("", 1440, desktop); await visit("/ar", 1440, desktop);
+    for (const width of [360, 390, 768, 1920]) for (const lang of ["", "/ar"]) await visit(lang, width);
+  },
+
   async pages(browser) {
     const urls = [...fs.readFileSync(path.join(root, "sitemap.xml"), "utf8").matchAll(/<loc>https:\/\/[^/]+([^<]*)<\/loc>/g)].map((m) => m[1]);
     const old = ["/boq/villa/", "/quote.html"];                       // two older Arabic pages with their own layout
     const titles = new Map(), links = new Set();
     const one = async (page, url) => {
-      await page.goto("about:blank"); await page.waitForTimeout(50); page.problems = [];      // a model still loading on the page before must not count here
+      page.at = "leaving the page before"; await page.goto("about:blank"); await page.waitForTimeout(50); page.problems = []; page.at = "opening";      // a model still loading on the page before must not count here
       await page.setViewportSize({ width: /viewer|walk/.test(url) ? 390 : 360, height: 800 });      // load as a phone, then widen
       await page.goto(URL_ + url, { waitUntil: "load" });
-      const heavy = /viewer|walk/.test(url);
+      const heavy = /viewer|walk/.test(url); page.at = "reading";
       const d = await page.evaluate(async (widths) => {
         const root = document.documentElement;
         return { title: document.title, h1: document.querySelectorAll("h1").length, lang: root.lang, dir: root.dir, text: document.body.innerText,
@@ -45,14 +75,15 @@ const jobs = {
       if (!ar) ok(!/[\u0600-\u06FF]{3}/.test(d.text.replace(/عربي/g, "")), `${url} Arabic text on the English page`);
       d.hrefs.forEach((h) => { if (h.startsWith("/")) links.add(h.split(/[?#]/)[0]); else if (!/^(https?:|mailto:|tel:|#)/.test(h)) ok(false, `${url} relative link ${h}`); });
       for (const width of heavy ? [390, 1280] : [360, 390, 768, 1024, 1440, 1920]) {
-        await page.setViewportSize({ width, height: 800 });
+        page.at = "width " + width; await page.setViewportSize({ width, height: 800 }); page.at = "measuring at " + width;
         const wide = await page.evaluate(() => document.fonts.ready.then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(document.documentElement.scrollWidth - innerWidth)))))); ok(wide <= 0, `${url} ${wide}px too wide at ${width}`);
       }
       ok(!page.problems.length, `${url} ${page.problems.join(" | ").slice(0, 300)}`);
     };
     await Promise.all([0, 1, 2].map(async (k) => {
-      const page = await open(browser, { reducedMotion: "reduce" });
-      for (let i = k; i < urls.length; i += 3) if (!old.includes(urls[i])) await one(page, urls[i]).catch((e) => ok(false, urls[i] + " " + e.message.slice(0, 200)));
+      let page = await open(browser, { reducedMotion: "reduce" });
+      const late = () => new Promise((_, no) => setTimeout(() => no(new Error("no answer for 90 s after: " + page.at)), 90000).unref());      // a browser that stops answering must be named, not waited for
+      for (let i = k; i < urls.length; i += 3) if (!old.includes(urls[i])) await Promise.race([one(page, urls[i]), late()]).catch(async (e) => { ok(false, urls[i] + " " + e.message.slice(0, 200)); if (/no answer/.test(e.message)) console.log("  ", await Promise.race([page.evaluate(async () => { let n = 0, f = 0; const go = () => { n++; requestAnimationFrame(go); }; go(); document.fonts.ready.then(() => { f = 1; }); await new Promise((r) => setTimeout(r, 4000)); return JSON.stringify({ frames: n, fonts: f, hidden: document.hidden, size: innerWidth, page: document.querySelector("main")?.className }); }), new Promise((r) => setTimeout(r, 15000, "the page itself does not answer"))]).catch((x) => x.message)); if (/no answer/.test(e.message)) page = await open(browser, { reducedMotion: "reduce" }); });
     }));
     for (const l of links) { const f = path.join(root, decodeURIComponent(l)); ok(fs.existsSync(l.endsWith("/") ? f + "index.html" : f), "missing link target " + l); }
     console.log(urls.length, "pages,", links.size, "internal links");

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-models="?v=ac88b14f">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-yMuj2Ic23XC0qjnabWPOhe89/gyTpYmPtcfjtJoJGuw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data: https://formspree.io https://base-signals-blush.vercel.app; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Villa 032, Kuwait | 3D reinforcement | BASE Design</title>
+<meta name="description" content="The reinforcement of a Kuwait villa in 3D: 18,836 bars inside 427 concrete elements, with filters by floor, element and diameter.">
+<meta name="theme-color" content="#0a0a0b">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex">
+<meta name="google-site-verification" content="xU6VXvL2eDxWq0CxQC97Og5ZqkVD3DQU_5wAlfD0UdQ">
+<link rel="canonical" href="https://basebimkw.com/rebar-viewer/villa-032/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BASE Design">
+<meta property="og:title" content="Villa 032, Kuwait | 3D reinforcement | BASE Design">
+<meta property="og:description" content="The reinforcement of a Kuwait villa in 3D: 18,836 bars inside 427 concrete elements, with filters by floor, element and diameter.">
+<meta property="og:url" content="https://basebimkw.com/rebar-viewer/villa-032/">
+<meta property="og:image" content="https://basebimkw.com/assets/img/og/rebar.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/brand/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/readex-pro-200-600-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/ibm-plex-sans-arabic-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/site.css?v=2307d9fe">
+<link rel="stylesheet" href="/rebar-viewer/viewer.css?v=2307d9fe">
+<script type="importmap">{"imports":{"three":"/assets/vendor/three/three.module.min.js","/js/bim.js":"/js/bim.js?v=2307d9fe","/js/walk.js":"/js/walk.js?v=2307d9fe","/rebar-viewer/scene.js":"/rebar-viewer/scene.js?v=2307d9fe"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://basebimkw.com/"}, {"@type": "ListItem", "position": 2, "name": "Reinforcement viewer", "item": "https://basebimkw.com/rebar-viewer/"}]}]}</script>
+</head>
+<body class="rv" data-theme="dark">
+<header class="bar">
+  <a class="nav-brand" href="/"><img src="/assets/img/brand/logo.png" alt="BASE, back to the site" width="112" height="28"></a>
+  <h1>Villa 032, Kuwait</h1>
+  <a class="lang" href="/ar/rebar-viewer/villa-032/" hreflang="ar" lang="ar">عربي</a>
+  <a class="btn btn-red" href="/contact/?for=structural,rebar&amp;ref=rebar-viewer">Request Reinforcement Modelling</a>
+</header>
+
+<main class="app" id="app" data-project="/assets/rebar/villa-032/">
+  <aside class="side side-a" id="left" aria-label="What is shown">
+    <button type="button" class="fold" data-fold="left" aria-expanded="true">Hide</button>
+    <h2>Show</h2>
+    <div class="modes" id="modes"></div>
+    <label class="range" for="opacity"><span>Concrete transparency</span><output id="opacityOut" class="num"></output></label>
+    <input type="range" id="opacity" min="0" max="100" value="82">
+    <h2><span>Bar diameters</span><button type="button" class="all" data-all="dia">All</button></h2>
+    <div class="dias" id="dias"></div>
+    <h2><span>Elements</span><button type="button" class="all" data-all="kind">All</button></h2>
+    <div class="list" id="kinds"></div>
+    <h2><span>Floors</span><button type="button" class="all" data-all="floor">All</button></h2>
+    <div class="list" id="floors"></div>
+  </aside>
+
+  <div class="view" id="view">
+    <img class="still" src="/assets/rebar/villa-032/poster-800.webp" alt="Reinforcement model" width="1600" height="900">
+    <canvas id="canvas" tabindex="0" aria-label="3D reinforcement model. Drag to orbit, right-drag to pan, scroll to zoom."></canvas>
+    <div class="load" id="load" role="status"><p id="loadText">Loading concrete structure</p><progress id="loadBar" max="100" value="0"></progress></div>
+    <div class="cube" id="cube" role="group" aria-label="View cube"><div id="cubeBox"></div></div>
+    <div class="guide" id="tour" hidden>
+      <div class="guide-text" aria-live="polite"><p class="num" id="tourAt"></p><h2 id="tourTitle"></h2><p id="tourText"></p></div>
+      <div class="row"><button type="button" id="tourPrev">Previous</button><button type="button" id="tourPlay"></button><button type="button" id="tourNext">Next</button><button type="button" id="tourAgain">Restart</button><button type="button" id="tourExit">Exit</button></div>
+    </div>
+    <div class="pop" id="pop-views" hidden><div class="row many" id="views"></div></div>
+    <div class="pop" id="pop-cut" hidden>
+      <div class="row many" id="cuts"></div><div id="axes"></div>
+    </div>
+    <div class="pop" id="pop-explode" hidden>
+      <label class="range" for="explode"><span>Separate the floors</span><output id="explodeOut" class="num">0%</output></label>
+      <input type="range" id="explode" min="0" max="100" value="0"><div class="row many" id="explodeFloors"></div>
+    </div>
+    <div class="tools" role="toolbar" aria-label="Tools" id="tools">
+      <button type="button" id="fit">Fit</button>
+      <button type="button" data-pop="views" aria-expanded="false">Views</button>
+      <button type="button" id="ortho" aria-pressed="false">Orthographic</button>
+      <button type="button" data-pop="cut" aria-expanded="false">Section box</button>
+      <button type="button" data-pop="explode" aria-expanded="false">Explode</button>
+      <button type="button" id="tourStart">Start Guided Tour</button>
+      <button type="button" id="theme" aria-pressed="false">Light</button>
+      <button type="button" id="full" aria-pressed="false">Full screen</button>
+      <button type="button" id="reset">Reset</button>
+    </div>
+    <details class="ask" id="ask"><summary>Need a model like this?</summary>
+      <div><a class="btn btn-red" href="/contact/?for=structural,rebar&amp;ref=rebar-viewer">Request a quote</a><a class="btn btn-line" href="https://wa.me/96597116574?text=Hello%20BASE%20Design%2C%20I%20explored%20your%20interactive%20reinforcement%20model%20and%20would%20like%20to%20receive%20a%20quotation%20for%20a%20similar%20BIM%20model%20for%20my%20project." target="_blank" rel="noopener">Ask on WhatsApp</a></div></details>
+  </div>
+
+  <aside class="side side-b" id="right" aria-label="Quantities and element">
+    <button type="button" class="fold" data-fold="right" aria-expanded="true">Hide</button>
+    <section id="element" aria-live="polite" hidden></section>
+    <h2>Quantities</h2>
+    <table class="qt"><thead><tr><th></th><th scope="col">Total project</th><th scope="col" id="scope">Current selection</th></tr></thead><tbody id="totals"></tbody></table>
+    <p class="fine" id="scopeNote"></p>
+    <h2>By diameter</h2>
+    <div class="scroll"><table class="qt" id="byDia"></table></div>
+    <div id="spread"></div>
+    <p class="fine">From the Revit model: bars, diameters, elements and floors.</p>
+  </aside>
+  <nav class="dock" aria-label="Panels"><button type="button" data-sheet="left" aria-pressed="false">Show</button><button type="button" data-sheet="right" aria-pressed="false">Quantities</button></nav>
+</main>
+<noscript><p class="fine">This page needs JavaScript to show the model.</p></noscript>
+<script src="/js/config.js?v=2307d9fe" defer></script>
+<script src="/js/site.js?v=2307d9fe" defer></script>
+<script src="/js/track.js?v=2307d9fe" defer></script>
+<script type="module" src="/rebar-viewer/viewer.js?v=2307d9fe"></script>
+</body>
+</html>

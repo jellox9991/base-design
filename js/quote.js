@@ -111,7 +111,7 @@ try{ var kept = JSON.parse(sessionStorage.getItem(DRAFT) || "{}"); Object.keys(k
 /* links such as /contact/?for=boq&type=villa open the form with that choice made */
 var OLD = { bim:"structural", both:"boq", partner:"monthly", outsourcing:"monthly", project:"" }, wanted = query.get("for") || "";
 if(wanted in OLD) wanted = OLD[wanted];
-if(/^[a-z]+$/.test(wanted)) pick("services", wanted);
+if(/^[a-z]+(,[a-z]+)*$/.test(wanted)) pick("services", wanted.split(","));
 if(query.get("for") === "both") pick("services", "structural");
 if(["monthly", "partner", "outsourcing"].indexOf(query.get("for")) >= 0) pick("type", "office");
 if(/^[a-z]+$/.test(query.get("type") || "")) pick("type", query.get("type"));

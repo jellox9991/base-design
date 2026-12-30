@@ -49,7 +49,7 @@ TURNSTILE = setting("turnstileSiteKey")
 
 # ---------------------------------------------------------------- version of css, js and models
 digest = hashlib.sha256()
-for f in ["css/*.css", "js/*.js", "boq/*.css", "boq/boq.js", "boq/models/*.js", "viewer/*.css", "viewer/*.js", "walk/*.css", "walk/*.js", "assets/models/villa-01/*"]:
+for f in ["css/*.css", "js/*.js", "boq/*.css", "boq/boq.js", "boq/models/*.js", "viewer/*.css", "viewer/*.js", "walk/*.css", "walk/*.js", "assets/models/villa-01/*", "rebar-viewer/*.css", "rebar-viewer/*.js", "assets/rebar/*/*.json", "assets/rebar/*/*.bin"]:
     for path in sorted(glob.glob(os.path.join(ROOT, f))):
         digest.update(open(path, "rb").read())
 V = "?v=" + digest.hexdigest()[:8]
@@ -154,6 +154,7 @@ def picture(src, alt="", cls="", focus="", eager=False, sizes="100vw"):
 
 def header(L, path, current):
     links = "".join(f'\n    <a href="{link(h, L)}"{" aria-current=" + chr(34) + ("page" if h == path else "true") + chr(34) if h == current else ""}>{t(n, L)}</a>' for h, n in S.NAV)
+    links += (f'\n    <details class="nav-more"><summary>{t(S.EXPLORE_NAME, L)}</summary><div>' + "".join(f'<a href="{link(h, L)}">{t(n, L)}</a>' for h, n in S.EXPLORE) + "</div></details>")
     return f"""<header class="nav" id="nav">
   <a class="nav-brand" href="{link('/', L)}"><img src="/assets/img/brand/logo.png" alt="BASE Design" width="112" height="28"></a>
   <nav class="nav-links" id="menu" aria-label="{u('main', L)}">{links}
@@ -348,6 +349,36 @@ def boq_panel(L):
   {cta(L, ("/viewer/", ("Open the 3D model", "افتح النموذج"), "red"), ("/assets/samples/base-boq-sample.xlsx", ("Sample Excel", "عينة Excel"), "line", "download"), ("/assets/samples/base-boq-sample.pdf", ("Sample PDF", "عينة PDF"), "line"))}</div></section>"""
 
 
+REBAR = json.loads(read("site-src", "rebar.json"))
+for r in REBAR:
+    data = json.loads(read("assets", "rebar", r["id"], "project.json"))
+    if r["visibility"] != "public" or data["visibility"] != "public" or data["id"] != r["id"]:
+        sys.exit(f"rebar.json: {r['id']} is not a public project, its files must not be in this repository")
+    r["totals"] = data["totals"]
+REBAR_FORM = "/contact/?for=structural,rebar&ref=rebar-viewer"
+REBAR_HELLO = ("Hello BASE Design, I explored your interactive reinforcement model and would like to receive a quotation for a similar BIM model for my project.",
+               "السلام عليكم، شاهدت نموذج التسليح التفاعلي على موقع BASE Design وأرغب بالحصول على عرض سعر لعمل نموذج مشابه لمشروعي.")
+
+
+def rebar_show(L):
+    """Homepage: a short film made from the real model. The film loads when the section is near, the bars only in the viewer."""
+    return f"""<section class="steel" id="reinforcement">
+  <div class="steel-film" data-film="/assets/rebar/villa-032/film"><img src="/assets/rebar/villa-032/poster.webp" srcset="/assets/rebar/villa-032/poster-800.webp 800w, /assets/rebar/villa-032/poster.webp 1600w" sizes="100vw" width="1600" height="900" loading="lazy" alt="{t(("Reinforcement of a villa, coloured by bar diameter", "حديد تسليح فيلا ملوّن حسب القطر"), L)}"></div>
+  <div class="wrap steel-text"><h2 class="title">{t(("18,836 Reinforcement Bars.", "18,836 سيخ حديد تسليح"), L)}<br>{t(("One Coordinated Model.", "في نموذج واحد متكامل"), L)}</h2>
+    <div><p class="lede">{t(("Explore a real reinforcement model developed in Autodesk Revit. Isolate structural elements, inspect reinforcement arrangements and filter bars by level or diameter.", "استكشف نموذج تسليح فعلي تم تطويره باستخدام Autodesk Revit، واعزل العناصر الإنشائية واستعرض تفاصيل التسليح حسب الدور أو العنصر أو قطر الحديد."), L)}</p>
+    {cta(L, ("/rebar-viewer/", ("Explore Reinforcement in 3D", "استكشف حديد التسليح ثلاثي الأبعاد"), "red", 'data-track="model_open" data-label="rebar"'), (REBAR_FORM, ("Request Reinforcement Modelling", "اطلب نمذجة حديد التسليح"), "line", 'data-track="quote_click"'))}</div></div>
+</section>"""
+
+
+def rebar_panel(L):
+    """The same model as a half-width panel, for the service, projects and landing pages."""
+    n = REBAR[0]["totals"]
+    return f"""<section class="split"><a class="split-pic" href="{link('/rebar-viewer/', L)}">{picture('/assets/rebar/villa-032/poster.webp', '', sizes='(max-width:860px) 100vw, 50vw')}</a>
+  <div><h2 class="title">{t(("See every bar in 3D", "شاهد كل سيخ بعرض ثلاثي الأبعاد"), L)}</h2>
+  <p>{t((f"The reinforcement of a Kuwait villa as it was modelled in Revit: {fmt(n['bars'])} bars in {n['elements']} concrete elements. Filter by floor, element or diameter, and open any column to see its steel.", f"حديد تسليح فيلا في الكويت كما نُمذج في ريفيت: {fmt(n['bars'])} سيخاً في {n['elements']} عنصراً خرسانياً. اختر الدور أو العنصر أو القطر، وافتح أي عمود لترى حديده."), L)}</p>
+  {cta(L, ("/rebar-viewer/", ("Explore Reinforcement in 3D", "استكشف حديد التسليح ثلاثي الأبعاد"), "red", 'data-track="model_open" data-label="rebar"'), (REBAR_FORM, ("Request Reinforcement Modelling", "اطلب نمذجة حديد التسليح"), "line", 'data-track="quote_click"'))}</div></section>"""
+
+
 # ---------------------------------------------------------------- the page itself
 ORG = {
     "@type": "Organization", "@id": SITE + "/#organization", "name": "BASE Design", "alternateName": ["BASE Design Kuwait", "BASE Kuwait", "BASE BIM Kuwait", "BASE Architecture & Interior Design", "بيس ديزاين الكويت"], "url": SITE + "/", "logo": SITE + "/assets/img/brand/logo-mark.png",
@@ -355,7 +386,7 @@ ORG = {
     "contactPoint": {"@type": "ContactPoint", "contactType": "sales", "telephone": "+" + WHATSAPP, "email": EMAIL, "availableLanguage": ["ar", "en"]},
     "areaServed": ["Kuwait", "Saudi Arabia", "Qatar", "United Arab Emirates", "Bahrain", "Oman"],
 }
-MAP = {"imports": {"three": "/assets/vendor/three/three.module.min.js", "/js/bim.js": "/js/bim.js" + V, "/js/walk.js": "/js/walk.js" + V}}
+MAP = {"imports": {"three": "/assets/vendor/three/three.module.min.js", "/js/bim.js": "/js/bim.js" + V, "/js/walk.js": "/js/walk.js" + V, "/rebar-viewer/scene.js": "/rebar-viewer/scene.js" + V}}
 
 
 def csp(inline, extra=(), turnstile=False):
@@ -461,13 +492,13 @@ def home():
         others = "".join(f'<a href="{link("/" + s["slug"] + "/", L)}">{t(s["name"], L)}</a>' for s in SERVICES if s["slug"] not in ("bim-modelling", "bim-coordination", "quantity-takeoff", "monthly-bim-support"))
         parts = {"wa_monthly": wa(L, ("Hello BASE, I would like to discuss monthly BIM support for our office.", "السلام عليكم، نرغب بمناقشة دعم شهري لنمذجة معلومات البناء لمكتبنا.")), "wa": wa(L),
                  "packages": packages(L), "projects": "".join(tile(BY_NO[n], L) for n in pick), "count": str(len(PROJECTS)), "totals": totals(L), "compare": compare(L),
-                 "services": services, "others": others, "deliverables": deliverables(L), "quality": quality(L), "testimonials": testimonials(L)}
+                 "services": services, "others": others, "deliverables": deliverables(L), "quality": quality(L), "testimonials": testimonials(L), "rebar": rebar_show(L)}
         return re.sub(r"\{\{(\w+)\}\}", lambda m: parts[m.group(1)], text)
 
     page("/", ("BASE Design Kuwait | BIM services, Revit modelling and BOQ", "BASE Design الكويت | خدمات BIM ونمذجة ريفيت وحصر كميات"),
          ("BASE is a BIM practice in Kuwait. Revit modelling, coordination and quantity takeoffs for contractors, consultants and developers, by project or by month.",
           "بيس (BASE) مكتب BIM في الكويت: نمذجة معلومات البناء بريفيت وتنسيق التخصصات وحصر الكميات للمقاولين والمكاتب الهندسية والمطورين، بالمشروع أو شهرياً."),
-         body, css=["/boq/boq.css"], scripts=["/js/pages.js", "/js/models.js", "/boq/boq.js"], modules=["/js/story.js"], three=True,
+         body, css=["/boq/boq.css"], scripts=["/js/pages.js", "/js/film.js", "/js/models.js", "/boq/boq.js"], modules=["/js/story.js"], three=True,
          preload='<link rel="preload" as="image" href="/assets/img/villa/hero.webp?v=3" media="(min-aspect-ratio:4/5)" fetchpriority="high">\n<link rel="preload" as="image" href="/assets/img/villa/hero-phone.webp?v=4" media="(max-aspect-ratio:4/5)" fetchpriority="high">\n',
          graph=lambda L, a: [{"@type": "WebSite", "@id": SITE + "/#website", "url": SITE + "/", "name": "BASE Design", "alternateName": ["BASE Design Kuwait", "BASE BIM Kuwait", "basebimkw.com"], "inLanguage": ["en", "ar"], "publisher": {"@id": SITE + "/#organization"}}])
 
@@ -506,7 +537,7 @@ def service_pages():
             note = f'<p class="wrap note"><span>{t(s["note"], L)}</span></p>' if s.get("note") else ""
             return (lead(L, s["img"], s["h1"], s["lede"], cta(L, (form, UI["quote"], "red", 'data-track="quote_click"'), (wa(L, hello), UI["wa"], "line")), focus=s.get("focus", ""), trail=trail)
                     + formats + facts(L, (("Problems it solves", "المشاكل التي تحلها"), s["problems"]), (("What we need from you", "ما نحتاجه منك"), s["inputs"]), (("What you receive", "ماذا تستلم"), s["outputs"]))
-                    + (extra(L) if extra else "") + process(L, s["process"]) + note + examples(L, s["examples"]) + faq(L, s["faq"])
+                    + (rebar_panel(L) if s["slug"] in ("structural-bim", "reinforcement-modelling", "bim-outsourcing") else "") + (extra(L) if extra else "") + process(L, s["process"]) + note + examples(L, s["examples"]) + faq(L, s["faq"])
                     + closing(L, ("Send the drawings, get a scope and a price.", "أرسل المخططات واستلم النطاق والسعر."), None, (form, UI["quote"], "red", 'data-track="quote_click"'), (wa(L, hello), UI["wa"], "line")) + offers(L, s["related"]))
         page(path, s["title"], s["desc"], body, current="/bim-outsourcing/" if s["slug"] == "bim-outsourcing" else "/services/", trail=trail, hello=hello, bar=form, scripts=["/js/pages.js"],
              graph=lambda L, a, s=s: [{"@type": "Service", "name": s["name"][L == "ar"], "serviceType": s["name"][0], "description": s["desc"][L == "ar"], "url": a, "provider": {"@id": SITE + "/#organization", "@type": "Organization", "name": "BASE Design", "url": SITE + "/"}, "areaServed": ORG["areaServed"]}])
@@ -523,7 +554,7 @@ def landing_pages():
             two = "".join(f'<div class="facts"><h2>{t(h, L)}</h2><ul>' + "".join(f"<li>{t(i, L)}</li>" for i in items) + "</ul></div>" for h, items in ((("You send", "ترسل لنا"), x["give"]), (("You receive", "تستلم منا"), x["get"])))
             act = ((form, x["cta"], "red", 'data-track="quote_click"'), (wa(L, hello), ("Ask on WhatsApp", "اسأل على واتساب"), "line"))
             return (lead(L, x["img"], x["h1"], x["lede"], cta(L, *act), focus=x.get("focus", ""), trail=trail) + f'<section class="wrap"><ul class="cases">{rows}</ul></section>'
-                    + (boq_panel(L) if x.get("extra") == "boq" else "") + f'<div class="light two"><div class="wrap">{two}</div></div>' + examples(L, x["examples"], ("From our projects", "من مشاريعنا"))
+                    + (boq_panel(L) + rebar_panel(L) if x.get("extra") == "boq" else "") + f'<div class="light two"><div class="wrap">{two}</div></div>' + examples(L, x["examples"], ("From our projects", "من مشاريعنا"))
                     + closing(L, ("Start with one building.", "ابدأ بمبنى واحد."), ("You see how we work on a defined scope before agreeing anything longer.", "ترى طريقة عملنا على نطاق محدد قبل أي اتفاق أطول."), *act) + offers(L, x["services"]))
         page(path, x["title"], x["desc"], body, trail=trail, hello=hello, bar=form)
 
@@ -553,7 +584,7 @@ def project_pages():
     <label class="sort"><span>{"ترتيب" if ar else "Sort"}</span><select id="sort"><option value="concrete">{"الخرسانة" if ar else "Concrete"}</option><option value="steel">{"الحديد" if ar else "Steel"}</option><option value="levels">{"الأدوار" if ar else "Storeys"}</option><option value="no">{"رقم المشروع" if ar else "Project no."}</option></select></label></div>
     <p class="found" id="found" role="status" data-one="{"مشروع واحد" if ar else "1 project"}" data-many="{"عدد المشاريع: #" if ar else "# projects"}" data-none="{"لا توجد مشاريع بهذه الخيارات" if ar else "No project matches both filters"}"></p></div>
   <div class="works" id="grid">{"".join(tile(p, L, 2) for p in sorted(PROJECTS, key=lambda p: -(p["concrete"] or 0)))}{ask}</div>
-  <div class="wrap">{totals(L)}</div></section>""" + closing(L, ("Have a similar building?", "لديك مبنى مشابه؟"), None, ("/contact/", UI["quote"], "red", 'data-track="quote_click"'), (wa(L), UI["wa"], "line"))
+  <div class="wrap">{totals(L)}</div></section>""" + rebar_panel(L) + closing(L, ("Have a similar building?", "لديك مبنى مشابه؟"), None, ("/contact/", UI["quote"], "red", 'data-track="quote_click"'), (wa(L), UI["wa"], "line"))
     page("/projects/", ("BIM projects in Kuwait | Towers, villas, chalets | BASE Design", "مشاريع BIM في الكويت | أبراج وفلل وشاليهات | BASE Design"),
          (f"{len(PROJECTS)} Revit models of towers, buildings, villas and chalets in Kuwait, with concrete and steel quantities and a live 3D view of each.", f"{len(PROJECTS)} نموذج ريفيت لأبراج وعمارات وفلل وشاليهات في الكويت، مع كميات الخرسانة والحديد وعرض ثلاثي الأبعاد لكل منها."),
          index, current="/projects/", scripts=["/js/pages.js"], trail=trail_of(("/projects/", ("Projects", "المشاريع"))))
@@ -624,6 +655,19 @@ def tools_pages():
          lambda L: localize(source("walk"), L).replace("{{switch}}", switch(L, "/walk/")), css=["/walk/walk.css"], modules=["/walk/walk.js"], **three)
 
 
+def rebar_pages():
+    """/rebar-viewer/ opens the featured project. Every public project in site-src/rebar.json also gets /rebar-viewer/<id>/."""
+    for r in REBAR:
+        for path in (["/rebar-viewer/"] if r.get("featured") else []) + [f"/rebar-viewer/{r['id']}/"]:
+            main = path == "/rebar-viewer/"
+            title = ("3D reinforcement viewer | Real Revit rebar model | BASE Design", "استعراض حديد التسليح ثلاثي الأبعاد | نموذج ريفيت فعلي | BASE Design") if main else (f"{r['name'][0]} | 3D reinforcement | BASE Design", f"{r['name'][1]} | حديد التسليح | BASE Design")
+
+            def body(L, r=r, path=path):
+                fill = {"title": t(r["name"], L), "switch": switch(L, path), "quote": E(link(REBAR_FORM, L)), "wa": E(wa(L, REBAR_HELLO)), "base": f"/assets/rebar/{r['id']}/", "poster": f"/assets/rebar/{r['id']}/poster-800.webp"}
+                return re.sub(r"\{\{(\w+)\}\}", lambda m: fill[m.group(1)], localize(source("rebar"), L))
+            page(path, title, r["desc"], body, css=["/rebar-viewer/viewer.css"], modules=["/rebar-viewer/viewer.js"], three=True, chrome=False, index=main, image="/assets/img/og/rebar.jpg", trail=trail_of(("/rebar-viewer/", ("Reinforcement viewer", "استعراض حديد التسليح"))))
+
+
 def small_pages():
     page("/privacy/", ("Privacy | BASE Design Kuwait", "الخصوصية | BASE Design الكويت"), ("What happens to the details and drawings you send to BASE Design.", "ماذا يحدث للبيانات والمخططات التي ترسلها إلى BASE Design."),
          lambda L: localize(source("privacy"), L), trail=trail_of(("/privacy/", ("Privacy", "الخصوصية"))))
@@ -647,9 +691,9 @@ def data_files():
     OUT["robots.txt"] = f"User-agent: *\nAllow: /\nDisallow: /site-src/\nDisallow: /tools/\n\nSitemap: {SITE}/sitemap.xml\n"
 
 
-BILINGUAL |= {"/", "/about/", "/services/", "/projects/", "/deliverables/", "/contact/", "/viewer/", "/walk/", "/privacy/"}
-BILINGUAL |= {f"/{s['slug']}/" for s in SERVICES + LANDING} | {f"/projects/{p['slug']}/" for p in PROJECTS}
-for build in (home, about, service_pages, landing_pages, project_pages, deliverables_page, contact_page, tools_pages, small_pages, data_files):
+BILINGUAL |= {"/", "/about/", "/services/", "/projects/", "/deliverables/", "/contact/", "/viewer/", "/walk/", "/privacy/", "/rebar-viewer/"}
+BILINGUAL |= {f"/{s['slug']}/" for s in SERVICES + LANDING} | {f"/projects/{p['slug']}/" for p in PROJECTS} | {f"/rebar-viewer/{r['id']}/" for r in REBAR}
+for build in (home, about, service_pages, landing_pages, project_pages, deliverables_page, contact_page, tools_pages, rebar_pages, small_pages, data_files):
     build()
 
 def older_pages():

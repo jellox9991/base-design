@@ -94,7 +94,7 @@ D.addEventListener("click", function(e){
   touched = Date.now();
   if(full && !e.target.closest("form") && heat.length < 40 && e.isTrusted){ var h = D.documentElement; heat.push({ p:page(), x:Math.min(19, Math.floor(e.pageX / h.scrollWidth * 20)), y:Math.min(99, Math.floor(e.pageY / h.scrollHeight * 100)) }); }
   var s = e.target.closest("summary"), project = (D.querySelector("[data-project]") || {}).dataset;
-  if(s && project) B.track("details_open", { project:project.project });
+  if(s && project && !s.closest("header")) B.track("details_open", { project:project.project });
   var a = e.target.closest("a[href]"); if(!a) return;
   var href = a.href;
   if(href.indexOf("https://wa.me/") === 0){ B.track("whatsapp_click"); if(!full) flush(); }
