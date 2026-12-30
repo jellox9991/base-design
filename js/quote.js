@@ -34,7 +34,7 @@ function named(f){ return SHORT[f.name] ? SHORT[f.name][ar ? 1 : 0] : f.label; }
 
 /* the same record for WhatsApp, the mailbox and a later link to the office system (docs: LEAD_ADAPTER.md) */
 function lead(){
-  var o = { schema:1, lead_id:id, date:new Date().toISOString(), language:B.lang, status:"new_enquiry", lead_source:"website", page:location.pathname, similar_to:ref || null, campaign:B.visit || {}, engagement:B.engagement ? B.engagement() : null };
+  var o = { schema:1, lead_id:id, date:new Date().toISOString(), language:B.lang, status:"new_enquiry", lead_source:"website", page:location.pathname, similar_to:ref || null, campaign:B.visit || {} };
   fields().forEach(function(f){ o[f.name] = f.value; });
   ["basements", "floors", "typical", "area"].forEach(function(k){ if(o[k] != null) o[k] = +o[k]; });
   return o;

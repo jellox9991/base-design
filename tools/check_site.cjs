@@ -14,7 +14,7 @@ async function open(browser, options = {}) {
   page.setDefaultTimeout(12000); page.problems = [];
   await context.route(/formspree|wa\.me|googletagmanager|facebook/, (r) => { page.sent = r.request(); return r.fulfill({ status: page.answer || 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: '{"ok":true}' }); });
   page.on("pageerror", (e) => page.problems.push(e.message));
-  page.on("console", (m) => { if (m.type() === "error") page.problems.push(m.text()); });
+  page.on("console", (m) => { if (m.type() === "error") { const i = page.problems.push(m.text()) - 1, at = m.location(); if (/JSHandle/.test(m.text())) page.problems[i] += " from " + at.url + ":" + at.lineNumber; } });
   page.on("response", (r) => { if (r.status() >= 400) page.problems.push(r.status() + " " + r.url()); });
   return page;
 }
