@@ -12,6 +12,8 @@ const num = (v, dp) => v.toLocaleString("en-US", { minimumFractionDigits: dp, ma
 const ltr = (s) => `<span class="num">${s}</span>`;
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+const MODEL = "villa-01", did = (name, data) => { BASE.track?.(name, { model: MODEL, ...data }); BASE.useModel?.(MODEL); };
+
 const FLOORS = ["F", "B", "G", "1", "2", "R"];
 const NAME = {
   raft: ["Raft", "لبشة"], footing: ["Footing", "قاعدة"], neck: ["Column neck", "رقبة عمود"], column: ["Column", "عمود"], wall: ["RC wall", "جدار خرساني"],
@@ -53,8 +55,10 @@ tabs.forEach((t) => {
   });
 });
 
+const began = performance.now();
+BASE.track?.("model_open", { model: MODEL }); BASE.useModel?.(MODEL, null, false);
 start().catch((err) => {
-  console.error(err);
+  console.error(err); BASE.track?.("model_fail", { model: MODEL, why: err?.name });
   $("status").removeAttribute("data-en"); $("status").textContent = say("The model could not load. Reload the page to try again.", "تعذّر تحميل النموذج. أعد تحميل الصفحة للمحاولة مرة أخرى.");
 });
 
@@ -71,12 +75,13 @@ async function start() {
   b.resize(); look("iso", true);
   wire(); BASE.onLang(paint); apply();
   $("status").removeAttribute("data-en"); $("status").textContent = "";
-  requestAnimationFrame(frame); BASE.track("viewer_open", { model: "villa-01" });
+  requestAnimationFrame(frame); BASE.track?.("model_load", { model: MODEL, ms: Math.round(performance.now() - began) });
   await b.loadGroup("masonry"); await b.loadGroup("openings");
 }
 
 /* the BOQ and a still image remain useful without 3D */
 async function withoutWebgl() {
+  BASE.track?.("model_fail", { model: MODEL, why: "no-webgl" });
   document.querySelector(".cams-end").hidden = true;
   model = await fetch("/assets/models/villa-01/model.json" + VERSION).then((r) => r.json());
   $("canvas").hidden = true; document.querySelector(".view-still").hidden = false; document.querySelector(".cams").hidden = true; $("hint").hidden = true;
@@ -145,36 +150,39 @@ function wire() {
   $("layers").addEventListener("click", (e) => {
     const only = e.target.closest("[data-only]")?.dataset.only; if (!only) return;
     const alone = view.layers.size === 1 && view.layers.has(only);
-    view.layers = new Set(alone ? LAYERS : [only]); clearRow(); paintLayers(); apply(); BASE.track("viewer_isolate", { layer: only });
+    view.layers = new Set(alone ? LAYERS : [only]); clearRow(); paintLayers(); apply(); did("model_isolate", { layer: only });
   });
   $("clear").addEventListener("click", (e) => { const c = e.target.closest("[data-clear]"); if (c) { view.clear = c.dataset.clear; paintLayers(); apply(); } });
   $("clearBy").addEventListener("input", (e) => { view.clearBy = e.target.value / 100; apply(); });
-  $("reset").addEventListener("click", reset);
-  $("full").addEventListener("click", fullscreen);
+  $("reset").addEventListener("click", () => { reset(); did("model_reset"); });
+  $("full").addEventListener("click", () => { fullscreen(); did("model_full"); });
   document.addEventListener("fullscreenchange", paintFull);
   $("floors").addEventListener("click", (e) => {
     const f = e.target.closest("[data-f]"); if (!f) return;
     if (!f.dataset.f) view.floors.clear(); else view.floors[view.floors.has(f.dataset.f) ? "delete" : "add"](f.dataset.f);
+    if (f.dataset.f) did("model_floor", { floor: f.dataset.f });
     clearRow(); paintFloors(); apply(); $("floors").querySelector(`[data-f="${f.dataset.f}"]`).focus();
   });
-  $("explode").addEventListener("input", (e) => { view.explode = e.target.value / 100 * 4.5; });
+  $("explode").addEventListener("input", (e) => { view.explode = e.target.value / 100 * 4.5; if (view.explode > 0) did("model_explode"); });
   $("axis").addEventListener("click", (e) => {
     const a = e.target.closest("[data-axis]"); if (!a) return;
     view.axis = a.dataset.axis; view.flip = view.axis === "x" || view.axis === "z" ? view.flip : false;
     for (const x of $("axis").children) x.setAttribute("aria-pressed", x === a);
-    $("cutRow").hidden = !view.axis; apply(); if (view.axis) BASE.track("viewer_section", { view: view.axis });
+    $("cutRow").hidden = !view.axis; apply(); if (view.axis) did("model_section");
   });
   $("cut").addEventListener("input", (e) => { view.cut = e.target.value / 1000; apply(); });
   $("flip").addEventListener("click", () => { view.flip = !view.flip; apply(); });
 
   const canvas = $("canvas");
+  canvas.addEventListener("wheel", () => did("model_zoom"), { passive: true });
   let down = null, fingers = 0;
-  canvas.addEventListener("pointerdown", (e) => { fingers++; down = fingers === 1 && e.button === 0 ? [e.clientX, e.clientY] : null; });
+  canvas.addEventListener("pointerdown", (e) => { fingers++; if (fingers === 2) did("model_zoom"); down = fingers === 1 && e.button === 0 ? [e.clientX, e.clientY] : null; });
   const lift1 = () => { fingers = Math.max(0, fingers - 1); };
   canvas.addEventListener("pointercancel", lift1);
   canvas.addEventListener("pointerup", (e) => {
     lift1();
-    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
+    if (!down) return;
+    if (Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return did("model_rotate");
     const r = canvas.getBoundingClientRect();
     select(b.pick((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2));
   });
@@ -186,7 +194,7 @@ function wire() {
   $("info").addEventListener("click", (e) => {
     const act = e.target.closest("[data-act]")?.dataset.act;
     if (act === "hide") hideSelected();
-    if (act === "only") { view.only = view.only === null ? view.selected : null; apply(); paintInfo(); }
+    if (act === "only") { if (view.only === null) did("model_isolate", { layer: "one-element" }); view.only = view.only === null ? view.selected : null; apply(); paintInfo(); }
     if (act === "all") { view.hidden.clear(); view.only = null; apply(); paintInfo(); }
     if (act === "row") { view.section = e.target.closest("[data-section]").dataset.section; pickRow(e.target.closest("[data-row]").dataset.row); openTab("boq", true); }
   });
@@ -196,7 +204,7 @@ function wire() {
 function select(i) {
   view.selected = i; view.only = null; view.clash = null; clearRow();
   apply(); paintInfo();
-  if (i >= 0) openTab("info");
+  if (i >= 0) { openTab("info"); did("model_element", { element: model.elements[i].cat }); }
 }
 /* everything back to the first view */
 function reset() {
@@ -306,7 +314,7 @@ function wireBoq() {
     if (r) { pickRow(view.row === r.dataset.row ? null : r.dataset.row); $("boq").querySelector(`[data-row="${r.dataset.row}"]`).focus(); }
   });
 }
-function pickRow(no) { view.row = no; view.clash = null; view.selected = -1; view.only = null; paintBoq(); if (b) { apply(); paintInfo(); } }
+function pickRow(no) { if (no !== null) did("boq_row", { element: "row-" + no }); view.row = no; view.clash = null; view.selected = -1; view.only = null; paintBoq(); if (b) { apply(); paintInfo(); } }
 
 function paintBoq() {
   const ar = BASE.lang === "ar", W = view.section === "W", rows = model.boq.filter((r) => sectionOf(r) === view.section), dp = W ? 2 : 3;

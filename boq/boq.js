@@ -215,6 +215,8 @@ function ascentFrame(){
   if(idx < v.i - 2){ v.reset(); }                     /* scrolled back: redraw up to the cut */
   v.drawTo(Math.min(idx, v.i + (REDUCED || v.i === 0 ? 1e9 : 900)));
   updateAscent();
+  if(target > .08) B.track && B.track("tower_start", { model:"home-tower" });
+  if(target > .92) B.track && B.track("tower_end", { model:"home-tower" });
 }
 
 /* ---------- 4. gallery and start ---------- */

@@ -43,7 +43,7 @@ def setting(key):
 
 
 WHATSAPP, PHONE, EMAIL, INSTAGRAM, HANDLE = map(setting, ("whatsapp", "phoneDisplay", "email", "instagram", "instagramHandle"))
-FORM, LEADS = setting("formEndpoint"), setting("leadEndpoint")
+FORM, LEADS, EVENTS = setting("formEndpoint"), setting("leadEndpoint"), setting("eventEndpoint")
 GA, PIXEL, VERIFY = setting("ga4"), setting("metaPixel"), setting("searchConsole")
 
 # ---------------------------------------------------------------- version of css, js and models
@@ -355,8 +355,7 @@ MAP = {"imports": {"three": "/assets/vendor/three/three.module.min.js", "/js/bim
 def csp(inline):
     hashes = " ".join("'sha256-" + base64.b64encode(hashlib.sha256(s.encode()).digest()).decode() + "'" for s in inline)
     script, connect, img = [], ["https://formspree.io"], []
-    if LEADS:
-        connect.append(re.match(r"https://[^/]+", LEADS).group(0))
+    connect += sorted({re.match(r"https://[^/]+", x).group(0) for x in (LEADS, EVENTS) if x})
     if GA:
         script.append("https://www.googletagmanager.com")
         connect += ["https://*.google-analytics.com", "https://*.analytics.google.com", "https://www.googletagmanager.com"]
@@ -643,6 +642,16 @@ BILINGUAL |= {f"/{s['slug']}/" for s in SERVICES + LANDING} | {f"/projects/{p['s
 for build in (home, about, service_pages, landing_pages, project_pages, deliverables_page, contact_page, tools_pages, small_pages, data_files):
     build()
 
+def older_pages():
+    """The two older Arabic pages keep their own layout; the builder writes their content rules and file versions."""
+    for f in ("quote.html", "boq/villa/index.html"):
+        text = re.sub(r'\n<meta http-equiv="Content-Security-Policy"[^>]*>', "", read(f))
+        text = re.sub(r'((?:src|href)="/(?:js/(?:config|site|track)\.js|css/older\.css))(?:\?v=\w+)?"', rf'\1{V}"', text)
+        rules = csp(re.findall(r"<script>(.*?)</script>", text, re.S))
+        OUT[f] = text.replace('<meta charset="utf-8">', f'<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="{rules}">', 1)
+
+
+older_pages()
 stale = [f for f, text in OUT.items() if not os.path.exists(os.path.join(ROOT, f)) or read(f) != text]
 if "--check" in sys.argv:
     sys.exit("out of date: " + ", ".join(stale[:8]) if stale else 0)
