@@ -3,6 +3,7 @@
 const pw = require("playwright"), fs = require("fs"), path = require("path");
 const root = path.join(__dirname, ".."), SITE = "https://basebimkw.com", fails = []; let done = 0;
 const ok = (yes, text) => { done++; if (!yes) { fails.push(text); console.log("FAIL", text); } };
+const COUNTER = "base-signals-blush.vercel.app";       // the last message of a closing page can slip past this script: in these copies it has nowhere to go
 const TYPE = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".webp": "image/webp", ".woff2": "font/woff2", ".png": "image/png", ".jpg": "image/jpeg" };
 async function visitor(browser, options = {}) {
   const { robot, init, ...rest } = options, context = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: "en-US", ...rest }), sent = [], leads = [];
@@ -13,7 +14,7 @@ async function visitor(browser, options = {}) {
     if (/formspree/.test(u.hostname)) return r.fulfill({ status: 200, headers: { "access-control-allow-origin": "*" }, contentType: "application/json", body: '{"ok":true}' });
     if (u.origin !== SITE) return r.fulfill({ status: 200, contentType: "text/html", body: "<p>outside</p>" });
     let f = path.join(root, decodeURIComponent(u.pathname)); if (u.pathname.endsWith("/")) f += "index.html";
-    return fs.existsSync(f) ? r.fulfill({ status: 200, contentType: TYPE[path.extname(f)] || "application/octet-stream", body: fs.readFileSync(f) }) : r.fulfill({ status: 404, body: "" });
+    return fs.existsSync(f) ? r.fulfill({ status: 200, contentType: TYPE[path.extname(f)] || "application/octet-stream", body: /\.(html|js)$/.test(f) ? fs.readFileSync(f, "utf8").replaceAll(COUNTER, "counter.invalid") : fs.readFileSync(f) }) : r.fulfill({ status: 404, body: "" });
   });
   if (!robot) await context.addInitScript(() => Object.defineProperty(Navigator.prototype, "webdriver", { get: () => false }));
   if (init) await context.addInitScript(init);
@@ -44,6 +45,13 @@ const jobs = [
   async (b) => { const v = await visitor(b); await v.page.goto(SITE + "/contact/"); await agree(v.page); await v.page.check('[name="services"][value="boq"]', { force: true }); await v.page.click("#next"); await leave(v); ok(v.count("form_abandon") === 1 && v.all().find((e) => e.n === "form_abandon").d.step === 2, "an unfinished form is noted by step only");
     const w = await visitor(b), p = w.page, next = () => p.click("#next"); await p.goto(SITE + "/contact/?for=boq"); await agree(p); await next(); await p.selectOption('[name="type"]', "villa"); await next(); await next(); await p.fill('[name="name"]', "Secret Name"); await p.fill('[name="phone"]', "96550001234"); await next();
     await p.evaluate(() => { window.open = () => null; }); await p.click("#byWhatsapp"); await leave(w); ok(w.count("form_submit") === 1 && w.count("form_abandon") === 0, "a request prepared for WhatsApp is not also noted as left " + w.names()); },
+  async (b) => { const v = await visitor(b), p = v.page; await p.goto(SITE + "/about/"); await agree(p); for (let i = 0; i < 5; i++) { await p.mouse.move(100 + i, 200); await wait(1000); } await leave(v);      // away, and back with the Back button
+    await p.evaluate(() => dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }))); await p.mouse.move(300, 300); await wait(2200); await leave(v);
+    const t = v.all().filter((e) => e.n === "page_leave").map((e) => e.d.s), sum = v.sent.reduce((n, x) => n + (x.active || 0), 0); ok(t.length === 2 && t[0] >= 3 && t[1] >= 1 && t[0] + t[1] === sum, "coming back with the Back button starts the reading time again: " + t + " of " + sum); },
+  async (b) => { const v = await visitor(b), p = v.page; await p.goto(SITE + "/about/"); await agree(p); await wait(1900);      // a second open page says no; the first one, still open or brought back with the Back button, must stop too
+    const q = await v.context.newPage(); await q.goto(SITE + "/privacy/"); await q.click("#visitChoice button:nth-child(2)"); await wait(300); const n = v.sent.length;
+    await p.evaluate(() => dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }))); await p.mouse.move(300, 300); await wait(2200); await leave(v); const k = await v.stored();
+    ok(n > 0 && v.sent.length === n, "after a refusal in another page nothing is sent, got " + (v.sent.length - n)); ok(!k.l.includes("base-vid") && !k.s.includes("base-sid"), "and the numbers are removed there too"); },
   async (b) => { const v = await visitor(b), p = v.page; await p.goto(SITE + "/viewer/"); await agree(p); await p.waitForFunction(() => document.querySelectorAll("#floors button").length > 5, null, { timeout: SLOW }); await p.click('#floors [data-f="1"]'); await p.click('[data-only="black"]'); await p.click("#reset");
     const c = await p.locator("#canvas").boundingBox(), x = c.x + c.width / 2, y = c.y + c.height / 2; await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + 90, y + 10, { steps: 4 }); await p.mouse.up(); await p.mouse.wheel(0, 200); await wait(1500); await p.mouse.click(x, y); await wait(1600);
     await p.click("#tab-boq"); await p.locator("#boq [data-row]").first().click(); await leave(v); for (const n of ["model_open", "model_load", "model_floor", "model_isolate", "model_reset", "model_rotate", "model_zoom", "boq_row", "model_time"]) ok(v.count(n) >= 1, "viewer: " + n + " in " + v.names());
