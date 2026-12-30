@@ -55,10 +55,10 @@ const jobs = {
     const old = ["/boq/villa/", "/quote.html"];                       // two older Arabic pages with their own layout
     const titles = new Map(), links = new Set();
     const one = async (page, url) => {
-      await page.goto("about:blank"); await page.waitForTimeout(50); page.problems = [];      // a model still loading on the page before must not count here
+      page.at = "leaving the page before"; await page.goto("about:blank"); await page.waitForTimeout(50); page.problems = []; page.at = "opening";      // a model still loading on the page before must not count here
       await page.setViewportSize({ width: /viewer|walk/.test(url) ? 390 : 360, height: 800 });      // load as a phone, then widen
       await page.goto(URL_ + url, { waitUntil: "load" });
-      const heavy = /viewer|walk/.test(url);
+      const heavy = /viewer|walk/.test(url); page.at = "reading";
       const d = await page.evaluate(async (widths) => {
         const root = document.documentElement;
         return { title: document.title, h1: document.querySelectorAll("h1").length, lang: root.lang, dir: root.dir, text: document.body.innerText,
@@ -75,14 +75,15 @@ const jobs = {
       if (!ar) ok(!/[\u0600-\u06FF]{3}/.test(d.text.replace(/عربي/g, "")), `${url} Arabic text on the English page`);
       d.hrefs.forEach((h) => { if (h.startsWith("/")) links.add(h.split(/[?#]/)[0]); else if (!/^(https?:|mailto:|tel:|#)/.test(h)) ok(false, `${url} relative link ${h}`); });
       for (const width of heavy ? [390, 1280] : [360, 390, 768, 1024, 1440, 1920]) {
-        await page.setViewportSize({ width, height: 800 });
+        page.at = "width " + width; await page.setViewportSize({ width, height: 800 });
         const wide = await page.evaluate(() => document.fonts.ready.then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(document.documentElement.scrollWidth - innerWidth)))))); ok(wide <= 0, `${url} ${wide}px too wide at ${width}`);
       }
       ok(!page.problems.length, `${url} ${page.problems.join(" | ").slice(0, 300)}`);
     };
     await Promise.all([0, 1, 2].map(async (k) => {
-      const page = await open(browser, { reducedMotion: "reduce" });
-      for (let i = k; i < urls.length; i += 3) if (!old.includes(urls[i])) await one(page, urls[i]).catch((e) => ok(false, urls[i] + " " + e.message.slice(0, 200)));
+      let page = await open(browser, { reducedMotion: "reduce" });
+      const late = () => new Promise((_, no) => setTimeout(() => no(new Error("no answer for 90 s after: " + page.at)), 90000).unref());      // a browser that stops answering must be named, not waited for
+      for (let i = k; i < urls.length; i += 3) if (!old.includes(urls[i])) await Promise.race([one(page, urls[i]), late()]).catch(async (e) => { ok(false, urls[i] + " " + e.message.slice(0, 200)); if (/no answer/.test(e.message)) page = await open(browser, { reducedMotion: "reduce" }); });
     }));
     for (const l of links) { const f = path.join(root, decodeURIComponent(l)); ok(fs.existsSync(l.endsWith("/") ? f + "index.html" : f), "missing link target " + l); }
     console.log(urls.length, "pages,", links.size, "internal links");
