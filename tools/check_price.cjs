@@ -27,7 +27,10 @@ async function language(browser, L) {
     await page.click("#reset"); await page.fill("[name=area]", "١٬٠٠٠"); await page.fill("[name=floors]", "٣"); await page.fill("[name=basements]", b); await press(page, sid);
     const got = await total(page); ok(got === want, [L, sid, b, "shows", got].join(" "));
   }
-  if (published.version === "1") { await press(page, "arch"); ok(await total(page) === "80.000" && (await page.$$("#lines .later")).length === 1, L + " an unpublished price is shown"); }
+  if (!published.boq.fixed.bbs) { await press(page, "bbs"); ok(await total(page) === "80.000" && (await page.$$("#lines .later")).length === 1, L + " an unpublished price is shown"); await press(page, "bbs"); }
+  for (const [sids, want] of [[["arch"], "200.000"], [["arch", "struct"], "361.000"], [["mep"], "400.000"]]) {        // the approved BIM prices, LOD 300, 1,000 m²
+    await press(page, "boq_complete", ...sids); const got = await total(page); ok(got === want, [L, sids, "shows", got].join(" ")); await press(page, "boq_complete", ...sids);
+  }
   await press(page, "boq_structural"); ok(await total(page) === "80.000", L + " charged twice"); await press(page, "boq_structural");
   await page.fill("[name=area]", "abc"); ok(await page.getAttribute("[name=area]", "aria-invalid") === "true" && await page.isDisabled("#official"), L + " accepts letters as an area");
   await press(page, "detailed");

@@ -624,7 +624,7 @@ def contact_page():
 def pricing_page():
     hello = ("Hello BASE, I would like a price for a project.", "السلام عليكم، أرغب بمعرفة تكلفة مشروع.")
     page("/pricing/", ("BOQ and BIM price calculator | BASE Design Kuwait", "حاسبة أسعار حصر الكميات وBIM | BASE Design الكويت"),
-         ("Calculate a preliminary price for a villa BOQ in Kuwait, and send any BIM or quantity scope for an official quotation.", "احسب سعراً تقديرياً لحصر كميات فيلا في الكويت، وأرسل أي نطاق BIM أو كميات للحصول على عرض رسمي."),
+         ("Calculate a preliminary price for a villa BOQ or BIM model in Kuwait, then send the project for an official quotation.", "احسب سعراً تقديرياً لحصر كميات فيلا أو نموذج BIM في الكويت، ثم أرسل المشروع للحصول على عرض رسمي."),
          lambda L: pricing.render(L, t, link, wa(L, hello)), css=["/css/pricing.css"], scripts=["/js/pricing-engine.js", "/js/pricing-pdf.js", "/js/pricing.js"], bar="",
          connect=(re.match(r"https://[^/]+", PRICES).group(0),) if PRICES else (), turnstile=True, trail=trail_of(("/pricing/", UI["price"])))
 

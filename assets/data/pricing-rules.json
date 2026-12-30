@@ -9,33 +9,33 @@
  },
  "services": {
   "arch": {
-   "on": false,
-   "rate": null,
-   "min": null,
+   "on": true,
+   "rate": 200,
+   "min": 120000,
    "lod": true,
    "lod_review": [],
    "discount": true
   },
   "struct": {
-   "on": false,
-   "rate": null,
-   "min": null,
+   "on": true,
+   "rate": 180,
+   "min": 120000,
    "lod": true,
    "lod_review": [],
    "discount": true
   },
   "rebar": {
-   "on": false,
-   "rate": null,
-   "min": null,
+   "on": true,
+   "rate": 300,
+   "min": 150000,
    "lod": false,
    "lod_review": [],
    "discount": true
   },
   "hvac": {
-   "on": false,
-   "rate": null,
-   "min": null,
+   "on": true,
+   "rate": 150,
+   "min": 90000,
    "lod": true,
    "lod_review": [
     "400"
@@ -43,9 +43,9 @@
    "discount": true
   },
   "plumbing": {
-   "on": false,
-   "rate": null,
-   "min": null,
+   "on": true,
+   "rate": 110,
+   "min": 75000,
    "lod": true,
    "lod_review": [
     "400"
@@ -53,9 +53,9 @@
    "discount": true
   },
   "elec": {
-   "on": false,
-   "rate": null,
-   "min": null,
+   "on": true,
+   "rate": 130,
+   "min": 90000,
    "lod": true,
    "lod_review": [
     "400"
@@ -63,9 +63,9 @@
    "discount": true
   },
   "fire": {
-   "on": false,
-   "rate": null,
-   "min": null,
+   "on": true,
+   "rate": 100,
+   "min": 75000,
    "lod": true,
    "lod_review": [
     "400"
@@ -73,9 +73,9 @@
    "discount": true
   },
   "mep": {
-   "on": false,
-   "rate": null,
-   "min": null,
+   "on": true,
+   "rate": 400,
+   "min": 260000,
    "lod": true,
    "lod_review": [
     "400"
@@ -83,9 +83,9 @@
    "discount": true
   },
   "coordination": {
-   "on": false,
-   "rate": null,
-   "min": null,
+   "on": true,
+   "rate": 100,
+   "min": 90000,
    "lod": false,
    "lod_review": [],
    "discount": false
@@ -101,22 +101,22 @@
   "other": null
  },
  "lod": {
-  "200": null,
+  "200": 7500,
   "300": 10000,
-  "350": null,
-  "400": null
+  "350": 13500,
+  "400": 20000
  },
  "complexity": {
-  "simple": 10000,
+  "simple": 9000,
   "standard": 10000,
-  "complex": null,
+  "complex": 12500,
   "high": null
  },
  "files": {
   "dwg": 10000,
-  "pdf": 10000,
+  "pdf": 11000,
   "rvt": null,
-  "scan": null,
+  "scan": 12500,
   "sketch": null,
   "cloud": null,
   "incomplete": null
@@ -124,29 +124,29 @@
  "delivery": {
   "flexible": 10000,
   "standard": 10000,
-  "priority": null,
-  "urgent": null
+  "priority": 12000,
+  "urgent": 14000
  },
  "repeat": {
-  "identical": null,
-  "minor": null,
-  "major": null,
+  "identical": 2000,
+  "minor": 4000,
+  "major": 7500,
   "building": null
  },
  "bundles": {
   "two": {
-   "on": false,
-   "bp": 0
+   "on": true,
+   "bp": 500
   },
   "three": {
-   "on": false,
-   "bp": 0
+   "on": true,
+   "bp": 1000
   },
   "complete": {
-   "on": false,
-   "bp": 0
+   "on": true,
+   "bp": 1500
   },
-  "cap": 0
+  "cap": 1500
  },
  "review_types": [
   "hospital",
