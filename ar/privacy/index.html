@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data: https://formspree.io; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data: https://formspree.io https://base-signals-blush.vercel.app; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>الخصوصية | BASE Design الكويت</title>
 <meta name="description" content="ماذا يحدث للبيانات والمخططات التي ترسلها إلى BASE Design.">
@@ -26,7 +26,7 @@
 <link rel="icon" href="/assets/img/brand/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/readex-pro-200-600-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/ibm-plex-sans-arabic-400-arabic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/site.css?v=d9d07361">
+<link rel="stylesheet" href="/css/site.css?v=5c2a2550">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "الرئيسية", "item": "https://basebimkw.com/ar/"}, {"@type": "ListItem", "position": 2, "name": "الخصوصية", "item": "https://basebimkw.com/ar/privacy/"}]}]}</script>
 </head>
 <body>
@@ -49,18 +49,28 @@
 <main id="main">
 <article class="wrap plain">
 <h1 class="title">الخصوصية</h1>
+<p>توضح هذه الصفحة ما يجمعه الموقع ولماذا وإلى متى، وكيف تغيّر رأيك. المسؤول عنه هو BASE Design في الكويت.</p>
 <h2>ما ترسله</h2>
-<p>يطلب نموذج عرض السعر اسمك ورقم واتساب وتفاصيل المشروع. البريد واسم الشركة اختياريان. نستخدمها للرد على طلبك وإعداد عرض السعر.</p>
+<p>يطلب نموذج عرض السعر اسمك ورقم واتساب وتفاصيل المشروع. البريد واسم الشركة اختياريان. نستخدمها للرد على طلبك وإعداد عرض السعر فقط.</p>
 <h2>أين تذهب</h2>
-<p>يصل النموذج إلى بريدنا عبر Formspree، وهي خدمة نماذج في الولايات المتحدة. وإذا اخترت واتساب تنتقل الرسالة عبر واتساب ولا يرسل الموقع شيئاً.</p>
+<p>يصل النموذج إلى بريدنا عبر Formspree، وهي خدمة نماذج في الولايات المتحدة. وتصل نسخة ثانية إلى نظام مكتبنا، وتُشفَّر عند وصولها فلا يفتحها إلا مكتبنا، وتُحذف النسخة المشفرة من الخادم في ألمانيا بعد 90 يوماً. ومع الطلب يصلنا الرابط أو الحملة التي أوصلتك إلينا وأول صفحة فتحتها، ولا شيء غير ذلك عن زيارتك. وإذا اخترت واتساب تنتقل الرسالة عبر واتساب ولا يرسل الموقع شيئاً.</p>
 <h2>حاسبة الأسعار</h2>
 <p>يُحسب السعر داخل متصفحك وتراه دون كتابة اسم أو رقم. إذا طلبت عرض سعر رسمياً يصلنا رقمك واسمك مع بيانات المشروع والسعر الذي ظهر لك. وإذا تابعت على واتساب فقد نحتفظ ببيانات المشروع دون اسمك تحت رقم مرجعي.</p>
 <h2>المخططات</h2>
 <p>لا يستقبل الموقع المخططات ولا يخزنها. الملفات التي ترسلها على واتساب أو بالبريد تُستخدم لمشروعك فقط ولا تُنشر. ويمكنك طلب حذفها في أي وقت.</p>
-<h2>الزيارات</h2>
-<p>يتذكر متصفحك اللغة التي اخترتها، ويحتفظ بإجابات النموذج غير المكتمل حتى تغلق الصفحة. لا نجمع إحصاءات زيارات حالياً. وإذا أضفناها فسيطلب الموقع موافقتك أولاً، ولن تشمل الأسماء أو الأرقام أو تفاصيل المشاريع.</p>
+<h2 id="visits">الزيارات</h2>
+<p>نقيس الزيارات بأنفسنا، دون شركات إعلانات ودون بيع أي بيانات. وهناك ثلاث حالات.</p>
+<p>قبل أن تجيب عن السؤال أسفل الصفحة: نعدّ فتح الصفحة، والموقع أو رابط الحملة الذي قبلها، والدولة، ونوع الجهاز والمتصفح، واستخدام رابط واتساب أو الهاتف أو البريد، وإرسال النموذج. لا نخزن شيئاً على جهازك لهذا الغرض ولا يمكن ربط صفحتين ببعضهما. ويبقى رابط الحملة في الصفحة المفتوحة فقط، ليوضح الطلب من أين جاء.</p>
+<p>إذا وافقت: رقم عشوائي يربط صفحات الزيارة الواحدة، ورقم آخر يبقى 90 يوماً يوضح أن الجهاز عاد. ونرى عندها أيضاً المدينة التقريبية ووقت القراءة ومدى التمرير ومواضع النقر والخدمات والمشاريع والنماذج ثلاثية الأبعاد المستخدمة وسرعة تحميل الصفحات.</p>
+<p>إذا رفضت، أو كان متصفحك يطلب عدم التتبع: لا يُرسل شيء عن زيارتك، ويعمل الموقع كما هو.</p>
+<p>لا نسجل ما تكتبه ولا اسمك أو رقمك ولا كلمات المرور أو الملفات أو موقعك الدقيق، ولا نخزن عنوان IP في الإحصاءات، ولا نحاول معرفة هويتك. تُحذف تفاصيل الزيارة بعد 90 يوماً، ويبقى حتى 25 شهراً سجل بلا أي رقم يربطه بجهاز.</p>
+<p>تُحفظ الإحصاءات على خوادم Vercel وNeon في فرانكفورت بألمانيا. ولمنع إساءة الاستخدام يُحفظ شكل مشفّر من عنوان الإنترنت يتغير يومياً لمدة أقصاها يومان، منفصلاً عن الإحصاءات.</p>
+<h2 id="choice">اختيارك</h2>
+<div id="visitChoice"></div>
+<p>يتذكر متصفحك أيضاً اللغة التي اخترتها، ويحتفظ بإجابات النموذج غير المكتمل حتى تغلق الصفحة. وهذه تبقى على جهازك.</p>
 <h2>حقوقك</h2>
-<p>راسلنا على basedesignkw@gmail.com للاطلاع على بياناتك أو تصحيحها أو حذفها.</p>
+<p>راسلنا على basedesignkw@gmail.com للاطلاع على بياناتك أو تصحيحها أو حذفها، واذكر رقم الطلب إن وُجد. إحصاءات الزيارات لا تحمل أسماء فلا يمكننا إيجاد شخص فيها، واختيار «لا تقِس زياراتي» أعلاه يحذف الأرقام العشوائية من جهازك.</p>
+<p>آخر تعديل: 30 ديسمبر 2026.</p>
 </article>
 
 </main>
@@ -74,8 +84,8 @@
   </div>
 </footer>
 <div class="quickbar"><a class="btn btn-red" href="/ar/contact/" data-track="quote_click">اطلب عرض سعر</a><a class="btn" href="https://wa.me/96597116574?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D9%85%D9%86%D8%A7%D9%82%D8%B4%D8%A9%20%D9%85%D8%B4%D8%B1%D9%88%D8%B9%20%D9%86%D9%85%D8%B0%D8%AC%D8%A9%20%D9%85%D8%B9%D9%84%D9%88%D9%85%D8%A7%D8%AA%20%D8%A7%D9%84%D8%A8%D9%86%D8%A7%D8%A1." target="_blank" rel="noopener">واتساب</a></div>
-<script src="/js/config.js?v=d9d07361" defer></script>
-<script src="/js/site.js?v=d9d07361" defer></script>
-<script src="/js/track.js?v=d9d07361" defer></script>
+<script src="/js/config.js?v=5c2a2550" defer></script>
+<script src="/js/site.js?v=5c2a2550" defer></script>
+<script src="/js/track.js?v=5c2a2550" defer></script>
 </body>
 </html>

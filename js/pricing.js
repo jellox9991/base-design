@@ -213,7 +213,7 @@ $("askClose").addEventListener("click", function(){ ask.close(); });
 function finish(ref, a){
   var n = $("askNote"), l = document.createElement("a"); l.href = waUrl(ref, a && a.ok ? a.total : result.total); l.target = "_blank"; l.rel = "noopener"; l.textContent = say("Send the drawings on WhatsApp", "أرسل المخططات على واتساب");
   tell(n, say("We received your request ", "وصلنا طلبك ") + ref + say(". We review it and reply with the final price.", ". نراجعه ونرد عليك بالسعر النهائي.") + (changed(a) ? say(" Our prices were updated: the estimate is now ", " تم تحديث أسعارنا: السعر التقديري الآن ") + money(a.total) + "." : ""), "is-ok"); n.append(" ", l);
-  $("askSend").hidden = true; $("askClose").textContent = say("Close", "إغلاق"); acted = true; event("pricing_request"); B.track("quote_sent", { method:"pricing" });
+  $("askSend").hidden = true; $("askClose").textContent = say("Close", "إغلاق"); acted = true; event("pricing_request"); B.track("form_submit", { method:"form" });
 }
 askForm.addEventListener("submit", function(ev){
   ev.preventDefault();
@@ -264,7 +264,7 @@ $("pdf").addEventListener("click", function(){
 /* ---------- anonymous totals, only for visitors who agreed ---------- */
 function event(name){ if(events[name]) return; events[name] = 1; B.track(name); }
 addEventListener("pagehide", function(){
-  var yes = null; try{ yes = localStorage.getItem("base-visits"); }catch(e){}
+  var yes = null; try{ if(!localStorage.getItem("base-not-me") && navigator.doNotTrack !== "1" && !navigator.globalPrivacyControl) yes = localStorage.getItem("base-visits"); }catch(e){}
   if(!API || yes !== "yes") return;
   if(started && !acted) events.pricing_abandon = 1;
   var j = read().j, a = result ? result.actual_c / 100 : 0;

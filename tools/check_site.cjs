@@ -11,10 +11,10 @@ const ok = (yes, text) => { done++; if (!yes) { fails.push(text); console.log("F
 
 async function open(browser, options = {}) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, ...options }), page = await context.newPage();
-  page.setDefaultTimeout(12000); page.problems = [];
+  page.setDefaultTimeout(process.env.CI ? 45000 : 12000); page.problems = [];
   await context.route(/formspree|wa\.me|googletagmanager|facebook/, (r) => { page.sent = r.request(); return r.fulfill({ status: page.answer || 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: '{"ok":true}' }); });
   page.on("pageerror", (e) => page.problems.push(e.message));
-  page.on("console", (m) => { if (m.type() === "error") page.problems.push(m.text()); });
+  page.on("console", (m) => { if (m.type() === "error") { const i = page.problems.push(m.text()) - 1, at = m.location(); if (/JSHandle/.test(m.text())) page.problems[i] += " from " + at.url + ":" + at.lineNumber; } });
   page.on("response", (r) => { if (r.status() >= 400) page.problems.push(r.status() + " " + r.url()); });
   return page;
 }
@@ -25,7 +25,7 @@ const jobs = {
     const old = ["/boq/villa/", "/quote.html"];                       // two older Arabic pages with their own layout
     const titles = new Map(), links = new Set();
     const one = async (page, url) => {
-      page.problems = [];
+      await page.goto("about:blank"); await page.waitForTimeout(50); page.problems = [];      // a model still loading on the page before must not count here
       await page.setViewportSize({ width: /viewer|walk/.test(url) ? 390 : 360, height: 800 });      // load as a phone, then widen
       await page.goto(URL_ + url, { waitUntil: "load" });
       const heavy = /viewer|walk/.test(url);
@@ -86,39 +86,42 @@ const jobs = {
   },
 
   async parts(browser) {
-    await Promise.all([
-      (async () => {
+    const list = [
+      async () => {
         const p = await open(browser); await p.goto(URL_ + "/projects/"); const count = () => p.locator("#grid > :visible").count(), all = await count();
         await p.click('.filters button:nth-child(2)'); const some = await count(); ok(some > 0 && some < all, `filter ${all} to ${some}`);
         await p.selectOption("#sort", { index: 1 }); ok((await count()) === some, "sort keeps the filter"); ok(!p.problems.length, "projects " + p.problems);
         await p.goto(URL_ + "/projects/granada-villa/"); const href = await p.locator('a[href*="ref="]').first().getAttribute("href"); ok(/type=villa/.test(href) && /ref=granada-villa/.test(href), "similar project link " + href);
-        await p.waitForSelector(".case-view.live", { timeout: 25000 }).catch(() => ok(false, "project 3D view")); ok(!p.problems.length, "project page " + p.problems);
-      })(),
-      (async () => {
+        await p.waitForSelector(".case-view.live", { timeout: process.env.CI ? 60000 : 25000 }).catch(() => ok(false, "project 3D view")); ok(!p.problems.length, "project page " + p.problems);
+      },
+      async () => {
         const p = await open(browser); await p.goto(URL_ + "/cad-to-revit/"); const r = p.locator(".versus-box input").first(); await r.scrollIntoViewIfNeeded(); await r.focus(); const at = () => p.locator(".versus-box").evaluate((x) => getComputedStyle(x).getPropertyValue("--at"));
         const a = await at(); await p.keyboard.press("ArrowRight"); await p.keyboard.press("ArrowRight"); ok(a !== (await at()), "slider moves with the keyboard");
         await p.click(".versus .chips button:nth-child(3)"); ok((await p.locator(".versus .chips button:nth-child(3)").getAttribute("aria-pressed")) === "true", "comparison picture changes");
         await p.goto(URL_ + "/ar/cad-to-revit/"); await r.scrollIntoViewIfNeeded(); await p.waitForTimeout(400); const b = await p.locator(".versus-box").boundingBox(); await p.mouse.click(b.x + b.width * .8, b.y + b.height / 2);
         ok(Math.abs(parseFloat(await at()) - 80) < 3, "Arabic slider follows the pointer, divider at " + await at());
         await p.goto(URL_ + "/deliverables/"); await p.click('.lod-tabs button:nth-child(4)'); ok(await p.locator('.lod [role="tabpanel"]:visible h3').count() === 1, "one LOD panel shows"); ok(!p.problems.length, "deliverables " + p.problems);
-      })(),
-      (async () => {
+      },
+      async () => {
         const p = await open(browser, { viewport: { width: 390, height: 844 } }); await p.goto(URL_ + "/"); const btn = p.locator(".menu-btn"); await btn.click(); await p.waitForTimeout(400); ok((await btn.getAttribute("aria-expanded")) === "true" && await p.isVisible(".nav-links a"), "phone menu opens"); await p.keyboard.press("Escape"); await p.waitForTimeout(500); ok((await btn.getAttribute("aria-expanded")) === "false" && !(await p.isVisible(".nav-links a")), "Escape closes the menu");
         await p.locator("a.lang:visible").first().click(); await p.waitForURL(/\/ar\//); ok((await p.getAttribute("html", "dir")) === "rtl", "language switch");
         await p.goto(URL_ + "/services/boq.html").catch(() => {}); await p.waitForURL(/quantity-takeoff/); ok(true, "old address redirects");
-      })(),
-      (async () => {
-        const p = await open(browser); await p.goto(URL_ + "/viewer/"); await p.waitForFunction(() => document.querySelectorAll("#floors button").length > 5, null, { timeout: 25000 }).catch(() => ok(false, "viewer loads"));
+      },
+      async () => {
+        const p = await open(browser); await p.goto(URL_ + "/viewer/"); await p.waitForFunction(() => document.querySelectorAll("#floors button").length > 5, null, { timeout: process.env.CI ? 60000 : 25000 }).catch(() => ok(false, "viewer loads"));
         ok(!(await p.isVisible("#tab-clash")), "issue tab stays hidden"); await p.click('[data-only="black"]'); ok(!(await p.isChecked('[value="concrete"]')), "isolate a layer");
         await p.click('[data-clear="walls"]'); ok(await p.isVisible("#clearBy"), "transparency"); await p.click("#reset"); ok(await p.isChecked('[value="concrete"]'), "reset"); ok(!p.problems.length, "viewer " + p.problems);
-      })(),
-    ]);
+      },
+    ];
+    // the shared machines draw 3D without a graphics card: there one part at a time, and its pages are closed after it
+    if (process.env.CI) for (const part of list) { await part(); for (const c of browser.contexts()) await c.close(); }
+    else await Promise.all(list.map((part) => part()));
   },
 };
 
 (async () => {
   // the page round needs no 3D; without it the round takes a minute less
-  const gl = name !== "chromium" ? {} : what === "pages" ? { args: ["--disable-3d-apis"] } : { args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] };
+  const gl = name === "firefox" ? { headless: !process.env.DISPLAY, firefoxUserPrefs: { "webgl.force-enabled": true } } : name !== "chromium" ? {} : what === "pages" ? { args: ["--disable-3d-apis"] } : { args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] };
   const browser = await pw[name].launch(gl);
   try { await jobs[what](browser); } catch (e) { ok(false, e.message); }
   await browser.close();

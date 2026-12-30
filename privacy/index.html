@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data: https://formspree.io; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data: https://formspree.io https://base-signals-blush.vercel.app; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Privacy | BASE Design Kuwait</title>
 <meta name="description" content="What happens to the details and drawings you send to BASE Design.">
@@ -26,7 +26,7 @@
 <link rel="icon" href="/assets/img/brand/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/readex-pro-200-600-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/ibm-plex-sans-arabic-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/site.css?v=d9d07361">
+<link rel="stylesheet" href="/css/site.css?v=5c2a2550">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://basebimkw.com/"}, {"@type": "ListItem", "position": 2, "name": "Privacy", "item": "https://basebimkw.com/privacy/"}]}]}</script>
 </head>
 <body>
@@ -49,18 +49,28 @@
 <main id="main">
 <article class="wrap plain">
 <h1 class="title">Privacy</h1>
+<p>This page says what the site collects, why, for how long, and how to change your mind. BASE Design, Kuwait, is responsible for it.</p>
 <h2>What you send</h2>
-<p>The quote form asks for your name, a WhatsApp number and details of the project. Email and company are optional. We use them to answer your request and to prepare a quotation.</p>
+<p>The quote form asks for your name, a WhatsApp number and details of the project. Email and company are optional. We use them to answer your request and to prepare a quotation, and for nothing else.</p>
 <h2>Where it goes</h2>
-<p>The form is delivered to our mailbox by Formspree, a form service in the United States. If you choose WhatsApp, the message goes through WhatsApp and nothing is sent by this site.</p>
+<p>The form is delivered to our mailbox by Formspree, a form service in the United States. A second copy goes to our own office system. It is encrypted on arrival, so only our office can open it, and the encrypted copy on the server in Germany is deleted after 90 days. With the request we also receive the link or campaign that brought you here and the first page you opened, and nothing else about your visit. If you choose WhatsApp, the message goes through WhatsApp and nothing is sent by this site.</p>
 <h2>The price calculator</h2>
 <p>The price is worked out in your browser and you see it without giving a name or a number. If you ask for an official quotation, we receive your contact details with the project answers and the price you saw. If you continue on WhatsApp, we may keep the project answers without your name, under a reference number.</p>
 <h2>Drawings</h2>
 <p>This site does not accept or store drawings. Files you send by WhatsApp or email are used for your project only and are not published. Ask us to delete them at any time.</p>
-<h2>Visits</h2>
-<p>Your browser remembers the language you chose. It also keeps the answers of an unfinished form until you close the tab. Visit statistics are not collected today. If we add them, the site will ask you first, and names, numbers and project details will never be included.</p>
+<h2 id="visits">Visits</h2>
+<p>We measure visits ourselves, without advertising companies and without selling anything. There are three cases.</p>
+<p>Before you answer the question at the bottom of the page: we count that a page was opened, the website or campaign link before it, the country, the type of device and browser, whether a WhatsApp, phone or email link was used, and that a form was sent. Nothing is stored on your device for this and two pages cannot be connected to each other. The campaign link is kept in the open tab only, so that an enquiry can say where it came from.</p>
+<p>If you allow it: a random number connects the pages of one visit, and another random number, kept for 90 days, tells us that a device came back. We then also see the approximate city, reading time, how far a page was scrolled, where it was clicked, which services, projects and 3D models were used, and how fast pages loaded.</p>
+<p>If you refuse, or your browser asks not to be tracked: nothing about your visit is sent, and the site works the same.</p>
+<p>We never record what you type, your name or number, passwords, files or your exact location, we do not store your IP address in the statistics, and we do not try to find out who you are. Details of a visit are deleted after 90 days. What remains for up to 25 months is a row without any number that could connect it to a device.</p>
+<p>The statistics are kept on servers of Vercel and Neon in Frankfurt, Germany. To stop abuse, a scrambled form of the internet address that changes every day is kept for up to two days, apart from the statistics.</p>
+<h2 id="choice">Your choice</h2>
+<div id="visitChoice"></div>
+<p>Your browser also remembers the language you chose, and keeps the answers of an unfinished form until you close the tab. These stay on your device.</p>
 <h2>Your rights</h2>
-<p>Write to basedesignkw@gmail.com to see, correct or delete what we hold about you.</p>
+<p>Write to basedesignkw@gmail.com to see, correct or delete what we hold about you. Quote the request number if you have one. Visit statistics carry no name, so we cannot find a person in them; choosing “Do not measure my visits” above also removes the random numbers from your device.</p>
+<p>Last changed: 30 December 2026.</p>
 </article>
 
 </main>
@@ -74,8 +84,8 @@
   </div>
 </footer>
 <div class="quickbar"><a class="btn btn-red" href="/contact/" data-track="quote_click">Request a quote</a><a class="btn" href="https://wa.me/96597116574?text=Hello%20BASE%2C%20I%20would%20like%20to%20discuss%20a%20BIM%20project." target="_blank" rel="noopener">WhatsApp</a></div>
-<script src="/js/config.js?v=d9d07361" defer></script>
-<script src="/js/site.js?v=d9d07361" defer></script>
-<script src="/js/track.js?v=d9d07361" defer></script>
+<script src="/js/config.js?v=5c2a2550" defer></script>
+<script src="/js/site.js?v=5c2a2550" defer></script>
+<script src="/js/track.js?v=5c2a2550" defer></script>
 </body>
 </html>
