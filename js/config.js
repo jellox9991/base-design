@@ -24,6 +24,10 @@ window.SITE = {
   // A second copy of each request as JSON, for the office system. Empty until a private intake address exists.
   leadEndpoint: "",
 
+  // Address of the price calculator's own service, e.g. "https://abc.execute-api.eu-north-1.amazonaws.com".
+  // Empty = prices come from assets/data/pricing-rules.json and requests go through the form above.
+  pricingEndpoint: "",
+
   // Visit statistics. Empty = nothing loads and no question is shown. With an id, visitors are asked first.
   ga4: "",             // "G-XXXXXXXXXX"
   metaPixel: "",       // digits only

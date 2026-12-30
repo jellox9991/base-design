@@ -1,0 +1,212 @@
+{
+ "schema": 1,
+ "version": "1",
+ "round_fils": 1000,
+ "lod_suggested": "300",
+ "limits": {
+  "area_c": 3000000,
+  "total": 5000000
+ },
+ "services": {
+  "arch": {
+   "on": false,
+   "rate": null,
+   "min": null,
+   "lod": true,
+   "lod_review": [],
+   "discount": true
+  },
+  "struct": {
+   "on": false,
+   "rate": null,
+   "min": null,
+   "lod": true,
+   "lod_review": [],
+   "discount": true
+  },
+  "rebar": {
+   "on": false,
+   "rate": null,
+   "min": null,
+   "lod": false,
+   "lod_review": [],
+   "discount": true
+  },
+  "hvac": {
+   "on": false,
+   "rate": null,
+   "min": null,
+   "lod": true,
+   "lod_review": [
+    "400"
+   ],
+   "discount": true
+  },
+  "plumbing": {
+   "on": false,
+   "rate": null,
+   "min": null,
+   "lod": true,
+   "lod_review": [
+    "400"
+   ],
+   "discount": true
+  },
+  "elec": {
+   "on": false,
+   "rate": null,
+   "min": null,
+   "lod": true,
+   "lod_review": [
+    "400"
+   ],
+   "discount": true
+  },
+  "fire": {
+   "on": false,
+   "rate": null,
+   "min": null,
+   "lod": true,
+   "lod_review": [
+    "400"
+   ],
+   "discount": true
+  },
+  "mep": {
+   "on": false,
+   "rate": null,
+   "min": null,
+   "lod": true,
+   "lod_review": [
+    "400"
+   ],
+   "discount": true
+  },
+  "coordination": {
+   "on": false,
+   "rate": null,
+   "min": null,
+   "lod": false,
+   "lod_review": [],
+   "discount": false
+  }
+ },
+ "country": {
+  "kw": 10000,
+  "sa": null,
+  "ae": null,
+  "qa": null,
+  "bh": null,
+  "om": null,
+  "other": null
+ },
+ "lod": {
+  "200": null,
+  "300": 10000,
+  "350": null,
+  "400": null
+ },
+ "complexity": {
+  "simple": 10000,
+  "standard": 10000,
+  "complex": null,
+  "high": null
+ },
+ "files": {
+  "dwg": 10000,
+  "pdf": 10000,
+  "rvt": null,
+  "scan": null,
+  "sketch": null,
+  "cloud": null,
+  "incomplete": null
+ },
+ "delivery": {
+  "flexible": 10000,
+  "standard": 10000,
+  "priority": null,
+  "urgent": null
+ },
+ "repeat": {
+  "identical": null,
+  "minor": null,
+  "major": null,
+  "building": null
+ },
+ "bundles": {
+  "two": {
+   "on": false,
+   "bp": 0
+  },
+  "three": {
+   "on": false,
+   "bp": 0
+  },
+  "complete": {
+   "on": false,
+   "bp": 0
+  },
+  "cap": 0
+ },
+ "review_types": [
+  "hospital",
+  "interior",
+  "existing",
+  "other"
+ ],
+ "boq": {
+  "countries": [
+   "kw"
+  ],
+  "fixed_types": [
+   "villa"
+  ],
+  "standard": {
+   "area_c": 160000,
+   "floors": 3,
+   "basements": 1
+  },
+  "review_area_c": 160000,
+  "fixed": {
+   "boq_structural": {
+    "plain": 30000,
+    "basement": 35000
+   },
+   "boq_complete": {
+    "plain": 70000,
+    "basement": 80000
+   }
+  },
+  "extra": {},
+  "area_types": {},
+  "villa_copy": null,
+  "complexity": {
+   "simple": 10000,
+   "standard": 10000,
+   "complex": null,
+   "high": null
+  },
+  "files": {
+   "dwg": 10000,
+   "pdf": 10000,
+   "rvt": null,
+   "scan": null,
+   "sketch": null,
+   "cloud": null,
+   "incomplete": null
+  },
+  "delivery": {
+   "flexible": 10000,
+   "standard": 10000,
+   "priority": null,
+   "urgent": null
+  }
+ },
+ "currency": {
+  "updated": null,
+  "rates": {}
+ },
+ "delivery_text": {
+  "structural_villa": true
+ }
+}

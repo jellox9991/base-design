@@ -370,3 +370,9 @@ html[dir="rtl"] .case-view .m-rot{ right:auto; left:var(--gut); }
   *,*::before,*::after{ animation:none !important; transition-duration:.01ms !important; }
   html{ scroll-behavior:auto; }
 }
+
+/* the way to the calculator */
+.nav-links .nav-price{ border:1px solid var(--line); padding:14px 16px; margin-block:-1px; } .nav-links .nav-price:hover,.nav-links .nav-price[aria-current]{ border-color:#fff; }
+@media (max-width:1320px) and (min-width:1121px){ .nav-links{ gap:14px; } .nav{ gap:16px; } .nav-links a{ font-size:14px; } .nav-links .nav-quote{ padding-inline:14px; } .nav-links .nav-price{ padding-inline:12px; } }
+@media (max-width:1120px){ .nav-links .nav-price{ margin-top:22px; text-align:center; font-size:18px; font-weight:400; } .nav-links .nav-price + .nav-quote{ margin-top:10px; } }
+.lead .price-link{ text-decoration:underline; text-underline-offset:6px; padding:14px 6px; align-self:center; } .lead .price-link:hover{ color:var(--red-text); }

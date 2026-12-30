@@ -61,7 +61,7 @@ function start(){
 }
 function answer(v){ try{ if(v) localStorage.setItem("base-visits", v); return localStorage.getItem("base-visits"); }catch(e){ return null; } }
 
-if(S.ga4 || S.metaPixel){
+if(S.ga4 || S.metaPixel || (S.pricingEndpoint && document.getElementById("pricePage"))){
   if(answer() === "yes") start();
   else if(answer() !== "no"){
     var box = document.createElement("div");
