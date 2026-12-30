@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" data-models="?v=ac88b14f">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-z89Plmvoit5xTxZBwxubtWwvYGx3fkg/qGypD17hw4U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data: https://formspree.io https://base-signals-blush.vercel.app; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-nY4WxGbZ5J66fDjWPqlqfSknoTPKLsCzxrg5pHTW0d8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data: https://formspree.io https://base-signals-blush.vercel.app; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>عينة فيلا تفاعلية | BASE BOQ</title>
 <meta name="description" content="عينة من نموذج Revit حقيقي لفيلا سكنية في الكويت: بدّل بين الهيكل الخرساني والبناء بالطابوق والأبواب والنوافذ، مع صفحة جدول الكميات لكل عرض.">
@@ -19,7 +19,7 @@
 <meta property="og:locale" content="ar_KW">
 <meta name="twitter:card" content="summary_large_image">
 <style>:root{padding-top:env(safe-area-inset-top,0px)}</style>
-<link rel="stylesheet" href="/css/older.css?v=7ff392b6">
+<link rel="stylesheet" href="/css/older.css?v=718b07dc">
 <style>
 /* Layout: one narrow phone column. Black brand band, then the live model, the switch, the matching BOQ sheet and a sticky WhatsApp bar. */
 :root{
@@ -113,7 +113,7 @@ tr.sub td{color:var(--muted)}
 .cta{position:fixed;inset:auto 0 0 0;z-index:5;background:var(--black);
   padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));padding-top:10px}
 .cta .wrap{display:flex;gap:10px;align-items:center}
-.cta a{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;background:var(--red);color:#fff;text-decoration:none;
+.cta a{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;background:var(--red-ink);color:#fff;text-decoration:none;
   font-family:var(--display);font-weight:700;font-size:1rem;padding:12px 12px;border-radius:5px;white-space:nowrap}
 .cta a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .cta svg{width:22px;height:22px;flex:none}
@@ -222,9 +222,9 @@ tr.sub td{color:var(--muted)}
   </div>
 </div>
 
-<script src="/js/config.js?v=7ff392b6" defer></script>
-<script src="/js/site.js?v=7ff392b6" defer></script>
-<script src="/js/track.js?v=7ff392b6" defer></script>
+<script src="/js/config.js?v=718b07dc" defer></script>
+<script src="/js/site.js?v=718b07dc" defer></script>
+<script src="/js/track.js?v=718b07dc" defer></script>
 <script src="/assets/vendor/three-r128/three.min.js"></script>
 <script src="/assets/vendor/three-r128/OrbitControls.js"></script>
 <script>
@@ -326,7 +326,7 @@ setView(start);
  }catch(e){document.getElementById('loading').textContent='تعذّر تحميل النموذج.';return;}
  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
- stage.prepend(renderer.domElement);
+ renderer.domElement.setAttribute("role","img"); renderer.domElement.setAttribute("aria-label","نموذج ثلاثي الأبعاد للفيلا. الكميات مكتوبة في الجداول أسفل النموذج."); stage.prepend(renderer.domElement);
  const scene=new THREE.Scene();
  const mn=data.min,mx=data.max,span=[mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2]];
  const ctr=new THREE.Vector3((mn[0]+mx[0])/2,(mn[1]+mx[1])/2,(mn[2]+mx[2])/2);

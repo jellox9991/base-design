@@ -79,11 +79,14 @@ const jobs = {
         const wide = await page.evaluate(() => document.fonts.ready.then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(document.documentElement.scrollWidth - innerWidth)))))); ok(wide <= 0, `${url} ${wide}px too wide at ${width}`);
       }
       ok(!page.problems.length, `${url} ${page.problems.join(" | ").slice(0, 300)}`);
+      if (heavy) await page.goto("about:blank");      // stop drawing before the next 3D page has its turn
     };
+    let turn = Promise.resolve();      // 3D pages take turns: drawn by the processor, several at once can leave Firefox without a frame for minutes
+    const alone = (work) => (turn = turn.then(work, work));
     await Promise.all([0, 1, 2].map(async (k) => {
       let page = await open(browser, { reducedMotion: "reduce" });
       const late = () => new Promise((_, no) => setTimeout(() => no(new Error("no answer for 90 s after: " + page.at)), 90000).unref());      // a browser that stops answering must be named, not waited for
-      for (let i = k; i < urls.length; i += 3) if (!old.includes(urls[i])) await Promise.race([one(page, urls[i]), late()]).catch(async (e) => { ok(false, urls[i] + " " + e.message.slice(0, 200)); if (/no answer/.test(e.message)) console.log("  ", await Promise.race([page.evaluate(async () => { let n = 0, f = 0; const go = () => { n++; requestAnimationFrame(go); }; go(); document.fonts.ready.then(() => { f = 1; }); await new Promise((r) => setTimeout(r, 4000)); return JSON.stringify({ frames: n, fonts: f, hidden: document.hidden, size: innerWidth, page: document.querySelector("main")?.className }); }), new Promise((r) => setTimeout(r, 15000, "the page itself does not answer"))]).catch((x) => x.message)); if (/no answer/.test(e.message)) page = await open(browser, { reducedMotion: "reduce" }); });
+      for (let i = k; i < urls.length; i += 3) if (!old.includes(urls[i])) await (/viewer|walk/.test(urls[i]) ? alone : (work) => work())(() => Promise.race([one(page, urls[i]), late()])).catch(async (e) => { ok(false, urls[i] + " " + e.message.slice(0, 200)); if (/no answer/.test(e.message)) console.log("  ", await Promise.race([page.evaluate(async () => { let n = 0, f = 0; const go = () => { n++; requestAnimationFrame(go); }; go(); document.fonts.ready.then(() => { f = 1; }); await new Promise((r) => setTimeout(r, 4000)); return JSON.stringify({ frames: n, fonts: f, hidden: document.hidden, size: innerWidth, page: document.querySelector("main")?.className }); }), new Promise((r) => setTimeout(r, 15000, "the page itself does not answer"))]).catch((x) => x.message)); if (/no answer/.test(e.message)) page = await open(browser, { reducedMotion: "reduce" }); });
     }));
     for (const l of links) { const f = path.join(root, decodeURIComponent(l)); ok(fs.existsSync(l.endsWith("/") ? f + "index.html" : f), "missing link target " + l); }
     console.log(urls.length, "pages,", links.size, "internal links");

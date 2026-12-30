@@ -343,7 +343,7 @@ def closing(L, title, text, *buttons):
 
 
 def boq_panel(L):
-    return f"""<section class="split"><a class="split-pic" href="{link('/viewer/', L)}">{picture('/assets/img/story/blocks.webp', '', sizes='(max-width:860px) 100vw, 50vw')}</a>
+    return f"""<section class="split"><a class="split-pic" tabindex="-1" aria-hidden="true" href="{link('/viewer/', L)}">{picture('/assets/img/story/blocks.webp', '', sizes='(max-width:860px) 100vw, 50vw')}</a>
   <div><h2 class="title">{t(("Check a sample bill", "اطّلع على عينة جدول"), L)}</h2>
   <p>{t(("Rows from an issued villa BOQ, with prices removed. Open the 3D model, choose a row, and the elements it counts turn red.", "بنود من جدول كميات فيلا بدون أسعار. افتح النموذج واختر بنداً، فتظهر العناصر التي يحسبها باللون الأحمر."), L)}</p>
   {cta(L, ("/viewer/", ("Open the 3D model", "افتح النموذج"), "red"), ("/assets/samples/base-boq-sample.xlsx", ("Sample Excel", "عينة Excel"), "line", "download"), ("/assets/samples/base-boq-sample.pdf", ("Sample PDF", "عينة PDF"), "line"))}</div></section>"""
@@ -373,7 +373,7 @@ def rebar_show(L):
 def rebar_panel(L):
     """The same model as a half-width panel, for the service, projects and landing pages."""
     n = REBAR[0]["totals"]
-    return f"""<section class="split"><a class="split-pic" href="{link('/rebar-viewer/', L)}">{picture('/assets/rebar/villa-032/poster.webp', '', sizes='(max-width:860px) 100vw, 50vw')}</a>
+    return f"""<section class="split"><a class="split-pic" tabindex="-1" aria-hidden="true" href="{link('/rebar-viewer/', L)}">{picture('/assets/rebar/villa-032/poster.webp', '', sizes='(max-width:860px) 100vw, 50vw')}</a>
   <div><h2 class="title">{t(("See every bar in 3D", "شاهد كل سيخ بعرض ثلاثي الأبعاد"), L)}</h2>
   <p>{t((f"The reinforcement of a Kuwait villa as it was modelled in Revit: {fmt(n['bars'])} bars in {n['elements']} concrete elements. Filter by floor, element or diameter, and open any column to see its steel.", f"حديد تسليح فيلا في الكويت كما نُمذج في ريفيت: {fmt(n['bars'])} سيخاً في {n['elements']} عنصراً خرسانياً. اختر الدور أو العنصر أو القطر، وافتح أي عمود لترى حديده."), L)}</p>
   {cta(L, ("/rebar-viewer/", ("Explore Reinforcement in 3D", "استكشف حديد التسليح ثلاثي الأبعاد"), "red", 'data-track="model_open" data-label="rebar"'), (REBAR_FORM, ("Request Reinforcement Modelling", "اطلب نمذجة حديد التسليح"), "line", 'data-track="quote_click"'))}</div></section>"""
