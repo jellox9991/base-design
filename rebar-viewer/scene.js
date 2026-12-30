@@ -138,7 +138,7 @@ export class Scene3D {
       g.setAttribute("aFrom", new THREE.InterleavedBufferAttribute(this.buffer, 4, 0)); g.setAttribute("aTo", new THREE.InterleavedBufferAttribute(this.buffer, 4, 4)); return g;
     };
     this.tubes = [tube(3), tube(8)];
-    this.rebar = new THREE.Mesh(this.tubes[0], this.material(barVertex, barFragment, this.setInfo, this.setState, { side: THREE.DoubleSide })); this.rebar.frustumCulled = false; this.rebar.renderOrder = 1; this.scene.add(this.rebar);
+    this.rebar = new THREE.Mesh(this.tubes[0], this.material(barVertex, barFragment, this.setInfo, this.setState, { side: THREE.DoubleSide })); this.rebar.frustumCulled = false; this.rebar.renderOrder = 1; this.rebar.visible = false; this.scene.add(this.rebar);      // hidden until paint() has set how many bars to draw
     this.shown = null;
   }
   /* element(i) and set(i) give [mode, r, g, b] */
