@@ -43,7 +43,7 @@ def setting(key):
 
 
 WHATSAPP, PHONE, EMAIL, INSTAGRAM, HANDLE = map(setting, ("whatsapp", "phoneDisplay", "email", "instagram", "instagramHandle"))
-FORM, LEADS = setting("formEndpoint"), setting("leadEndpoint")
+FORM, LEADS, EVENTS = setting("formEndpoint"), setting("leadEndpoint"), setting("eventEndpoint")
 GA, PIXEL, VERIFY = setting("ga4"), setting("metaPixel"), setting("searchConsole")
 TURNSTILE = setting("turnstileSiteKey")
 
@@ -365,8 +365,7 @@ def csp(inline, extra=(), turnstile=False):
     if TURNSTILE and turnstile:
         script.append("https://challenges.cloudflare.com")
         frame.append("https://challenges.cloudflare.com")
-    if LEADS:
-        connect.append(re.match(r"https://[^/]+", LEADS).group(0))
+    connect += sorted({re.match(r"https://[^/]+", x).group(0) for x in (LEADS, EVENTS) if x})
     if GA:
         script.append("https://www.googletagmanager.com")
         connect += ["https://*.google-analytics.com", "https://*.analytics.google.com", "https://www.googletagmanager.com"]

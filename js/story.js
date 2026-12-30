@@ -169,7 +169,15 @@ function draw(p, time) {
   plane.material.opacity = mix(.0, .2, day) * (1 - foot);
   plane.visible = foot < 1;
   b.touch(); b.render();
-  hud(p);
+  hud(p); progress(p);
+}
+/* how far visitors get: started at the first building chapter, finished at the BOQ */
+function progress(p) {
+  const note = (name) => window.BASE.track?.(name, { model: name.startsWith("walk") ? "home-walk" : "home-villa" });
+  if (p > 1.2) { note("villa_start"); }
+  if (walk && p > WALK + .1 && p < WALK + 1) note("walk_start");
+  if (walk && p > WALK + .85) note("walk_end");
+  if (p > sections.length - 1.3) note("villa_end");
 }
 const WALK = sections.findIndex((s) => s.id === "walk"), OPEN = sections.findIndex((s) => s.id === "openings");
 

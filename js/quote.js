@@ -83,7 +83,7 @@ function show(n, quiet){
   marks.forEach(function(m, i){ m.classList.toggle("done", i + 1 < n); if(i + 1 === n) m.setAttribute("aria-current", "step"); else m.removeAttribute("aria-current"); m.firstChild.disabled = i + 1 > far; });
   $("back").style.visibility = n === 1 ? "hidden" : ""; $("next").hidden = n === LAST;
   if(n === LAST){ summary(); guard(); }
-  if(!quiet){ steps[n - 1].querySelector("h2").focus({ preventScroll:true }); var top = form.getBoundingClientRect().top; if(top < 0 || top > innerHeight * .5) form.scrollIntoView(); B.track("quote_step", { step:n }); }
+  if(!quiet){ steps[n - 1].querySelector("h2").focus({ preventScroll:true }); var top = form.getBoundingClientRect().top; if(top < 0 || top > innerHeight * .5) form.scrollIntoView(); B.track("form_step", { step:n }); }
 }
 function go(n){
   clear();
@@ -135,11 +135,11 @@ function passed(){ return !S.turnstileSiteKey || !!(check !== null && window.tur
 /* the same answers are sent once: a second press, a reload or the back button does not make a second request */
 function mark(){ var s = JSON.stringify(fields().map(function(f){ return [f.name, f.value]; })), h = 5381; for(var i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36) + "." + s.length; }
 function done(text){ clear(); note.textContent = text; note.className = "form-note is-ok"; }
-function finished(){ try{ sessionStorage.removeItem(DRAFT); }catch(e){} form.classList.add("sent"); }
+function finished(){ ended = true; try{ sessionStorage.removeItem(DRAFT); }catch(e){} form.classList.add("sent"); }
 function attach(no){ var a = document.createElement("a"); a.href = "https://wa.me/" + (S.whatsapp || "96597116574") + "?text=" + encodeURIComponent(say("Drawings for request ", "مخططات الطلب ") + (no || id)); a.target = "_blank"; a.rel = "noopener"; a.textContent = say("Attach the drawings on WhatsApp", "أرفق المخططات على واتساب"); note.append(" ", a); }
 
 $("byWhatsapp").addEventListener("click", function(){
-  window.open(waUrl(), "_blank", "noopener"); B.track("quote_sent", { method:"whatsapp" });
+  window.open(waUrl(), "_blank", "noopener"); ended = true; B.track("form_submit", { method:"whatsapp" });      // the answers stay, the form is not "left"
   done(say("Your request is ready in WhatsApp. Attach the drawings there and send it.", "طلبك جاهز في واتساب. أرفق المخططات هناك وأرسله."));
 });
 form.addEventListener("submit", function(e){
@@ -158,7 +158,7 @@ form.addEventListener("submit", function(e){
   fields().forEach(function(f){ d.append(f.name === "email" ? "email" : named(f), f.text); });
   d.append("Request no.", id); if(ref) d.append("Similar to", ref);
   d.append("Page", L.page + " (" + B.lang + ")");
-  Object.keys(L.campaign).forEach(function(k){ d.append(k, L.campaign[k]); });
+  Object.keys(L.campaign).forEach(function(k){ if(k !== "ref" && k !== "ad") d.append(k, L.campaign[k]); });
   d.append("lead_json", JSON.stringify(L)); d.append("Time on form", Math.round((Date.now() - opened) / 1000) + " s");
   if(check !== null) d.append("cf-turnstile-response", window.turnstile.getResponse(check) || "");
   d.append("_subject", "Quote request " + id + ": " + (L.company || L.name));
@@ -170,7 +170,7 @@ form.addEventListener("submit", function(e){
     try{ sessionStorage.setItem("base-sent", Date.now()); sessionStorage.setItem("base-sent-what", same); sessionStorage.setItem("base-sent-id", id); }catch(x){}
     if(check !== null) window.turnstile.reset(check);      // a check counts once
     if(S.leadEndpoint) fetch(S.leadEndpoint, { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(L) }).catch(function(){});      // the mailbox already has it
-    done(say("Your request " + id + " was sent. We usually reply within one working day.", "وصلنا طلبك رقم " + id + ". نرد غالباً خلال يوم عمل.")); attach(); finished(); B.track("quote_sent", { method:"form" });
+    done(say("Your request " + id + " was sent. We usually reply within one working day.", "وصلنا طلبك رقم " + id + ". نرد غالباً خلال يوم عمل.")); attach(); finished(); B.track("form_submit", { method:"form" });
   }).catch(function(){
     clearTimeout(wait); if(check !== null) window.turnstile.reset(check);
     send.disabled = false; clear(); note.className = "form-note is-err";
@@ -183,7 +183,10 @@ form.noValidate = true; form.classList.add("stepped");
 [form.querySelector(".stepper"), form.querySelector(".step-nav"), $("byWhatsapp")].forEach(function(x){ x.hidden = false; });
 marks.forEach(function(m, i){ m.firstChild.addEventListener("click", function(){ go(i + 1); }); });
 $("next").addEventListener("click", function(){ go(at + 1); }); $("back").addEventListener("click", function(){ clear(); show(at - 1); });
-form.addEventListener("input", function(e){ if(e.target.getAttribute("aria-invalid")) clear(); save(); });
+var begun = false, ended = false;
+function start(){ if(!begun){ begun = true; B.track("form_start"); } }
+B.formLeft = function(){ if(begun && !ended) B.track("form_abandon", { step:at }); };      // the step only, never the answers
+form.addEventListener("input", function(e){ start(); if(e.target.getAttribute("aria-invalid")) clear(); save(); });
 form.addEventListener("change", function(e){ if(e.target.name === "services" && e.target.checked) B.track("service_select", { service:e.target.value }); save(); });
 show(1, true);
 })();

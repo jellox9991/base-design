@@ -21,14 +21,17 @@ window.SITE = {
   // With an empty value the form opens WhatsApp instead.
   formEndpoint: "https://formspree.io/f/mbgokgra",
 
-  // A second copy of each request as JSON, for the office system. Empty until a private intake address exists.
-  leadEndpoint: "",
+  // A second copy of each request for the office system. It is locked on arrival. Empty = the mailbox only.
+  leadEndpoint: "https://base-signals-blush.vercel.app/api/lead",
 
   // Cloudflare Turnstile, the check that keeps robots out of the quote form. Empty = off.
   // Paste the public SITE key here only after its secret key is saved in Formspree (form settings, CAPTCHA).
   turnstileSiteKey: "",
 
-  // Visit statistics. Empty = nothing loads and no question is shown. With an id, visitors are asked first.
+  // BASE's own anonymous visit measurement (js/track.js). Empty = nothing is measured and no question is shown.
+  eventEndpoint: "https://base-signals-blush.vercel.app/api/e",
+
+  // Optional outside statistics. Empty = nothing loads. With an id, they load only after the visitor allows it.
   ga4: "",             // "G-XXXXXXXXXX"
   metaPixel: "",       // digits only
   searchConsole: "xU6VXvL2eDxWq0CxQC97Og5ZqkVD3DQU_5wAlfD0UdQ"    // the content value of Google's verification tag

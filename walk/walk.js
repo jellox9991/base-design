@@ -16,10 +16,13 @@ const STILLS = ["street", "hall", "hall-stair", "first", "second", "roof"];
 let b, walk, t = 0, goal = 0, playing = false, free = null, exposure = 1, last = 0, here = null;
 const glance = { yaw: 0, pitch: 0 }, keys = new Set(), push = { x: 0, y: 0 };
 
+const MODEL = "villa-walk", began = performance.now(), did = (name, data) => BASE.track?.(name, { model: MODEL, ...data });
+did("model_open"); BASE.useModel?.(MODEL, null, false);
 if (webglAvailable()) start().catch(failed); else failed();
 
 function failed(err) {
   if (err) console.error(err);
+  did("model_fail", { why: err ? err.name : "no-webgl" });
   $("status").hidden = true;
   $("stills").hidden = false;
   fetch("/assets/models/villa-01/walk.json" + VERSION).then((r) => r.json()).then((d) => BASE.onLang(() => {
@@ -46,7 +49,7 @@ async function start() {
   exposure = walk.exposure(eye());
   if (new URLSearchParams(location.search).has("free")) roam(true);
   else if (!calm && !asked) play(true);
-  requestAnimationFrame(frame);
+  requestAnimationFrame(frame); did("model_load", { ms: Math.round(performance.now() - began) });
 }
 
 const eye = () => { const p = free || walk.at(t); return { x: p.x, y: p.y + EYE, z: p.z }; };
@@ -63,7 +66,7 @@ function frame(time) {
 }
 
 function tour(dt) {
-  if (playing) { goal = Math.min(1, goal + dt * PACE / walk.metres); if (goal >= 1) play(false); }
+  if (playing) { goal = Math.min(1, goal + dt * PACE / walk.metres); if (goal >= 1) { play(false); did("walk_end"); } }
   const step = goal - t;
   if (Math.abs(step) > 1e-6) { t += calm ? step : step * (1 - Math.exp(-dt * 7)); if (Math.abs(goal - t) < 1e-5) t = goal; b.touch(); }
   if (playing && (glance.yaw || glance.pitch)) for (const k in glance) glance[k] = Math.abs(glance[k]) < .002 ? 0 : glance[k] * Math.exp(-dt * 2);
@@ -136,8 +139,9 @@ function controls() {
     $("stops").innerHTML = walk.stops.map((s) => `<li><button type="button" data-id="${s.id}">${say(s.en, s.ar)}</button></li>`).join("");
     here = null; words();
   });
-  $("play").addEventListener("click", () => play(!playing));
-  $("free").addEventListener("click", () => roam(!free));
+  const begin = () => { did("walk_start"); BASE.useModel?.(MODEL); };
+  $("play").addEventListener("click", () => { begin(); play(!playing); });
+  $("free").addEventListener("click", () => { begin(); roam(!free); });
   $("stops").addEventListener("click", (ev) => {
     const s = walk.stops.find((x) => x.id === ev.target.closest("button")?.dataset.id);
     if (!s) return;
@@ -146,7 +150,7 @@ function controls() {
     if (Math.abs(s.at - t) > .12) t = s.at + (t < s.at ? -.03 : .03);          // far stops: arrive with a short walk
     goal = s.at;
   });
-  along.addEventListener("input", () => { if (free) roam(false); play(false); goal = along.value / 1000; });
+  along.addEventListener("input", () => { begin(); if (free) roam(false); play(false); goal = along.value / 1000; if (goal > .98) did("walk_end"); });
   addEventListener("keydown", (ev) => {
     if (ev.target.closest("input,button,a") || ev.metaKey || ev.ctrlKey || ev.altKey) return;
     if (!/^(Key[WASDQE]|Arrow)/.test(ev.code)) return;
@@ -157,7 +161,7 @@ function controls() {
   addEventListener("blur", () => keys.clear());
 
   let hold = null;
-  canvas.addEventListener("pointerdown", (ev) => { hold = { id: ev.pointerId, x: ev.clientX, y: ev.clientY }; canvas.setPointerCapture(ev.pointerId); if (playing) play(false); });
+  canvas.addEventListener("pointerdown", (ev) => { begin(); hold = { id: ev.pointerId, x: ev.clientX, y: ev.clientY }; canvas.setPointerCapture(ev.pointerId); if (playing) play(false); });
   canvas.addEventListener("pointermove", (ev) => {
     if (!hold || hold.id !== ev.pointerId) return;
     const k = b.camera.fov * Math.PI / 180 / innerHeight, who = free || glance;

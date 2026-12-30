@@ -12,22 +12,25 @@ function frame(now) {
 }
 function run() { if (scene && visible && !document.hidden && !running) { running = true; requestAnimationFrame(frame); } }
 
+function turned() { BASE.track?.("model_rotate", { model: box.dataset.project, project: box.dataset.project }); BASE.useModel?.(box.dataset.project, view); }
 let able = null;
 const webgl = () => { if (able === null) try { const gl = document.createElement("canvas").getContext("webgl2"); able = !!gl; gl?.getExtension("WEBGL_lose_context")?.loseContext(); } catch (e) { able = false; } return able; };
 
 async function start() {
-  if (!webgl()) return;                                            // the picture stays
+  const began = performance.now(), model = box.dataset.project;
+  BASE.track?.("model_open", { model });
+  if (!webgl()) { BASE.track?.("model_fail", { model, why: "no-webgl" }); return; }                                            // the picture stays
   try {
     const { ProjectView } = await import("/js/project.js" + new URL(import.meta.url).search);
-    BASE.getModel(box.dataset.project, (model) => {
-      try { scene = new ProjectView(canvas, { still }); scene.controls.enableZoom = false; scene.load(model); view.classList.add("ready"); run(); } catch (e) { console.warn("3D view unavailable", e); }
+    BASE.getModel(box.dataset.project, (data) => {
+      try { scene = new ProjectView(canvas, { still }); scene.controls.enableZoom = false; scene.load(data); view.classList.add("ready"); run(); BASE.track?.("model_load", { model, ms: Math.round(performance.now() - began) }); } catch (e) { console.warn("3D view unavailable", e); BASE.track?.("model_fail", { model, why: e.name }); }
     });
-  } catch (e) { console.warn("3D view unavailable", e); }         // the picture stays
+  } catch (e) { console.warn("3D view unavailable", e); BASE.track?.("model_fail", { model, why: e.name }); }         // the picture stays
 }
 new IntersectionObserver((list) => { visible = list[list.length - 1].isIntersecting; run(); }).observe(view);
 document.addEventListener("visibilitychange", run);
-view.addEventListener("click", (e) => { const b = e.target.closest("[data-turn]"); if (b && scene) { scene.spin(+b.dataset.turn); BASE.track?.("model_interaction", { model: box.dataset.project }); } });
-canvas.addEventListener("pointerdown", () => BASE.track?.("model_interaction", { model: box.dataset.project }), { once: true });
+view.addEventListener("click", (e) => { const b = e.target.closest("[data-turn]"); if (b && scene) { scene.spin(+b.dataset.turn); turned(); } });
+canvas.addEventListener("pointerdown", turned, { once: true });
 /* phones ask first: the picture is enough for most visits and the model costs data and battery */
 const later = window.requestIdleCallback || ((f) => setTimeout(f, 300));
 const open = view.querySelector(".case-open");
