@@ -86,33 +86,36 @@ const jobs = {
   },
 
   async parts(browser) {
-    await Promise.all([
-      (async () => {
+    const list = [
+      async () => {
         const p = await open(browser); await p.goto(URL_ + "/projects/"); const count = () => p.locator("#grid > :visible").count(), all = await count();
         await p.click('.filters button:nth-child(2)'); const some = await count(); ok(some > 0 && some < all, `filter ${all} to ${some}`);
         await p.selectOption("#sort", { index: 1 }); ok((await count()) === some, "sort keeps the filter"); ok(!p.problems.length, "projects " + p.problems);
         await p.goto(URL_ + "/projects/granada-villa/"); const href = await p.locator('a[href*="ref="]').first().getAttribute("href"); ok(/type=villa/.test(href) && /ref=granada-villa/.test(href), "similar project link " + href);
         await p.waitForSelector(".case-view.live", { timeout: process.env.CI ? 60000 : 25000 }).catch(() => ok(false, "project 3D view")); ok(!p.problems.length, "project page " + p.problems);
-      })(),
-      (async () => {
+      },
+      async () => {
         const p = await open(browser); await p.goto(URL_ + "/cad-to-revit/"); const r = p.locator(".versus-box input").first(); await r.scrollIntoViewIfNeeded(); await r.focus(); const at = () => p.locator(".versus-box").evaluate((x) => getComputedStyle(x).getPropertyValue("--at"));
         const a = await at(); await p.keyboard.press("ArrowRight"); await p.keyboard.press("ArrowRight"); ok(a !== (await at()), "slider moves with the keyboard");
         await p.click(".versus .chips button:nth-child(3)"); ok((await p.locator(".versus .chips button:nth-child(3)").getAttribute("aria-pressed")) === "true", "comparison picture changes");
         await p.goto(URL_ + "/ar/cad-to-revit/"); await r.scrollIntoViewIfNeeded(); await p.waitForTimeout(400); const b = await p.locator(".versus-box").boundingBox(); await p.mouse.click(b.x + b.width * .8, b.y + b.height / 2);
         ok(Math.abs(parseFloat(await at()) - 80) < 3, "Arabic slider follows the pointer, divider at " + await at());
         await p.goto(URL_ + "/deliverables/"); await p.click('.lod-tabs button:nth-child(4)'); ok(await p.locator('.lod [role="tabpanel"]:visible h3').count() === 1, "one LOD panel shows"); ok(!p.problems.length, "deliverables " + p.problems);
-      })(),
-      (async () => {
+      },
+      async () => {
         const p = await open(browser, { viewport: { width: 390, height: 844 } }); await p.goto(URL_ + "/"); const btn = p.locator(".menu-btn"); await btn.click(); await p.waitForTimeout(400); ok((await btn.getAttribute("aria-expanded")) === "true" && await p.isVisible(".nav-links a"), "phone menu opens"); await p.keyboard.press("Escape"); await p.waitForTimeout(500); ok((await btn.getAttribute("aria-expanded")) === "false" && !(await p.isVisible(".nav-links a")), "Escape closes the menu");
         await p.locator("a.lang:visible").first().click(); await p.waitForURL(/\/ar\//); ok((await p.getAttribute("html", "dir")) === "rtl", "language switch");
         await p.goto(URL_ + "/services/boq.html").catch(() => {}); await p.waitForURL(/quantity-takeoff/); ok(true, "old address redirects");
-      })(),
-      (async () => {
+      },
+      async () => {
         const p = await open(browser); await p.goto(URL_ + "/viewer/"); await p.waitForFunction(() => document.querySelectorAll("#floors button").length > 5, null, { timeout: process.env.CI ? 60000 : 25000 }).catch(() => ok(false, "viewer loads"));
         ok(!(await p.isVisible("#tab-clash")), "issue tab stays hidden"); await p.click('[data-only="black"]'); ok(!(await p.isChecked('[value="concrete"]')), "isolate a layer");
         await p.click('[data-clear="walls"]'); ok(await p.isVisible("#clearBy"), "transparency"); await p.click("#reset"); ok(await p.isChecked('[value="concrete"]'), "reset"); ok(!p.problems.length, "viewer " + p.problems);
-      })(),
-    ]);
+      },
+    ];
+    // the shared machines draw 3D without a graphics card: there one part at a time, and its pages are closed after it
+    if (process.env.CI) for (const part of list) { await part(); for (const c of browser.contexts()) await c.close(); }
+    else await Promise.all(list.map((part) => part()));
   },
 };
 
