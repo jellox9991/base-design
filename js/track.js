@@ -178,7 +178,7 @@ function open(){                                   // once for a page: at the st
   open.done = true;
   add("page_view");
   addEventListener("pagehide", leave);
-  addEventListener("pageshow", function(e){ if(e.persisted){ leave.done = false; once = {}; add("page_view"); } });
+  addEventListener("pageshow", function(e){ if(e.persisted){ leave.done = false; once = {}; active = given = modelTime = 0; add("page_view"); } });
   D.addEventListener("visibilitychange", function(){ if(D.hidden) flush(); });
 }
 if(on){
