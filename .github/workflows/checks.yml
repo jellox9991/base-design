@@ -41,4 +41,5 @@ jobs:
         run: |
           python3 -m http.server 5173 >/dev/null 2>&1 &
           sleep 1
-          if [ "${{ matrix.part }}" = measure ]; then node tools/check_measure.cjs ${{ matrix.browser }}; else node tools/check_site.cjs ${{ matrix.part }} ${{ matrix.browser }}; fi
+          run=""; if [ "${{ matrix.browser }}" = firefox ]; then run="xvfb-run -a"; fi     # Firefox draws 3D only with a (virtual) screen
+          if [ "${{ matrix.part }}" = measure ]; then $run node tools/check_measure.cjs ${{ matrix.browser }}; else $run node tools/check_site.cjs ${{ matrix.part }} ${{ matrix.browser }}; fi

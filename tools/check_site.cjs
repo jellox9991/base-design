@@ -118,7 +118,7 @@ const jobs = {
 
 (async () => {
   // the page round needs no 3D; without it the round takes a minute less
-  const gl = name !== "chromium" ? {} : what === "pages" ? { args: ["--disable-3d-apis"] } : { args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] };
+  const gl = name === "firefox" ? { headless: !process.env.DISPLAY, firefoxUserPrefs: { "webgl.force-enabled": true } } : name !== "chromium" ? {} : what === "pages" ? { args: ["--disable-3d-apis"] } : { args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] };
   const browser = await pw[name].launch(gl);
   try { await jobs[what](browser); } catch (e) { ok(false, e.message); }
   await browser.close();
