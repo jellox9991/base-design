@@ -3,7 +3,7 @@
    ============================================================ */
 (function(){
 "use strict";
-var B = window.BASE, VERSION = (/\?.*$/.exec(document.currentScript.src) || [""])[0], MODEL_DIR = "/boq/models/";
+var B = window.BASE, VERSION = document.documentElement.dataset.models || (/\?.*$/.exec(document.currentScript.src) || [""])[0], MODEL_DIR = "/boq/models/";
 var MODELS = {}, WAIT = {};      // WAIT: who asked, until the file arrives
 window.BOQ_MODEL = function(m){
   MODELS[m.no] = prepModel(m);

@@ -370,3 +370,4 @@ html[dir="rtl"] .case-view .m-rot{ right:auto; left:var(--gut); }
   *,*::before,*::after{ animation:none !important; transition-duration:.01ms !important; }
   html{ scroll-behavior:auto; }
 }
+.quote .check:not(:empty){ margin:0 0 18px; }

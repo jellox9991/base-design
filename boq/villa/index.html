@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-models="?v=ac88b14f">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-dxo6EBs9SL2V29/MK/f74YzuhQt19hkiO+KdzvziWf4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data: https://formspree.io https://base-signals-blush.vercel.app; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-z89Plmvoit5xTxZBwxubtWwvYGx3fkg/qGypD17hw4U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data: https://formspree.io https://base-signals-blush.vercel.app; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>عينة فيلا تفاعلية | BASE BOQ</title>
 <meta name="description" content="عينة من نموذج Revit حقيقي لفيلا سكنية في الكويت: بدّل بين الهيكل الخرساني والبناء بالطابوق والأبواب والنوافذ، مع صفحة جدول الكميات لكل عرض.">
@@ -19,7 +19,7 @@
 <meta property="og:locale" content="ar_KW">
 <meta name="twitter:card" content="summary_large_image">
 <style>:root{padding-top:env(safe-area-inset-top,0px)}</style>
-<link rel="stylesheet" href="/css/older.css?v=4882ca76">
+<link rel="stylesheet" href="/css/older.css?v=c5c88155">
 <style>
 /* Layout: one narrow phone column. Black brand band, then the live model, the switch, the matching BOQ sheet and a sticky WhatsApp bar. */
 :root{
@@ -222,9 +222,9 @@ tr.sub td{color:var(--muted)}
   </div>
 </div>
 
-<script src="/js/config.js?v=4882ca76" defer></script>
-<script src="/js/site.js?v=4882ca76" defer></script>
-<script src="/js/track.js?v=4882ca76" defer></script>
+<script src="/js/config.js?v=c5c88155" defer></script>
+<script src="/js/site.js?v=c5c88155" defer></script>
+<script src="/js/track.js?v=c5c88155" defer></script>
 <script src="/assets/vendor/three-r128/three.min.js"></script>
 <script src="/assets/vendor/three-r128/OrbitControls.js"></script>
 <script>
@@ -316,8 +316,15 @@ setView(start);
  const stage=document.getElementById('stage');
  if(!window.THREE){document.getElementById('loading').textContent='تعذّر تحميل العارض ثلاثي الأبعاد.';return;}
  let data;
- try{data=await (await fetch('model.json')).json();}catch(e){document.getElementById('loading').textContent='تعذّر تحميل النموذج.';return;}
- const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
+ /* model.bin holds exactly the corners of model.json in a third of the size (tools/pack_villa_page.py) */
+ try{
+  const r=await fetch('model.bin'+(document.documentElement.dataset.models||'')); if(!r.ok) throw new Error(r.status);
+  const u8=new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()),n=new DataView(u8.buffer).getUint32(0,true);
+  data=JSON.parse(new TextDecoder().decode(u8.subarray(4,4+n))); let at=4+n;
+  const next=c=>{const o=new Uint16Array(c);for(let i=0,v=0;i<c;i++)o[i]=v=v+u8[at+i]+(u8[at+c+i]<<8)&65535;at+=c*2;return o;};
+  data.layers=Object.fromEntries(data.layers.map(([k,points,order])=>{const a=[next(points),next(points),next(points)],id=next(order),q=new Uint16Array(order*3);for(let i=0;i<order*3;i++)q[i]=a[i%3][id[i/3|0]];return [k,q];}));
+ }catch(e){document.getElementById('loading').textContent='تعذّر تحميل النموذج.';return;}
+ const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
  stage.prepend(renderer.domElement);
  const scene=new THREE.Scene();
@@ -332,8 +339,7 @@ setView(start);
  g.rotation.x=-Math.PI/2; g.position.set(ctr.x,-0.02,ctr.z); scene.add(g);
  const edgeMat=new THREE.LineBasicMaterial({color:0x2a2724,transparent:true,opacity:.35});
  for(const k in data.layers){
-  const bin=atob(data.layers[k]); const u8=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
-  const q=new Uint16Array(u8.buffer); const p=new Float32Array(q.length);
+  const q=data.layers[k]; const p=new Float32Array(q.length);
   for(let i=0;i<q.length;i++){const a=i%3;p[i]=mn[a]+q[i]/65535*span[a];}
   const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.BufferAttribute(p,3)); geo.computeVertexNormals();
   const L=LAYERS[k]||{c:0x999999};
@@ -355,7 +361,11 @@ setView(start);
  document.getElementById('loading').remove();
  setView(current);
  window.__render=()=>renderer.render(scene,camera);
- (function loop(){controls.update();renderer.render(scene,camera);requestAnimationFrame(loop);})();
+ /* draws only while the model is on the screen */
+ let seen=true,running=false;
+ function loop(){if(!seen){running=false;return;}controls.update();renderer.render(scene,camera);requestAnimationFrame(loop);}
+ function run(){if(seen&&!running){running=true;requestAnimationFrame(loop);}}
+ new IntersectionObserver(l=>{seen=l[l.length-1].isIntersecting;run();}).observe(stage); run();
 })();
 </script>
 
