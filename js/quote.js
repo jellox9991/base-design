@@ -119,7 +119,7 @@ function finished(){ ended = true; try{ sessionStorage.removeItem(DRAFT); }catch
 function attach(){ var a = document.createElement("a"); a.href = "https://wa.me/" + (S.whatsapp || "96597116574") + "?text=" + encodeURIComponent(say("Drawings for request ", "مخططات الطلب ") + id); a.target = "_blank"; a.rel = "noopener"; a.textContent = say("Attach the drawings on WhatsApp", "أرفق المخططات على واتساب"); note.append(" ", a); }
 
 $("byWhatsapp").addEventListener("click", function(){
-  window.open(waUrl(), "_blank", "noopener"); B.track("form_submit", { method:"whatsapp" });
+  window.open(waUrl(), "_blank", "noopener"); ended = true; B.track("form_submit", { method:"whatsapp" });      // the answers stay, the form is not "left"
   done(say("Your request is ready in WhatsApp. Attach the drawings there and send it.", "طلبك جاهز في واتساب. أرفق المخططات هناك وأرسله."));
 });
 form.addEventListener("submit", function(e){

@@ -161,7 +161,7 @@ function load(src){ var s = D.createElement("script"); s.async = true; s.src = s
 function forget(){ on = false; full = false; queue = []; heat = []; waiting = []; put("sessionStorage", "base-sid", null); put("sessionStorage", "base-visit", null); put("localStorage", "base-vid", null); B.visit = {}; }
 function choose(v){
   answer(v);
-  if(v === "no") forget(); else if(!full){ on = !!URL_ && own && !skip && !refuses; begin(); setTimeout(flush, 1500); }
+  if(v === "no") forget(); else if(!full){ on = !!URL_ && own && !skip && !refuses; if(on) open(); begin(); setTimeout(flush, 1500); }
   settings();
 }
 function leave(){
@@ -173,13 +173,18 @@ function leave(){
   }
   flush();
 }
-if(on){
+function open(){                                   // once for a page: at the start, or when a visitor who had refused allows it here
+  if(open.done) return;
+  open.done = true;
   add("page_view");
-  if(answer() === "yes") begin();
-  setTimeout(flush, 5000);
   addEventListener("pagehide", leave);
   addEventListener("pageshow", function(e){ if(e.persisted){ leave.done = false; once = {}; add("page_view"); } });
   D.addEventListener("visibilitychange", function(){ if(D.hidden) flush(); });
+}
+if(on){
+  open();
+  if(answer() === "yes") begin();
+  setTimeout(flush, 5000);
 }
 
 /* the question: both answers look the same and are one tap */
