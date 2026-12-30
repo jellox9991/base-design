@@ -13,6 +13,7 @@
 .vg-side .qty > div{ padding-block:7px; }
 .vg-side .qty dd{ text-align:end; }
 .vg-side .cta .btn{ flex:1 1 auto; min-height:50px; padding-inline:18px; }
+.vg-tools[inert]{ opacity:.5; }
 .vg-tools h3{ font:400 15px/1.4 var(--f); color:var(--t-2); margin:0 0 8px; }
 .vg-tools .chips{ --rule:var(--line); --fg:var(--t-1); --on:#111; }
 .vg-tools .chips + h3{ margin-top:18px; }

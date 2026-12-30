@@ -151,7 +151,8 @@ const jobs = {
       await p.waitForSelector("#vgTools:not([hidden])", wait).catch(() => ok(false, say + "3D view")); const steps = await p.locator("#vgLevels button").count(); ok(steps >= 2, say + steps + " storeys");
       await p.locator("#vgLevels button").first().click(); ok((await p.locator("#vgLevels button").first().getAttribute("aria-pressed")) === "true", say + "storey");
       await p.click('[data-mark="1"]'); ok((await p.getAttribute('[data-mark="1"]', "aria-pressed")) === "true", say + "highlight");
-      await p.click('[data-villa="012"]'); ok(await p.isVisible('[data-panel="012"]') && /#kasra-plot-villa-012$/.test(p.url()), say + "changes villa");
+      let go; await p.route("**/boq/models/012.js*", async (r) => { await new Promise((f) => (go = f)); await r.continue(); });
+      await p.click('[data-villa="012"]'); await p.waitForTimeout(100); ok(await p.evaluate(() => document.getElementById("vgTools").inert), say + "controls wait for the next model"); while (!go) await p.waitForTimeout(20); go(); await p.waitForFunction(() => !document.getElementById("vgTools").inert, null, wait).catch(() => ok(false, say + "controls come back")); ok(await p.isVisible('[data-panel="012"]') && /#kasra-plot-villa-012$/.test(p.url()), say + "changes villa");
       await p.waitForFunction((n) => document.querySelector('#vgLevels button:last-child').getAttribute("aria-pressed") === "true" && document.querySelector(".vg-view.live"), null, wait).catch(() => ok(false, say + "second villa")); ok(!p.problems.length, say + p.problems);
     });
     // the shared machines draw 3D without a graphics card: there one part at a time, and its pages are closed after it

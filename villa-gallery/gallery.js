@@ -31,7 +31,7 @@ function drawTools() {
     return b;
   }));
   for (const b of marks) { b.disabled = !data.els.some((e) => e.k === +b.dataset.mark && e.z1 > .05); b.setAttribute("aria-pressed", +b.dataset.mark === mark); }
-  tools.hidden = false;
+  tools.hidden = tools.inert = false;
 }
 const redraw = () => { scene.load(data, { upTo, mark, keep: true }); run(); };
 
@@ -49,7 +49,8 @@ function fail(e) { console.warn("3D view unavailable", e); track("model_fail", {
 
 function choose(a, moved = true) {
   if (a === now && moved) return;
-  now = a; data = null; upTo = Infinity; mark = null;
+  now = a; data = null; tools.inert = true;              // no storey or highlight until the new model is here
+  upTo = Infinity; mark = null;
   for (const x of links) x === a ? x.setAttribute("aria-current", "true") : x.removeAttribute("aria-current");
   for (const p of $$("[data-panel]")) p.hidden = p.dataset.panel !== id();
   const img = a.querySelector("img");
