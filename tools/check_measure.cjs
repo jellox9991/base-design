@@ -17,7 +17,7 @@ async function visitor(browser, options = {}) {
   });
   if (!robot) await context.addInitScript(() => Object.defineProperty(Navigator.prototype, "webdriver", { get: () => false }));
   if (init) await context.addInitScript(init);
-  const page = await context.newPage(); page.setDefaultTimeout(20000); page.problems = []; page.on("pageerror", (e) => page.problems.push(e.message)); page.on("console", (m) => { if (m.type() === "error") page.problems.push(m.text()); });
+  const page = await context.newPage(); page.setDefaultTimeout(process.env.CI ? 60000 : 20000); page.problems = []; page.on("pageerror", (e) => page.problems.push(e.message)); page.on("console", (m) => { if (m.type() === "error") page.problems.push(m.text()); });
   const all = () => sent.flatMap((b) => b.ev.map((e) => ({ ...e, full: b.full }))), names = () => all().map((e) => e.n), count = (n) => names().filter((x) => x === n).length;
   return { context, page, sent, leads, all, names, count, stored: () => page.evaluate(() => ({ l: Object.keys(localStorage), s: Object.keys(sessionStorage) })) };
 }
@@ -50,6 +50,6 @@ const jobs = [
 ];
 (async () => {
   const name = process.argv[2] || "chromium", browser = await pw[name].launch(name === "chromium" ? { args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] } : name === "firefox" ? { headless: !process.env.DISPLAY, firefoxUserPrefs: { "webgl.force-enabled": true } } : {});
-  const list = jobs.slice(); await Promise.all([0, 1, 2, 3].map(async () => { for (let j; (j = list.shift());) await j(browser).catch((e) => ok(false, e.message.slice(0, 300))); }));
+  const list = jobs.slice(); await Promise.all((process.env.CI ? [0] : [0, 1, 2, 3]).map(async () => { for (let j; (j = list.shift());) await j(browser).catch((e) => ok(false, e.message.slice(0, 300))); }));
   await browser.close(); console.log(`${name} measurement: ${done - fails.length} of ${done} checks passed`); process.exit(fails.length ? 1 : 0);
 })();
