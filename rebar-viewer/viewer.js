@@ -28,7 +28,7 @@ function part(name, onProgress) {
   const here = () => import("./decode.js" + VERSION).then((m) => m.load(url, f.bytes, onProgress));
   return new Promise((done, fail) => {
     let w; try { w = new Worker(new URL("./decode.js" + VERSION, import.meta.url), { type: "module" }); } catch (e) { here().then(done, fail); return; }
-    w.onmessage = ({ data }) => { if (data.progress !== undefined) return onProgress(data.progress); w.terminate(); data.out ? done(data.out) : fail(new Error(data.error)); };
+    w.onmessage = ({ data }) => { if (data.progress !== undefined) return onProgress(data.progress); w.terminate(); data.out ? done(data.out) : here().then(done, fail); };      // a worker that cannot fetch gets a second try on the page
     w.onerror = () => { w.terminate(); here().then(done, fail); };
     w.postMessage({ url, total: f.bytes });
   });
