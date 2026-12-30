@@ -6,6 +6,8 @@ for villas, towers, chalets and commercial work.
 
 **Live:** https://basebimkw.com/ (the old address, https://jellox9991.github.io/base-design/, redirects there)
 
+`rebar-viewer/` shows the reinforcement of a villa (see `docs/REBAR_VIEWER.md`).
+
 Static HTML/CSS/JS, no framework. The pages are written by `tools/build_site.py`
 from the text and data in `site-src/`; the result is committed and served as it is. three.js is vendored in
 `assets/vendor/three/`. Bilingual
@@ -172,6 +174,7 @@ they are not shown.
 `tools/render_projects.py` renders the project pictures from `boq/models/`, and
 `tools/render_villa.py` the opening villa picture. Both need Blender as a Python (the homepage opening picture is supplied by BASE: set OUT to another folder so it is not overwritten)
 module (`pip install bpy`). Render a project again when its model changes.
+`tools/render_gallery.cjs` takes the pictures of `villa-gallery/` from the live 3D view itself, then run `tools/small_images.py`.
 
 ---
 
@@ -193,6 +196,7 @@ css/site.css                shared styling, full RTL
 _headers                    response headers, read by Cloudflare Pages only (GitHub Pages ignores it)
 .well-known/security.txt    where to report a security problem; renew the date once a year
 viewer/, walk/              viewer and walkthrough code
+villa-gallery/              villa gallery: one live view for all villas with checked figures
 boq/models/NNN.js           structural model per project (generated)
 boq/boq.js, boq/boq.css     tower ascent and sheet gallery on the homepage
 boq/villa/, quote.html      two earlier Arabic pages

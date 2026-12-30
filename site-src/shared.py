@@ -1,7 +1,11 @@
 """Text and data used by more than one page. Pairs are (English, Arabic)."""
 
 NAV = [("/about/", ("About", "من نحن")), ("/services/", ("Services", "الخدمات")), ("/bim-outsourcing/", ("Outsourcing", "خدمات الشركات")),
-       ("/projects/", ("Projects", "المشاريع")), ("/viewer/", ("3D model", "النموذج")), ("/walk/", ("Walkthrough", "الجولة"))]
+       ("/projects/", ("Projects", "المشاريع"))]
+
+EXPLORE_NAME = ("Explore 3D", "استكشف النماذج ثلاثية الأبعاد")
+EXPLORE = [("/villa-gallery/", ("Villa Gallery", "معرض الفلل")), ("/viewer/", ("Interactive BIM Model", "نموذج BIM التفاعلي")), ("/rebar-viewer/", ("Reinforcement Viewer", "استعراض حديد التسليح")), ("/walk/", ("Villa Walkthrough", "جولة داخل الفيلا")),
+           ("/#build", ("Construction Sequence", "مراحل البناء")), ("/#ascent", ("Tower Construction", "مراحل إنشاء البرج"))]
 
 GROUPS = [("model", ("Modelling", "النمذجة")), ("coordinate", ("Coordination", "التنسيق")), ("quantify", ("Quantities and drawings", "الكميات والمخططات")), ("partner", ("Working together", "التعاون"))]
 
