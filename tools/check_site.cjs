@@ -2,6 +2,7 @@
      node tools/check_site.cjs pages  [chromium|firefox|webkit]    all pages in the sitemap: errors, links, titles, overflow
      node tools/check_site.cjs form   [browser]                    the quote form, with sending intercepted (nothing leaves the machine)
      node tools/check_site.cjs parts  [browser]                    language, filters, slider, tabs, menu, 3D pages
+     node tools/check_site.cjs rebar  [browser]                    the reinforcement viewer: counts, filters, isolation, section, floors, tour, widths, quote links
    BASE_URL changes the address (default http://localhost:5173). */
 const pw = require("playwright"), fs = require("fs"), path = require("path");
 const [what = "pages", name = "chromium"] = process.argv.slice(2), URL_ = process.env.BASE_URL || "http://localhost:5173";
@@ -20,6 +21,34 @@ async function open(browser, options = {}) {
 }
 
 const jobs = {
+  async rebar(browser) {
+    const M = JSON.parse(fs.readFileSync(path.join(root, "assets/rebar/villa-032/project.json"), "utf8")), n = (v) => +v.replace(/[^\d.]/g, "");
+    ok(!/revit|OST_|\.rvt|users|\d{6,}/i.test(JSON.stringify([M.types, M.kinds, M.floors, M.name, M.files])), "no Revit ids, files or paths in the public data");
+    ok(M.sets.reduce((a, s) => a + s[2], 0) === 18836, "18,836 bars in the data");
+    const visit = async (lang, width, job) => {
+      const page = await open(browser, { viewport: { width, height: width < 800 ? 780 : 900 }, reducedMotion: "reduce", ...(width < 800 ? { hasTouch: true, isMobile: true } : {}) });
+      await page.goto(URL_ + lang + "/rebar-viewer/"); await page.waitForSelector(".app.done", { timeout: 40000 });
+      page.cell = (r) => page.evaluate((r) => document.querySelectorAll("#totals tr")[r].lastChild.innerText || document.querySelectorAll("#totals tr")[r].lastChild.textContent, r);
+      ok(n(await page.cell(3)) === 18836 && n(await page.cell(6)) === 427, `${lang} ${width} totals`);
+      ok((await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, `${lang} ${width} too wide`);
+      if (job) await job(page); ok(!page.problems.length, `${lang} ${width} ${page.problems.join(" | ").slice(0, 300)}`); await page.context().close();
+    };
+    const desktop = async (page) => {
+      let bars = 0; for (const d of M.diameters) { for (const e of M.diameters) await page.locator(`input[data-dia="${e}"]`).setChecked(e === d); bars += n(await page.cell(3)); } ok(bars === 18836, "diameters add up to " + bars); await page.click('[data-all="dia"]');
+      bars = 0; for (const [i] of M.floors.entries()) { await page.click(`#floors [data-solo="floor:${i}"]`); bars += n(await page.cell(3)); } ok(bars === 18836, "floors add up to " + bars); await page.click('[data-all="floor"]');
+      const seen = () => page.evaluate(() => { const c = document.getElementById("canvas"), r = c.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
+      const [x, y] = await seen(); await page.mouse.click(x, y); ok(await page.isVisible("#element"), "a click selects an element"); const one = await page.cell(3);
+      await page.click('[data-act="isolate"]'); ok((await page.cell(6)).trim() === "1" && (await page.cell(3)) === one, "isolate"); await page.click('[data-act="restore"]'); ok(n(await page.cell(6)) === 427, "restore");
+      await page.click('[data-pop="cut"]'); await page.click('[data-cut="plan"]'); ok(/6\.9/.test(await page.textContent("#cutOut1")), "horizontal cut"); await page.click('[data-cut=""]');
+      await page.click('[data-pop="explode"]'); await page.fill("#explode", "100"); ok((await page.textContent("#explodeOut")) === "100%", "explode"); await page.click("#reset"); ok((await page.textContent("#explodeOut")) === "0%", "reset");
+      await page.click("#tourStart"); for (let i = 0; i < 10; i++) await page.click("#tourNext"); ok(/11 \/ 11/.test(await page.textContent("#tourAt")), "tour"); await page.click("#tourExit"); ok(n(await page.cell(6)) === 427, "after the tour");
+      await page.click("#ask summary"); const wa = decodeURIComponent(await page.getAttribute("#ask .btn-line", "href")); ok(/reinforcement model|نموذج التسليح/.test(wa), "WhatsApp message"); await page.click("#ask .btn-red"); await page.waitForSelector("#quoteForm");
+      ok((await page.evaluate(() => [...document.querySelectorAll('[name="services"]:checked')].map((c) => c.value).join())) === "structural,rebar", "services chosen in the quote form");
+    };
+    await visit("", 1440, desktop); await visit("/ar", 1440, desktop);
+    for (const width of [360, 390, 768, 1920]) for (const lang of ["", "/ar"]) await visit(lang, width);
+  },
+
   async pages(browser) {
     const urls = [...fs.readFileSync(path.join(root, "sitemap.xml"), "utf8").matchAll(/<loc>https:\/\/[^/]+([^<]*)<\/loc>/g)].map((m) => m[1]);
     const old = ["/boq/villa/", "/quote.html"];                       // two older Arabic pages with their own layout

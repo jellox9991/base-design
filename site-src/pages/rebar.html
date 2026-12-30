@@ -1,0 +1,69 @@
+<body class="rv" data-theme="dark">
+<header class="bar">
+  <a class="nav-brand" href="/"><img src="/assets/img/brand/logo.png" alt="BASE, back to the site" data-ar-alt="BASE، العودة إلى الموقع" width="112" height="28"></a>
+  <h1>{{title}}</h1>
+  {{switch}}
+  <a class="btn btn-red" href="{{quote}}" data-track="rebar_quote" data-label="bar" data-en="Request Reinforcement Modelling" data-ar="اطلب نمذجة حديد التسليح">Request Reinforcement Modelling</a>
+</header>
+
+<main class="app" id="app" data-project="{{base}}">
+  <aside class="side side-a" id="left" aria-label="Model" data-en-label="What is shown" data-ar-label="المعروض في النموذج">
+    <button type="button" class="fold" data-fold="left" aria-expanded="true" data-en="Hide" data-ar="إخفاء">Hide</button>
+    <h2 data-en="Show" data-ar="العرض">Show</h2>
+    <div class="modes" id="modes"></div>
+    <label class="range" for="opacity"><span data-en="Concrete transparency" data-ar="شفافية الخرسانة">Concrete transparency</span><output id="opacityOut" class="num"></output></label>
+    <input type="range" id="opacity" min="0" max="100" value="82">
+    <h2><span data-en="Bar diameters" data-ar="أقطار الحديد">Bar diameters</span><button type="button" class="all" data-all="dia" data-en="All" data-ar="الكل">All</button></h2>
+    <div class="dias" id="dias"></div>
+    <h2><span data-en="Elements" data-ar="العناصر">Elements</span><button type="button" class="all" data-all="kind" data-en="All" data-ar="الكل">All</button></h2>
+    <div class="list" id="kinds"></div>
+    <h2><span data-en="Floors" data-ar="الأدوار">Floors</span><button type="button" class="all" data-all="floor" data-en="All" data-ar="الكل">All</button></h2>
+    <div class="list" id="floors"></div>
+  </aside>
+
+  <div class="view" id="view">
+    <img class="still" src="{{poster}}" alt="Reinforcement model" data-ar-alt="نموذج حديد التسليح" width="1600" height="900">
+    <canvas id="canvas" tabindex="0" data-en-label="3D reinforcement model. Drag to orbit, right-drag to pan, scroll to zoom." data-ar-label="نموذج تسليح ثلاثي الأبعاد. اسحب للتدوير، واسحب بالزر الأيمن للتحريك، ومرّر للتكبير."></canvas>
+    <div class="load" id="load" role="status"><p id="loadText" data-en="Loading concrete structure" data-ar="جارٍ تحميل الهيكل الخرساني">Loading concrete structure</p><progress id="loadBar" max="100" value="0"></progress></div>
+    <div class="cube" id="cube" role="group" aria-label="View cube" data-en-label="View cube" data-ar-label="مكعب الاتجاهات"><div id="cubeBox"></div></div>
+    <div class="guide" id="tour" hidden>
+      <div class="guide-text" aria-live="polite"><p class="num" id="tourAt"></p><h2 id="tourTitle"></h2><p id="tourText"></p></div>
+      <div class="row"><button type="button" id="tourPrev" data-en="Previous" data-ar="السابق">Previous</button><button type="button" id="tourPlay"></button><button type="button" id="tourNext" data-en="Next" data-ar="التالي">Next</button><button type="button" id="tourAgain" data-en="Restart" data-ar="من البداية">Restart</button><button type="button" id="tourExit" data-en="Exit" data-ar="خروج">Exit</button></div>
+    </div>
+    <div class="pop" id="pop-views" hidden><div class="row many" id="views"></div></div>
+    <div class="pop" id="pop-cut" hidden>
+      <div class="row many" id="cuts"></div><div id="axes"></div>
+    </div>
+    <div class="pop" id="pop-explode" hidden>
+      <label class="range" for="explode"><span data-en="Separate the floors" data-ar="افصل الأدوار">Separate the floors</span><output id="explodeOut" class="num">0%</output></label>
+      <input type="range" id="explode" min="0" max="100" value="0"><div class="row many" id="explodeFloors"></div>
+    </div>
+    <div class="tools" role="toolbar" aria-label="Tools" data-en-label="Tools" data-ar-label="الأدوات" id="tools">
+      <button type="button" id="fit" data-en="Fit" data-ar="ملاءمة">Fit</button>
+      <button type="button" data-pop="views" aria-expanded="false" data-en="Views" data-ar="المشاهد">Views</button>
+      <button type="button" id="ortho" aria-pressed="false" data-en="Orthographic" data-ar="إسقاط متوازٍ">Orthographic</button>
+      <button type="button" data-pop="cut" aria-expanded="false" data-en="Section box" data-ar="صندوق القطع">Section box</button>
+      <button type="button" data-pop="explode" aria-expanded="false" data-en="Explode" data-ar="تفكيك">Explode</button>
+      <button type="button" id="tourStart" data-en="Start Guided Tour" data-ar="ابدأ الجولة">Start Guided Tour</button>
+      <button type="button" id="theme" aria-pressed="false" data-en="Light" data-ar="خلفية فاتحة">Light</button>
+      <button type="button" id="full" aria-pressed="false" data-en="Full screen" data-ar="ملء الشاشة">Full screen</button>
+      <button type="button" id="reset" data-en="Reset" data-ar="إعادة ضبط">Reset</button>
+    </div>
+    <details class="ask" id="ask"><summary data-en="Need a model like this?" data-ar="تحتاج نموذج مشابه لمشروعك؟">Need a model like this?</summary>
+      <div><a class="btn btn-red" href="{{quote}}" data-track="rebar_quote" data-label="ask" data-en="Request a quote" data-ar="اطلب عرض سعر">Request a quote</a><a class="btn btn-line" href="{{wa}}" target="_blank" rel="noopener" data-en="Ask on WhatsApp" data-ar="اسأل على واتساب">Ask on WhatsApp</a></div></details>
+  </div>
+
+  <aside class="side side-b" id="right" aria-label="Quantities" data-en-label="Quantities and element" data-ar-label="الكميات والعنصر">
+    <button type="button" class="fold" data-fold="right" aria-expanded="true" data-en="Hide" data-ar="إخفاء">Hide</button>
+    <section id="element" aria-live="polite" hidden></section>
+    <h2 data-en="Quantities" data-ar="الكميات">Quantities</h2>
+    <table class="qt"><thead><tr><th></th><th scope="col" data-en="Total project" data-ar="كامل المشروع">Total project</th><th scope="col" id="scope" data-en="Current selection" data-ar="التحديد الحالي">Current selection</th></tr></thead><tbody id="totals"></tbody></table>
+    <p class="fine" id="scopeNote"></p>
+    <h2 data-en="By diameter" data-ar="حسب القطر">By diameter</h2>
+    <div class="scroll"><table class="qt" id="byDia"></table></div>
+    <div id="spread"></div>
+    <p class="fine" data-en="From the Revit model: bars, diameters, elements and floors. Calculated by BASE from the exported geometry: concrete volume from each solid, length along each bar centreline, weight as d²/162 kg per metre. Laps count where they are modelled. No waste is added." data-ar="من نموذج ريفيت: عدد الأسياخ والأقطار والعناصر والأدوار. محسوب من BASE من الشكل المصدّر: حجم الخرسانة من كل مجسم، والطول على محور كل سيخ، والوزن بمعادلة ق²/162 كغ للمتر. تُحسب الوصلات حيث نُمذجت. ولا تُضاف أي نسبة هالك.">From the Revit model: bars, diameters, elements and floors.</p>
+  </aside>
+  <nav class="dock" aria-label="Panels" data-en-label="Panels" data-ar-label="اللوحات"><button type="button" data-sheet="left" aria-pressed="false" data-en="Show" data-ar="العرض">Show</button><button type="button" data-sheet="right" aria-pressed="false" data-en="Quantities" data-ar="الكميات">Quantities</button></nav>
+</main>
+<noscript><p class="fine" data-en="This page needs JavaScript to show the model." data-ar="تحتاج هذه الصفحة إلى JavaScript لعرض النموذج.">This page needs JavaScript to show the model.</p></noscript>

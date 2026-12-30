@@ -6,6 +6,8 @@ for villas, towers, chalets and commercial work.
 
 **Live:** https://basebimkw.com/ (the old address, https://jellox9991.github.io/base-design/, redirects there)
 
+`rebar-viewer/` shows the reinforcement of a villa (see `docs/REBAR_VIEWER.md`).
+
 Static HTML/CSS/JS, no framework. The pages are written by `tools/build_site.py`
 from the text and data in `site-src/`; the result is committed and served as it is. three.js is vendored in
 `assets/vendor/three/`. Bilingual

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-092Ng5cgBf627I+rbOS7SrFp8odS4PcIv7Me5PT4NL8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data: https://formspree.io; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>استعراض حديد التسليح ثلاثي الأبعاد | نموذج ريفيت فعلي | BASE Design</title>
+<meta name="description" content="حديد تسليح فيلا في الكويت بعرض ثلاثي الأبعاد: 18,836 سيخاً داخل 427 عنصراً خرسانياً، مع خيارات عرض حسب الدور والعنصر والقطر.">
+<meta name="theme-color" content="#0a0a0b">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="google-site-verification" content="xU6VXvL2eDxWq0CxQC97Og5ZqkVD3DQU_5wAlfD0UdQ">
+<link rel="canonical" href="https://basebimkw.com/ar/rebar-viewer/">
+<link rel="alternate" hreflang="en" href="https://basebimkw.com/rebar-viewer/">
+<link rel="alternate" hreflang="ar" href="https://basebimkw.com/ar/rebar-viewer/">
+<link rel="alternate" hreflang="x-default" href="https://basebimkw.com/rebar-viewer/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BASE Design">
+<meta property="og:title" content="استعراض حديد التسليح ثلاثي الأبعاد | نموذج ريفيت فعلي | BASE Design">
+<meta property="og:description" content="حديد تسليح فيلا في الكويت بعرض ثلاثي الأبعاد: 18,836 سيخاً داخل 427 عنصراً خرسانياً، مع خيارات عرض حسب الدور والعنصر والقطر.">
+<meta property="og:url" content="https://basebimkw.com/ar/rebar-viewer/">
+<meta property="og:image" content="https://basebimkw.com/assets/img/og/rebar.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ar_KW">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/brand/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/readex-pro-200-600-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/ibm-plex-sans-arabic-400-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/site.css?v=48bb7d08">
+<link rel="stylesheet" href="/rebar-viewer/viewer.css?v=48bb7d08">
+<script type="importmap">{"imports":{"three":"/assets/vendor/three/three.module.min.js","/js/bim.js":"/js/bim.js?v=48bb7d08","/js/walk.js":"/js/walk.js?v=48bb7d08","/rebar-viewer/scene.js":"/rebar-viewer/scene.js?v=48bb7d08"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "الرئيسية", "item": "https://basebimkw.com/ar/"}, {"@type": "ListItem", "position": 2, "name": "استعراض حديد التسليح", "item": "https://basebimkw.com/ar/rebar-viewer/"}]}]}</script>
+</head>
+<body class="rv" data-theme="dark">
+<header class="bar">
+  <a class="nav-brand" href="/ar/"><img src="/assets/img/brand/logo.png" alt="BASE، العودة إلى الموقع" width="112" height="28"></a>
+  <h1>فيلا 032، الكويت</h1>
+  <a class="lang" href="/rebar-viewer/" hreflang="en" lang="en">English</a>
+  <a class="btn btn-red" href="/ar/contact/?for=structural,rebar&amp;ref=rebar-viewer" data-track="rebar_quote" data-label="bar">اطلب نمذجة حديد التسليح</a>
+</header>
+
+<main class="app" id="app" data-project="/assets/rebar/villa-032/">
+  <aside class="side side-a" id="left" aria-label="المعروض في النموذج">
+    <button type="button" class="fold" data-fold="left" aria-expanded="true">إخفاء</button>
+    <h2>العرض</h2>
+    <div class="modes" id="modes"></div>
+    <label class="range" for="opacity"><span>شفافية الخرسانة</span><output id="opacityOut" class="num"></output></label>
+    <input type="range" id="opacity" min="0" max="100" value="82">
+    <h2><span>أقطار الحديد</span><button type="button" class="all" data-all="dia">الكل</button></h2>
+    <div class="dias" id="dias"></div>
+    <h2><span>العناصر</span><button type="button" class="all" data-all="kind">الكل</button></h2>
+    <div class="list" id="kinds"></div>
+    <h2><span>الأدوار</span><button type="button" class="all" data-all="floor">الكل</button></h2>
+    <div class="list" id="floors"></div>
+  </aside>
+
+  <div class="view" id="view">
+    <img class="still" src="/assets/rebar/villa-032/poster-800.webp" alt="نموذج حديد التسليح" width="1600" height="900">
+    <canvas id="canvas" tabindex="0" aria-label="نموذج تسليح ثلاثي الأبعاد. اسحب للتدوير، واسحب بالزر الأيمن للتحريك، ومرّر للتكبير."></canvas>
+    <div class="load" id="load" role="status"><p id="loadText">جارٍ تحميل الهيكل الخرساني</p><progress id="loadBar" max="100" value="0"></progress></div>
+    <div class="cube" id="cube" role="group" aria-label="مكعب الاتجاهات"><div id="cubeBox"></div></div>
+    <div class="guide" id="tour" hidden>
+      <div class="guide-text" aria-live="polite"><p class="num" id="tourAt"></p><h2 id="tourTitle"></h2><p id="tourText"></p></div>
+      <div class="row"><button type="button" id="tourPrev">السابق</button><button type="button" id="tourPlay"></button><button type="button" id="tourNext">التالي</button><button type="button" id="tourAgain">من البداية</button><button type="button" id="tourExit">خروج</button></div>
+    </div>
+    <div class="pop" id="pop-views" hidden><div class="row many" id="views"></div></div>
+    <div class="pop" id="pop-cut" hidden>
+      <div class="row many" id="cuts"></div><div id="axes"></div>
+    </div>
+    <div class="pop" id="pop-explode" hidden>
+      <label class="range" for="explode"><span>افصل الأدوار</span><output id="explodeOut" class="num">0%</output></label>
+      <input type="range" id="explode" min="0" max="100" value="0"><div class="row many" id="explodeFloors"></div>
+    </div>
+    <div class="tools" role="toolbar" aria-label="الأدوات" id="tools">
+      <button type="button" id="fit">ملاءمة</button>
+      <button type="button" data-pop="views" aria-expanded="false">المشاهد</button>
+      <button type="button" id="ortho" aria-pressed="false">إسقاط متوازٍ</button>
+      <button type="button" data-pop="cut" aria-expanded="false">صندوق القطع</button>
+      <button type="button" data-pop="explode" aria-expanded="false">تفكيك</button>
+      <button type="button" id="tourStart">ابدأ الجولة</button>
+      <button type="button" id="theme" aria-pressed="false">خلفية فاتحة</button>
+      <button type="button" id="full" aria-pressed="false">ملء الشاشة</button>
+      <button type="button" id="reset">إعادة ضبط</button>
+    </div>
+    <details class="ask" id="ask"><summary>تحتاج نموذج مشابه لمشروعك؟</summary>
+      <div><a class="btn btn-red" href="/ar/contact/?for=structural,rebar&amp;ref=rebar-viewer" data-track="rebar_quote" data-label="ask">اطلب عرض سعر</a><a class="btn btn-line" href="https://wa.me/96597116574?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%B4%D8%A7%D9%87%D8%AF%D8%AA%20%D9%86%D9%85%D9%88%D8%B0%D8%AC%20%D8%A7%D9%84%D8%AA%D8%B3%D9%84%D9%8A%D8%AD%20%D8%A7%D9%84%D8%AA%D9%81%D8%A7%D8%B9%D9%84%D9%8A%20%D8%B9%D9%84%D9%89%20%D9%85%D9%88%D9%82%D8%B9%20BASE%20Design%20%D9%88%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%A7%D9%84%D8%AD%D8%B5%D9%88%D9%84%20%D8%B9%D9%84%D9%89%20%D8%B9%D8%B1%D8%B6%20%D8%B3%D8%B9%D8%B1%20%D9%84%D8%B9%D9%85%D9%84%20%D9%86%D9%85%D9%88%D8%B0%D8%AC%20%D9%85%D8%B4%D8%A7%D8%A8%D9%87%20%D9%84%D9%85%D8%B4%D8%B1%D9%88%D8%B9%D9%8A." target="_blank" rel="noopener">اسأل على واتساب</a></div></details>
+  </div>
+
+  <aside class="side side-b" id="right" aria-label="الكميات والعنصر">
+    <button type="button" class="fold" data-fold="right" aria-expanded="true">إخفاء</button>
+    <section id="element" aria-live="polite" hidden></section>
+    <h2>الكميات</h2>
+    <table class="qt"><thead><tr><th></th><th scope="col">كامل المشروع</th><th scope="col" id="scope">التحديد الحالي</th></tr></thead><tbody id="totals"></tbody></table>
+    <p class="fine" id="scopeNote"></p>
+    <h2>حسب القطر</h2>
+    <div class="scroll"><table class="qt" id="byDia"></table></div>
+    <div id="spread"></div>
+    <p class="fine">من نموذج ريفيت: عدد الأسياخ والأقطار والعناصر والأدوار. محسوب من BASE من الشكل المصدّر: حجم الخرسانة من كل مجسم، والطول على محور كل سيخ، والوزن بمعادلة ق²/162 كغ للمتر. تُحسب الوصلات حيث نُمذجت. ولا تُضاف أي نسبة هالك.</p>
+  </aside>
+  <nav class="dock" aria-label="اللوحات"><button type="button" data-sheet="left" aria-pressed="false">العرض</button><button type="button" data-sheet="right" aria-pressed="false">الكميات</button></nav>
+</main>
+<noscript><p class="fine">تحتاج هذه الصفحة إلى JavaScript لعرض النموذج.</p></noscript>
+<script src="/js/config.js?v=48bb7d08" defer></script>
+<script src="/js/site.js?v=48bb7d08" defer></script>
+<script src="/js/track.js?v=48bb7d08" defer></script>
+<script type="module" src="/rebar-viewer/viewer.js?v=48bb7d08"></script>
+</body>
+</html>

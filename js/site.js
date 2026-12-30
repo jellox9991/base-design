@@ -37,6 +37,12 @@ if(menuBtn){
   menu.addEventListener("click", function(e){ if(e.target.closest("a")) setMenu(false); });
   document.addEventListener("keydown", function(e){ if(e.key === "Escape" && menu.classList.contains("open")){ setMenu(false); menuBtn.focus(); } });
 }
+/* the Explore 3D list closes when the visitor goes elsewhere */
+var more = $(".nav-more");
+if(more){
+  document.addEventListener("click", function(e){ if(!more.contains(e.target) || e.target.closest("a")) more.open = false; });
+  more.addEventListener("keydown", function(e){ if(e.key === "Escape" && more.open){ more.open = false; more.querySelector("summary").focus(); e.stopPropagation(); } });
+}
 var nav = $("#nav");
 if(nav){
   var solid = function(){ nav.classList.toggle("solid", scrollY > 40); };
