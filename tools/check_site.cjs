@@ -76,7 +76,8 @@ const jobs = {
       d.hrefs.forEach((h) => { if (h.startsWith("/")) links.add(h.split(/[?#]/)[0]); else if (!/^(https?:|mailto:|tel:|#)/.test(h)) ok(false, `${url} relative link ${h}`); });
       for (const width of heavy ? [390, 1280] : [360, 390, 768, 1024, 1440, 1920]) {
         page.at = "width " + width; await page.setViewportSize({ width, height: 800 }); page.at = "measuring at " + width;
-        const wide = await page.evaluate(() => document.fonts.ready.then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(document.documentElement.scrollWidth - innerWidth)))))); ok(wide <= 0, `${url} ${wide}px too wide at ${width}`);
+        // Firefox on GitHub's virtual screen sometimes stops drawing after a resize; reading the width lays the page out anyway
+        const wide = await page.evaluate(() => document.fonts.ready.then(() => new Promise((r) => { const now = () => r(document.documentElement.scrollWidth - innerWidth); requestAnimationFrame(() => requestAnimationFrame(now)); setTimeout(now, 2000); }))); ok(wide <= 0, `${url} ${wide}px too wide at ${width}`);
       }
       ok(!page.problems.length, `${url} ${page.problems.join(" | ").slice(0, 300)}`);
     };
