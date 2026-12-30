@@ -1,0 +1,18 @@
+# Every three hours: ask the visit counter to look at the live website (pages, both languages, 3D viewer, form, certificate)
+# and write down what it saw. A failed run e-mails the owner. No secret is used.
+name: Site watch
+on:
+  schedule:
+    - cron: "25 */3 * * *"
+  workflow_dispatch: {}
+permissions: {}
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Look at the live site
+        run: |
+          answer=$(curl -sS --max-time 60 --retry 2 --retry-delay 20 --retry-all-errors https://base-signals-blush.vercel.app/api/check)
+          echo "$answer"
+          [[ "$answer" == *'"ok":true'* ]]

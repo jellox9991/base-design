@@ -75,7 +75,7 @@ B.track = function(name, data){
   if(window.fbq) window.fbq(lead ? "track" : "trackCustom", lead ? "Lead" : name, out);
 };
 /* what a sent enquiry may say about the visit, only when the visitor allowed measurement */
-B.engagement = function(){ return full ? { agreed:true, active:active + (get("sessionStorage", "base-sid") || {}).before || active, pages:(get("sessionStorage", "base-sid") || {}).pages || 1, bim:!!(get("sessionStorage", "base-sid") || {}).bim } : null; };
+B.engagement = function(){ return full ? { agreed:true, active:active + (get("sessionStorage", "base-sid") || {}).before || active, pages:(get("sessionStorage", "base-sid") || {}).pages || 1, bim:!!(get("sessionStorage", "base-sid") || {}).bim, first:first } : null; };
 /* seconds a model is on screen and in use, from the first touch */
 B.useModel = function(name, el, now){
   if(!model || model.name !== name){ model = { name:name, used:!!now, visible:true }; if(el && "IntersectionObserver" in window) new IntersectionObserver(function(l){ model.visible = l[l.length - 1].isIntersecting; }).observe(el); }

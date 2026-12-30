@@ -1,0 +1,43 @@
+# Runs on every proposed change: the built pages match their sources, and the site works in three browsers.
+# It reads only: no secret, nothing is published from here. Publishing stays with GitHub Pages when a change reaches main.
+name: Site checks
+on:
+  pull_request:
+  workflow_dispatch: {}
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  built:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with: { persist-credentials: false }
+      - run: python3 tools/build_site.py --check
+      - name: No keys in the public files
+        run: |
+          ! grep -rnIE 'AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY|postgres(ql)?://[^ ]+:[^ ]+@|gh[pousr]_[A-Za-z0-9]{30,}|sk_live_|xox[abp]-' --exclude-dir=.git --exclude=checks.yml .
+  browsers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+        part: [measure, form, parts, pages]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce   # v7.2.0
+        with: { node-version: 22 }
+      - run: npm install --no-save --ignore-scripts --prefix "$RUNNER_TEMP/pw" playwright@1.63.0
+      - run: node "$RUNNER_TEMP/pw/node_modules/playwright/cli.js" install --with-deps ${{ matrix.browser }}
+      - name: Check
+        env: { NODE_PATH: "${{ runner.temp }}/pw/node_modules" }
+        run: |
+          python3 -m http.server 5173 >/dev/null 2>&1 &
+          sleep 1
+          if [ "${{ matrix.part }}" = measure ]; then node tools/check_measure.cjs ${{ matrix.browser }}; else node tools/check_site.cjs ${{ matrix.part }} ${{ matrix.browser }}; fi
