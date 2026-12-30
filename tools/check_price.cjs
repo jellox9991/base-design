@@ -43,7 +43,7 @@ async function language(browser, L) {
   const body = page.sent.postData(), from = body.indexOf('name="lead_json"'), lead = JSON.parse(body.slice(body.indexOf("{", from), body.indexOf("\r\n--", from)));
   ok(lead.contact.phone === "99881122" && lead.input.levels.length === 4 && lead.request_id.length === 32 && !("total" in lead), L + " request record");
   ok((await page.textContent("#askNote")).includes("BQ-" + day + "-"), L + " reference"); if (process.env.SHOTS) fs.writeFileSync(path.join(process.env.SHOTS, "lead-" + L + ".json"), JSON.stringify({ lead, note: await page.textContent("#askNote") }));
-  await page.click("#askClose");
+  await page.click("#askClose"); await page.click("#official"); ok(await page.isVisible("#askSend") && await page.textContent("#askNote") === "", L + " no second request after one was sent"); await page.click("#askClose");
   const [pop] = await Promise.all([page.waitForEvent("popup"), page.click("#chat")]); await pop.waitForLoadState(); const text = new URL(pop.url()).searchParams.get("text"); await pop.close();
   ok(text.includes(L === "ar" ? "السعر التقديري: " : "Estimated price: ") && text.includes("1,450") && !text.includes("99881122") && !text.includes("undefined"), L + " WhatsApp text " + text);
   const [file] = await Promise.all([page.waitForEvent("download"), page.click("#pdf")]), pdf = fs.readFileSync(await file.path()); ok(pdf.subarray(0, 5).toString() === "%PDF-" && pdf.length > 60000, L + " PDF " + pdf.length);

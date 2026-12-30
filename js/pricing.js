@@ -203,8 +203,9 @@ $("chat").addEventListener("click", function(){
 });
 
 /* the official request */
-var ask = $("ask"), askForm = $("askForm"), human = null;
+var ask = $("ask"), askForm = $("askForm"), human = null, closeWord = $("askClose").textContent;
 $("official").addEventListener("click", function(){
+  if($("askSend").hidden){ $("askSend").hidden = false; $("askClose").textContent = closeWord; tell($("askNote"), ""); }       // a new request after one that was sent
   if(ask.showModal) ask.showModal(); else ask.setAttribute("open", "");
   if(S.turnstileSiteKey && window.turnstile && human === null){ $("human").hidden = false; human = window.turnstile.render("#human", { sitekey:S.turnstileSiteKey, theme:"dark", language:B.lang }); }
 });
