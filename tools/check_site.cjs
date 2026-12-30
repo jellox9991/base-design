@@ -144,6 +144,17 @@ const jobs = {
         await p.click('[data-clear="walls"]'); ok(await p.isVisible("#clearBy"), "transparency"); await p.click("#reset"); ok(await p.isChecked('[value="concrete"]'), "reset"); ok(!p.problems.length, "viewer " + p.problems);
       },
     ];
+    for (const [lang, width] of [["", 1280], ["/ar", 390]]) list.push(async () => {
+      const wait = { timeout: process.env.CI ? 60000 : 25000 }, p = await open(browser, { viewport: { width, height: 800 }, reducedMotion: "reduce", ...(width < 800 ? { hasTouch: true, isMobile: name !== "firefox" } : {}) }), say = "gallery " + lang + " " + width + " ";
+      await p.goto(URL_ + lang + "/villa-gallery/#al-mutlaa-villa"); ok(await p.isVisible('[data-panel="006"]') && (await p.locator("[data-panel]:visible").count()) === 1, say + "opens the villa in the address");
+      if (width < 800) await p.click(".case-open");
+      await p.waitForSelector("#vgTools:not([hidden])", wait).catch(() => ok(false, say + "3D view")); const steps = await p.locator("#vgLevels button").count(); ok(steps >= 2, say + steps + " storeys");
+      await p.locator("#vgLevels button").first().click(); ok((await p.locator("#vgLevels button").first().getAttribute("aria-pressed")) === "true", say + "storey");
+      await p.click('[data-mark="1"]'); ok((await p.getAttribute('[data-mark="1"]', "aria-pressed")) === "true", say + "highlight");
+      let go; await p.route("**/boq/models/012.js*", async (r) => { await new Promise((f) => (go = f)); await r.continue(); });
+      await p.click('[data-villa="012"]'); await p.waitForTimeout(100); ok(await p.evaluate(() => document.getElementById("vgTools").inert), say + "controls wait for the next model"); while (!go) await p.waitForTimeout(20); go(); await p.waitForFunction(() => !document.getElementById("vgTools").inert, null, wait).catch(() => ok(false, say + "controls come back")); ok(await p.isVisible('[data-panel="012"]') && /#kasra-plot-villa-012$/.test(p.url()), say + "changes villa");
+      await p.waitForFunction((n) => document.querySelector('#vgLevels button:last-child').getAttribute("aria-pressed") === "true" && document.querySelector(".vg-view.live"), null, wait).catch(() => ok(false, say + "second villa")); ok(!p.problems.length, say + p.problems);
+    });
     // the shared machines draw 3D without a graphics card: there one part at a time, and its pages are closed after it
     if (process.env.CI) for (const part of list) { await part(); for (const c of browser.contexts()) await c.close(); }
     else await Promise.all(list.map((part) => part()));

@@ -37,8 +37,9 @@ const CONCRETE = `
 const QUAD = "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }";
 
 export class ProjectView {
-  constructor(canvas, { still = false } = {}) {
-    this.canvas = canvas; this.still = still;
+  /* close: frame only what stands above the ground, so a basement does not make the building small */
+  constructor(canvas, { still = false, close = false } = {}) {
+    this.canvas = canvas; this.still = still; this.close = close;
     const r = this.renderer = new THREE.WebGLRenderer({ canvas, powerPreference: "high-performance" });
     if (!r.extensions.has("EXT_color_buffer_float") && !r.extensions.has("EXT_color_buffer_half_float")) {
       r.dispose();
@@ -55,7 +56,7 @@ export class ProjectView {
     this.material = new THREE.MeshLambertMaterial({ color: new THREE.Color(.55, .535, .51) });
     this.material.onBeforeCompile = (s) => {
       s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vAt;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvAt = position;");
-      s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\n" + NOISE).replace("#include <color_fragment>", CONCRETE);
+      s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\n" + NOISE).replace("#include <color_fragment>", "#include <color_fragment>\n" + CONCRETE);
     };
     this.addSite();
 
@@ -129,10 +130,13 @@ export class ProjectView {
   }
 
   /* model: the prepared data of boq/boq.js, els = [{ z0, z1, pts }] in metres */
-  load(model, { grow = true } = {}) {
+  /* upTo: height in metres to build up to. mark: one kind of element in red. keep: leave the camera where it is */
+  load(model, { grow = true, upTo = Infinity, mark = null, keep = false } = {}) {
     if (this.mesh) { this.scene.remove(this.mesh); this.mesh.geometry.dispose(); }
-    const els = model.els.filter((e) => e.z1 > .05).sort((a, b) => a.z0 - b.z0 || a.z1 - b.z1);
-    const at = [], normal = [], tri = (n, ...p) => { for (const v of p) { at.push(v[0], v[2], -v[1]); normal.push(n[0], n[2], -n[1]); } };
+    const upright = (e) => e.k === 1 || e.k === 4;
+    const els = model.els.filter((e) => e.z1 > .05 && (upright(e) ? e.z0 < upTo - .6 : (e.z0 + e.z1) / 2 < upTo))
+      .map((e) => (upright(e) && e.z1 > upTo ? { ...e, z1: upTo } : e)).sort((a, b) => a.z0 - b.z0 || a.z1 - b.z1);
+    const at = [], normal = [], tint = [], tri = (n, ...p) => { for (const v of p) { at.push(v[0], v[2], -v[1]); normal.push(n[0], n[2], -n[1]); } };
     this.ends = [];
     let top = 0;
     els.forEach((e, i) => {
@@ -151,15 +155,21 @@ export class ProjectView {
         tri(n, [p.x, p.y, z0], [q.x, q.y, z1], [p.x, p.y, z1]);
       });
       this.ends.push(at.length / 3);
+      if (mark !== null) while (tint.length < at.length) tint.push(...(e.k === mark ? [1.5, .12, .16] : [1, 1, 1]));
       top = Math.max(top, z1);
     });
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.Float32BufferAttribute(at, 3));
     g.setAttribute("normal", new THREE.Float32BufferAttribute(normal, 3));
+    if (mark !== null) g.setAttribute("color", new THREE.Float32BufferAttribute(tint, 3));
+    if (this.material.vertexColors !== (mark !== null)) { this.material.vertexColors = mark !== null; this.material.needsUpdate = true; }
     g.computeBoundingBox();
     this.mesh = new THREE.Mesh(g, this.material);
     this.mesh.castShadow = this.mesh.receiveShadow = true;
     this.scene.add(this.mesh);
+    if (keep && this.box) { this.shown = 1; this.round = 0; this.lit = false; return; }
+    this.outline = g.attributes.position;                 // the whole building: the frame stays the same when floors are taken off
+    this.lit = false;
     this.box = g.boundingBox.clone(); this.box.min.y = 0;
     this.ball = this.box.getBoundingSphere(new THREE.Sphere());
     this.top = top; this.tall = !!TALL[model.no];
@@ -174,14 +184,15 @@ export class ProjectView {
     const { camera, box, top, tall } = this, a = this.angle, mid = box.getCenter(new THREE.Vector3());
     camera.fov = tall ? 30 : 27; camera.updateProjectionMatrix();
     const look = new THREE.Vector3(mid.x, top * (tall ? .5 : .42), mid.z), p = new THREE.Vector3();
-    const corners = this.mesh.geometry.attributes.position, v = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), h = v * camera.aspect;
+    const corners = this.outline, v = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), h = v * camera.aspect;
     let d = 15;
     for (let fits = false; !fits && d < 3000; d *= 1.02) {
       camera.position.set(mid.x + Math.cos(a) * d, 1.7 + top * .3 + d * (tall ? .07 : .12), mid.z - Math.sin(a) * d);
       camera.lookAt(look); camera.updateMatrixWorld();
       fits = true;
       for (let i = 0; i < corners.count && fits; i += 7) {
-        p.fromBufferAttribute(corners, i).applyMatrix4(camera.matrixWorldInverse);
+        p.fromBufferAttribute(corners, i); if (this.close) p.y = Math.max(0, p.y);
+        p.applyMatrix4(camera.matrixWorldInverse);
         fits = p.z < -1 && Math.abs(p.x) < -p.z * h * .92 && Math.abs(p.y) < -p.z * v * .88;
       }
     }
