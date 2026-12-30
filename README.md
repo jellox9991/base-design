@@ -23,7 +23,9 @@ and the others) redirect, so links already shared keep working.
 Change the source, then run `python tools/build_site.py`. Never edit the generated
 `index.html` files: the next run replaces them. `--check` tells whether they are up to date.
 The same run puts a version in the css, js and model addresses, so returning visitors
-never get old files with a new page.
+never get old files with a new page. The 3D models have their own version, so they are not
+downloaded again when only a page changes. Outside addresses are refused by each page's content
+policy: `page(..., connect=("https://…",))` opens one for one page, `turnstile=True` allows the check there.
 
 ### `js/config.js`: contact details
 
@@ -32,6 +34,7 @@ WhatsApp, phone, email, Instagram and the form address. Four more are empty unti
 - `ga4`, `metaPixel`: visit statistics. With an id, visitors are asked first and nothing loads before they agree.
 - `searchConsole`: Google's verification code for the `<head>`.
 - `leadEndpoint`: a private address that takes a JSON copy of each request.
+- `turnstileSiteKey`: Cloudflare's check against robots in the quote form. Empty is off. Save the secret key in Formspree first, then put the public site key here: with the key only on one side, requests are refused.
 
 ### `site-src/projects.json`: the projects
 
@@ -83,6 +86,8 @@ python -m http.server 5173 &
 node tools/check_site.cjs pages     # every page: links, titles, languages, widths
 node tools/check_site.cjs form      # the quote form; nothing is really sent
 node tools/check_site.cjs parts     # filters, slider, menu, 3D pages
+node tools/check_security.cjs       # content policy, outside addresses, form protection, 3D downloads
+python tools/pack_villa_page.py --check   # the packed villa model equals its source
 ```
 
 The checks need Playwright. Merging to `main` publishes at once.
@@ -185,6 +190,8 @@ js/case.js, js/project.js   3D view on a project page
 js/bim.js                   building renderer shared by story, walk and viewer
 js/story.js, js/walk.js     scroll-driven construction, walking
 css/site.css                shared styling, full RTL
+_headers                    response headers, read by Cloudflare Pages only (GitHub Pages ignores it)
+.well-known/security.txt    where to report a security problem; renew the date once a year
 viewer/, walk/              viewer and walkthrough code
 boq/models/NNN.js           structural model per project (generated)
 boq/boq.js, boq/boq.css     tower ascent and sheet gallery on the homepage

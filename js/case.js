@@ -12,7 +12,8 @@ function frame(now) {
 }
 function run() { if (scene && visible && !document.hidden && !running) { running = true; requestAnimationFrame(frame); } }
 
-const webgl = () => { try { return !!document.createElement("canvas").getContext("webgl2"); } catch (e) { return false; } };
+let able = null;
+const webgl = () => { if (able === null) try { const gl = document.createElement("canvas").getContext("webgl2"); able = !!gl; gl?.getExtension("WEBGL_lose_context")?.loseContext(); } catch (e) { able = false; } return able; };
 
 async function start() {
   if (!webgl()) return;                                            // the picture stays

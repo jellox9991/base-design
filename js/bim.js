@@ -14,8 +14,8 @@ import * as THREE from "three";
 import { GLTFLoader } from "./../assets/vendor/three/GLTFLoader.js";
 import { MeshoptDecoder } from "./../assets/vendor/three/meshopt_decoder.module.js";
 
-/* the page loads this file as bim.js?v=...; model files take the same version (tools/stamp.py) */
-export const VERSION = new URL(import.meta.url).search;
+/* model files have their own version (data-models on the page, written by tools/build_site.py), so they stay in the browser when only a page changes */
+export const VERSION = document.documentElement.dataset.models || new URL(import.meta.url).search;
 
 export { THREE };
 
@@ -111,8 +111,14 @@ export const DISCIPLINE = {
   mep: ["duct", "pipe", "fixture"],
 };
 
+/* asked once; the test context is given back at once, because a browser allows only a few */
+let able = null;
 export function webglAvailable() {
-  try { return !!document.createElement("canvas").getContext("webgl2"); } catch (e) { return false; }
+  if (able === null) try {
+    const gl = document.createElement("canvas").getContext("webgl2");
+    able = !!gl; gl?.getExtension("WEBGL_lose_context")?.loseContext();
+  } catch (e) { able = false; }
+  return able;
 }
 
 export class Building {
@@ -146,6 +152,24 @@ export class Building {
     this.glassMaterial = this.patch(new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, transparent: true, depthWrite: false }));
     this.solids = [];
     this.dirty = true;
+    this.quality = 1; this.slow = 0; this.drawn = 0;
+    canvas.addEventListener("webglcontextrestored", () => this.touch(true));      // the graphics card took the picture away: draw it again
+    addEventListener("pagehide", (e) => { if (!e.persisted) this.dispose(); });
+  }
+
+  /* gives the graphics memory back */
+  dispose() {
+    this.scene.traverse((o) => { o.geometry?.dispose(); for (const m of [].concat(o.material || [])) m.dispose(); });
+    for (const u of Object.values(this.uniforms)) if (u.value?.isTexture) u.value.dispose();
+    this.renderer.dispose();
+  }
+
+  /* a device that cannot keep up gets fewer pixels, in at most three steps. Shapes and quantities never change. */
+  pace(now) {
+    const gap = now - this.drawn; this.drawn = now;
+    if (gap > 250 || this.quality <= .55) return;                  // a pause between two drawings says nothing about speed
+    this.slow = Math.max(0, this.slow + (gap > 45 ? 1 : -1));
+    if (this.slow > 20) { this.slow = 0; this.quality *= .8; }
   }
 
   async loadModel(url) {
@@ -399,7 +423,7 @@ export class Building {
 
   /* returns true when the canvas changed size */
   resize() {
-    const w = this.canvas.clientWidth, h = this.canvas.clientHeight, dpr = Math.min(devicePixelRatio || 1, this.maxDpr);
+    const w = this.canvas.clientWidth, h = this.canvas.clientHeight, dpr = Math.max(Math.min(1, devicePixelRatio || 1), Math.min(devicePixelRatio || 1, this.maxDpr) * this.quality);
     if (!w || !h || (this.w === w && this.h === h && this.dpr === dpr)) return false;
     Object.assign(this, { w, h, dpr });
     this.renderer.setPixelRatio(dpr);
@@ -415,6 +439,7 @@ export class Building {
     if (!this.dirty) return false;
     this.renderer.render(this.scene, this.camera);
     this.dirty = false;
+    this.pace(performance.now());
     return true;
   }
 }

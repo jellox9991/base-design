@@ -91,6 +91,14 @@ export class ProjectView {
     c.addEventListener("start", () => { this.turn = 0; });
     new ResizeObserver(() => this.resize()).observe(canvas);
     this.round = 0; this.turn = 0; this.shown = 0; this.resize();
+    canvas.addEventListener("webglcontextrestored", () => { this.round = 0; this.lit = false; });
+    addEventListener("pagehide", (e) => { if (!e.persisted) this.dispose(); });
+  }
+
+  /* gives the graphics memory back */
+  dispose() {
+    this.scene.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); o.shadow?.map?.dispose(); });
+    for (const x of [this.frame, this.sum, this.quad.geometry, this.add, this.show, this.renderer]) x.dispose();
   }
 
   lamp(size, colour, power) {

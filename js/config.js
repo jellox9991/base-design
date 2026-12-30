@@ -24,6 +24,10 @@ window.SITE = {
   // A second copy of each request as JSON, for the office system. Empty until a private intake address exists.
   leadEndpoint: "",
 
+  // Cloudflare Turnstile, the check that keeps robots out of the quote form. Empty = off.
+  // Paste the public SITE key here only after its secret key is saved in Formspree (form settings, CAPTCHA).
+  turnstileSiteKey: "",
+
   // Visit statistics. Empty = nothing loads and no question is shown. With an id, visitors are asked first.
   ga4: "",             // "G-XXXXXXXXXX"
   metaPixel: "",       // digits only

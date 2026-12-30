@@ -24,11 +24,14 @@ function fields(){            // [{ name, label, text, value }] for everything f
       out.push({ name:n, step:stepOf(el), label:el.closest("label").querySelector("span").textContent.replace(/\s*\(.*\)/, ""), text:el.tagName === "SELECT" ? el.options[el.selectedIndex].text : el.value.trim(), value:el.value.trim() });
     }
   });
-  return out;
+  return out.map(function(f){ return Object.assign(f, { text:plain(f.text), value:Array.isArray(f.value) ? f.value : plain(f.value) }); });
 }
+/* no control characters and no hidden direction marks in what is sent on; the text itself stays as typed */
+function plain(s){ return String(s).replace(/[\u0000-\u0008\u000b-\u001f\u007f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "").slice(0, 2000); }
 function stepOf(el){ return +el.closest(".step").dataset.step; }
 var ref = (query.get("ref") || "").replace(/[^a-z0-9\-]/g, "").slice(0, 60);
-var id = "WEB-" + new Date().toISOString().slice(2, 10).replace(/-/g, "") + "-" + Math.random().toString(36).slice(2, 6).toUpperCase();
+function code(n){ var a = new Uint8Array(n), s = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; crypto.getRandomValues(a); return [].map.call(a, function(x){ return s[x % 32]; }).join(""); }
+var id = "WEB-" + new Date().toISOString().slice(2, 10).replace(/-/g, "") + "-" + code(6), opened = Date.now();
 var SHORT = { services:["Services", "الخدمات"], have:["Drawings available", "المخططات المتوفرة"], deliverables:["Files wanted", "الملفات المطلوبة"], reach:["Reply by", "طريقة الرد"], name:["Name", "الاسم"], details:["Details", "التفاصيل"] };
 function named(f){ return SHORT[f.name] ? SHORT[f.name][ar ? 1 : 0] : f.label; }
 
@@ -56,6 +59,7 @@ function problem(step){       // [element, message] or null
   if(step === 2){
     var bad = ["basements", "floors", "typical", "area"].filter(function(n){ return !e[n].validity.valid; })[0];
     if(bad) return [e[bad], say("Enter a positive number.", "أدخل رقماً صحيحاً موجباً.")];
+    if(e.typical.value && e.floors.value && +e.typical.value > +e.floors.value) return [e.typical, say("Repeated floors cannot be more than all floors above ground.", "عدد الأدوار المتكررة لا يمكن أن يزيد على كل الأدوار فوق الأرض.")];
     if(e.deadline.value && e.deadline.value < e.deadline.min) return [e.deadline, say("The date has already passed.", "هذا التاريخ مضى.")];
   }
   if(step === 4){
@@ -78,7 +82,7 @@ function show(n, quiet){
   steps.forEach(function(s, i){ s.classList.toggle("on", i + 1 === n); });
   marks.forEach(function(m, i){ m.classList.toggle("done", i + 1 < n); if(i + 1 === n) m.setAttribute("aria-current", "step"); else m.removeAttribute("aria-current"); m.firstChild.disabled = i + 1 > far; });
   $("back").style.visibility = n === 1 ? "hidden" : ""; $("next").hidden = n === LAST;
-  if(n === LAST) summary();
+  if(n === LAST){ summary(); guard(); }
   if(!quiet){ steps[n - 1].querySelector("h2").focus({ preventScroll:true }); var top = form.getBoundingClientRect().top; if(top < 0 || top > innerHeight * .5) form.scrollIntoView(); B.track("quote_step", { step:n }); }
 }
 function go(n){
@@ -113,7 +117,23 @@ if(["monthly", "partner", "outsourcing"].indexOf(query.get("for")) >= 0) pick("t
 if(/^[a-z]+$/.test(query.get("type") || "")) pick("type", query.get("type"));
 form.elements.deadline.min = new Date().toLocaleDateString("en-CA");
 
+/* ---------- Cloudflare Turnstile: loads on the last step only, and only when js/config.js holds a key ---------- */
+var check = null, asked = false;
+function guard(){
+  if(!S.turnstileSiteKey || asked) return;
+  asked = true;
+  var box = document.createElement("div"), s = document.createElement("script"); box.className = "check";
+  form.querySelector('.step[data-step="' + LAST + '"] .cta').before(box);
+  s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; s.async = true;
+  s.onload = function(){ window.turnstile.ready(function(){ check = window.turnstile.render(box, { sitekey:S.turnstileSiteKey, language:B.lang, theme:"dark", appearance:"interaction-only" }); }); };
+  s.onerror = function(){ asked = false; box.remove(); };
+  document.head.appendChild(s);
+}
+function passed(){ return !S.turnstileSiteKey || !!(check !== null && window.turnstile.getResponse(check)); }
+
 /* ---------- sending ---------- */
+/* the same answers are sent once: a second press, a reload or the back button does not make a second request */
+function mark(){ var s = JSON.stringify(fields().map(function(f){ return [f.name, f.value]; })), h = 5381; for(var i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36) + "." + s.length; }
 function done(text){ clear(); note.textContent = text; note.className = "form-note is-ok"; }
 function finished(){ try{ sessionStorage.removeItem(DRAFT); }catch(e){} form.classList.add("sent"); }
 function attach(){ var a = document.createElement("a"); a.href = "https://wa.me/" + (S.whatsapp || "96597116574") + "?text=" + encodeURIComponent(say("Drawings for request ", "مخططات الطلب ") + id); a.target = "_blank"; a.rel = "noopener"; a.textContent = say("Attach the drawings on WhatsApp", "أرفق المخططات على واتساب"); note.append(" ", a); }
@@ -127,6 +147,9 @@ form.addEventListener("submit", function(e){
   if(at < LAST){ go(at + 1); return; }                     // Enter inside a step moves on
   for(var i = 1; i < LAST; i++){ var p = problem(i); if(p){ show(i, true); complain(p); return; } }
   if(form.elements._gotcha.value){ done(say("Your request was sent.", "تم إرسال طلبك.")); return; }     // a bot filled the hidden field
+  if(!passed()){ clear(); note.textContent = say("One moment, we are checking that you are not a robot. Then press Send again, or use WhatsApp.", "لحظة، نتأكد أنك لست روبوتاً. ثم اضغط إرسال مرة أخرى، أو استخدم واتساب."); note.className = "form-note is-err"; guard(); return; }
+  var same = mark(), before = ""; try{ before = sessionStorage.getItem("base-sent-what") || ""; }catch(x){}
+  if(before === same){ done(say("This request was already sent. Change something to send a new one.", "أُرسل هذا الطلب من قبل. غيّر أي معلومة لإرسال طلب جديد.")); attach(); return; }
   var last = 0; try{ last = +sessionStorage.getItem("base-sent") || 0; }catch(x){}
   if(Date.now() - last < 30000){ clear(); note.textContent = say("A request was just sent. Wait half a minute before sending another.", "أُرسل طلب للتو. انتظر نصف دقيقة قبل إرسال طلب آخر."); note.className = "form-note is-err"; return; }
   if(!S.formEndpoint){ $("byWhatsapp").click(); return; }
@@ -136,15 +159,19 @@ form.addEventListener("submit", function(e){
   d.append("Request no.", id); if(ref) d.append("Similar to", ref);
   d.append("Page", L.page + " (" + B.lang + ")");
   Object.keys(L.campaign).forEach(function(k){ d.append(k, L.campaign[k]); });
-  d.append("lead_json", JSON.stringify(L));
+  d.append("lead_json", JSON.stringify(L)); d.append("Time on form", Math.round((Date.now() - opened) / 1000) + " s");
+  if(check !== null) d.append("cf-turnstile-response", window.turnstile.getResponse(check) || "");
   d.append("_subject", "Quote request " + id + ": " + (L.company || L.name));
   clear(); note.textContent = say("Sending…", "جارٍ الإرسال…"); send.disabled = true;
-  fetch(S.formEndpoint, { method:"POST", body:d, headers:{ Accept:"application/json" } }).then(function(r){
+  var stop = new AbortController(), wait = setTimeout(function(){ stop.abort(); }, 25000);
+  fetch(S.formEndpoint, { method:"POST", body:d, headers:{ Accept:"application/json" }, signal:stop.signal }).then(function(r){
+    clearTimeout(wait);
     if(!r.ok) throw new Error(r.status);
-    try{ sessionStorage.setItem("base-sent", Date.now()); }catch(x){}
+    try{ sessionStorage.setItem("base-sent", Date.now()); sessionStorage.setItem("base-sent-what", same); }catch(x){}
     if(S.leadEndpoint) fetch(S.leadEndpoint, { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(L) }).catch(function(){});      // the mailbox already has it
     done(say("Your request " + id + " was sent. We usually reply within one working day.", "وصلنا طلبك رقم " + id + ". نرد غالباً خلال يوم عمل.")); attach(); finished(); B.track("quote_sent", { method:"form" });
   }).catch(function(){
+    clearTimeout(wait); if(check !== null) window.turnstile.reset(check);
     send.disabled = false; clear(); note.className = "form-note is-err";
     note.textContent = say("The form could not send your request. Your answers are still here. Use the WhatsApp button to send the same request.", "تعذّر إرسال الطلب من النموذج. بياناتك ما زالت موجودة. استخدم زر واتساب لإرسال الطلب نفسه.");
   });
