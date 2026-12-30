@@ -28,6 +28,10 @@ window.SITE = {
   // Empty = prices come from assets/data/pricing-rules.json and requests go through the form above.
   pricingEndpoint: "",
 
+  // Cloudflare Turnstile, the check that keeps robots out of the quote form. Empty = off.
+  // Paste the public SITE key here only after its secret key is saved in Formspree (form settings, CAPTCHA).
+  turnstileSiteKey: "",
+
   // BASE's own anonymous visit measurement (js/track.js). Empty = nothing is measured and no question is shown.
   eventEndpoint: "https://base-signals-blush.vercel.app/api/e",
 

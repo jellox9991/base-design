@@ -1,0 +1,24 @@
+# Response headers for Cloudflare Pages. GitHub Pages ignores this file, so it changes nothing until the site is served from Cloudflare.
+# The content policy of each page stays in the page (tools/build_site.py). Here is only what a page cannot say about itself.
+/*
+  Content-Security-Policy: frame-ancestors 'self'; object-src 'none'; base-uri 'self'
+  X-Frame-Options: SAMEORIGIN
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+  Strict-Transport-Security: max-age=31536000
+
+# The 3D files carry their version in the address, so a browser may keep them for a year.
+/assets/models/*
+  Cache-Control: public, max-age=31536000, immutable
+/boq/models/*
+  Cache-Control: public, max-age=31536000, immutable
+/boq/villa/model.bin
+  Cache-Control: public, max-age=31536000, immutable
+/assets/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/vendor/*
+  Cache-Control: public, max-age=604800
+/assets/img/*
+  Cache-Control: public, max-age=604800

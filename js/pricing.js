@@ -203,11 +203,21 @@ $("chat").addEventListener("click", function(){
 });
 
 /* the official request */
-var ask = $("ask"), askForm = $("askForm"), human = null, closeWord = $("askClose").textContent;
+var ask = $("ask"), askForm = $("askForm"), human = null, asked = false, closeWord = $("askClose").textContent;
+/* Cloudflare Turnstile, as on the quote form: loads only when this window opens and js/config.js holds a key */
+function guard(){
+  if(!S.turnstileSiteKey || asked) return;
+  asked = true;
+  var s = document.createElement("script"); s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; s.async = true;
+  s.onload = function(){ window.turnstile.ready(function(){ $("human").hidden = false; human = window.turnstile.render("#human", { sitekey:S.turnstileSiteKey, language:B.lang, theme:"dark", appearance:"interaction-only", "response-field":false }); }); };
+  s.onerror = function(){ asked = false; s.remove(); };
+  document.head.appendChild(s);
+}
+function proof(){ return human === null ? "" : window.turnstile.getResponse(human) || ""; }
 $("official").addEventListener("click", function(){
   if($("askSend").hidden){ $("askSend").hidden = false; $("askClose").textContent = closeWord; tell($("askNote"), ""); }       // a new request after one that was sent
   if(ask.showModal) ask.showModal(); else ask.setAttribute("open", "");
-  if(S.turnstileSiteKey && window.turnstile && human === null){ $("human").hidden = false; human = window.turnstile.render("#human", { sitekey:S.turnstileSiteKey, theme:"dark", language:B.lang }); }
+  guard();
 });
 $("askClose").addEventListener("click", function(){ ask.close(); });
 function finish(ref, a){
@@ -224,14 +234,15 @@ askForm.addEventListener("submit", function(ev){
   if(f._gotcha.value){ tell(n, say("Your request was sent.", "تم إرسال طلبك."), "is-ok"); return; }
   var last = 0; try{ last = +sessionStorage.getItem("base-sent") || 0; }catch(x){}
   if(Date.now() - last < 30000){ tell(n, say("A request was just sent. Wait half a minute before sending another.", "أُرسل طلب للتو. انتظر نصف دقيقة قبل إرسال طلب آخر."), "is-err"); return; }
-  var req = request("official", who), btn = $("askSend"), token = human !== null && window.turnstile ? window.turnstile.getResponse(human) : "";
+  var req = request("official", who), btn = $("askSend"), token = proof();
+  if(S.turnstileSiteKey && !token){ guard(); tell(n, say("One moment, we are checking that you are not a robot. Then press Send again, or use WhatsApp.", "لحظة، نتأكد أنك لست روبوتاً. ثم اضغط إرسال مرة أخرى، أو استخدم واتساب."), "is-err"); return; }
   btn.disabled = true; tell(n, say("Sending…", "جارٍ الإرسال…"));
   send(req, 9000, token ? { "cf-turnstile-response":token } : null).then(function(a){
     return a && a.ok ? [a.ref, a] : reference(req.body.request_id, req.body.day).then(function(r){ return [r, a]; });
   }).then(function(got){
     var ref = got[0], a = got[1];
-    return mail(req.body, who, ref, a).then(function(){ return true; }, function(){ return !!(a && a.ok); }).then(function(ok){       // one of the two is enough
-      btn.disabled = false; if(human !== null && window.turnstile) window.turnstile.reset(human);
+    return mail(req.body, who, ref, a, token).then(function(){ return true; }, function(){ return !!(a && a.ok); }).then(function(ok){       // one of the two is enough
+      btn.disabled = false; if(human !== null) window.turnstile.reset(human);
       if(!ok) throw new Error("not sent");
       try{ sessionStorage.setItem("base-sent", Date.now()); }catch(x){}
       finish(ref, a);
@@ -241,12 +252,13 @@ askForm.addEventListener("submit", function(ev){
     var l = document.createElement("a"); l.href = waUrl("", result.total); l.target = "_blank"; l.rel = "noopener"; l.textContent = say("Send it on WhatsApp instead", "أرسله على واتساب"); n.append(l);
   });
 });
-function mail(body, who, ref, a){
+function mail(body, who, ref, a, token){
   if(!S.formEndpoint) return Promise.reject(new Error("off"));
   var d = new FormData(), total = a && a.ok ? a.total : result.total;
   d.append(say("Name", "الاسم"), who.name); d.append(say("WhatsApp", "واتساب"), who.phone); if(who.company) d.append(say("Company", "الشركة"), who.company); if(who.email) d.append("email", who.email); if(who.note) d.append(say("Notes", "ملاحظات"), who.note);
   d.append(say("Project", "المشروع"), $("what").textContent); d.append(say("Services", "الخدمات"), listed(services()));
   d.append(a && a.ok ? "Estimate" : "Estimate shown (not checked)", total ? money(total) : say("after review", "بعد المراجعة")); d.append("Reference", ref);
+  if(token) d.append("cf-turnstile-response", token);
   if(body) d.append("lead_json", JSON.stringify(body));
   d.append("_subject", "Price request " + ref + ": " + (who.company || who.name));
   return fetch(S.formEndpoint, { method:"POST", body:d, headers:{ Accept:"application/json" } }).then(function(r){ if(!r.ok) throw new Error(r.status); });

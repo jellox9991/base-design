@@ -40,8 +40,8 @@ const FLIGHT = .42, WALKED = .9;                         // when the camera leav
 const sections = $$("[data-chapter]", story).map((el) => ({ el, id: el.dataset.chapter, ...CHAPTERS[el.dataset.chapter] }));
 let b, walk = null, arrivals = [], picked = null, bill = [], now = null, W = 0, narrow = false;
 
-/* stills carry the story when there is no WebGL or motion is unwelcome */
-if (!webglAvailable() || still) fallback();
+/* stills carry the story when there is no WebGL, motion is unwelcome, or the visitor asked the browser to save data */
+if (!webglAvailable() || still || navigator.connection?.saveData) fallback();
 else new IntersectionObserver((seen, watch) => {          // the model loads when the reader is about a screen away
   if (!seen.some((e) => e.isIntersecting)) return;
   watch.disconnect();
@@ -65,7 +65,7 @@ async function start() {
   panel();
   addEventListener("resize", () => b.touch());
   BASE.onLang(() => { now = null; words(); b.touch(); });
-  requestAnimationFrame(frame);
+  new IntersectionObserver((list) => { seen = list[list.length - 1].isIntersecting; run(); }).observe(story);
   await b.loadGroup("masonry");
   await b.loadGroup("openings");
   await b.loadWalk();
@@ -128,10 +128,12 @@ function position() {
   return { i, t };
 }
 
+/* nothing is drawn or measured while the story is off the screen */
+let seen = false, running = false;
+function run() { if (seen && !running) { running = true; requestAnimationFrame(frame); } }
 function frame(time) {
+  if (!seen) { running = false; return; }
   requestAnimationFrame(frame);
-  const box = story.getBoundingClientRect();
-  if (box.bottom < 0 || document.hidden) return;
   if (b.resize() || W !== innerWidth) { W = innerWidth; narrow = W < 860; now = null; }
   const target = position(), goal = target.i + target.t;
   if (now === null) now = goal;

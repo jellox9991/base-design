@@ -46,6 +46,7 @@ def setting(key):
 WHATSAPP, PHONE, EMAIL, INSTAGRAM, HANDLE = map(setting, ("whatsapp", "phoneDisplay", "email", "instagram", "instagramHandle"))
 FORM, LEADS, EVENTS, PRICES = setting("formEndpoint"), setting("leadEndpoint"), setting("eventEndpoint"), setting("pricingEndpoint")
 GA, PIXEL, VERIFY = setting("ga4"), setting("metaPixel"), setting("searchConsole")
+TURNSTILE = setting("turnstileSiteKey")
 
 # ---------------------------------------------------------------- version of css, js and models
 digest = hashlib.sha256()
@@ -53,6 +54,11 @@ for f in ["css/*.css", "js/*.js", "assets/data/*.json", "boq/*.css", "boq/boq.js
     for path in sorted(glob.glob(os.path.join(ROOT, f))):
         digest.update(open(path, "rb").read())
 V = "?v=" + digest.hexdigest()[:8]
+# the 3D files change far less often than the pages: with their own version, a text or style change never makes a visitor download them again
+digest = hashlib.sha256()
+for path in sorted(p for f in ("boq/models/*.js", "assets/models/villa-01/*", "boq/villa/model.bin") for p in glob.glob(os.path.join(ROOT, f))):
+    digest.update(os.path.relpath(path, ROOT).replace(os.sep, "/").encode() + open(path, "rb").read())
+MODELS = "?v=" + digest.hexdigest()[:8]
 
 
 # ---------------------------------------------------------------- projects: checked, then counted once
@@ -359,9 +365,13 @@ ORG = {
 MAP = {"imports": {"three": "/assets/vendor/three/three.module.min.js", "/js/bim.js": "/js/bim.js" + V, "/js/walk.js": "/js/walk.js" + V}}
 
 
-def csp(inline, connect_to=()):
+def csp(inline, extra=(), turnstile=False):
+    """extra: more addresses this one page may talk to. turnstile: this page may show the Cloudflare check, once a key is set."""
     hashes = " ".join("'sha256-" + base64.b64encode(hashlib.sha256(s.encode()).digest()).decode() + "'" for s in inline)
-    script, connect, img = [], ["https://formspree.io", *connect_to], []
+    script, connect, img, frame = [], ["https://formspree.io", *extra], [], []
+    if TURNSTILE and turnstile:
+        script.append("https://challenges.cloudflare.com")
+        frame.append("https://challenges.cloudflare.com")
     connect += sorted({re.match(r"https://[^/]+", x).group(0) for x in (LEADS, EVENTS) if x})
     if GA:
         script.append("https://www.googletagmanager.com")
@@ -373,10 +383,10 @@ def csp(inline, connect_to=()):
         img.append("https://www.facebook.com")
     line = lambda *p: " ".join(x for x in p if x)   # noqa: E731
     return "; ".join([line("default-src 'self'"), line("script-src 'self' 'wasm-unsafe-eval'", hashes, *script), "style-src 'self' 'unsafe-inline'", line("img-src 'self' data: blob:", *img), "font-src 'self'",
-                      line("connect-src 'self' blob: data:", *connect), "worker-src 'self' blob:", "object-src 'none'", "frame-src 'none'", "base-uri 'self'", "form-action 'self' https://formspree.io"])
+                      line("connect-src 'self' blob: data:", *connect), "worker-src 'self' blob:", "object-src 'none'", line("frame-src", *(frame or ["'none'"])), "base-uri 'self'", "form-action 'self' https://formspree.io"])
 
 
-def page(path, title, desc, body, name=None, current="", css=(), scripts=(), modules=(), three=False, chrome=True, graph=None, trail=(), image=None, hello=None, bar="/contact/", index=True, only=None, preload="", connect=()):
+def page(path, title, desc, body, name=None, current="", css=(), scripts=(), modules=(), three=False, chrome=True, graph=None, trail=(), image=None, hello=None, bar="/contact/", index=True, only=None, preload="", connect=(), turnstile=False):
     """body(L) returns the page between header and footer. trail: [(address, name)] for the breadcrumb."""
     for L in ([only] if only else ["en", "ar"]):
         address = SITE + link(path, L)
@@ -390,10 +400,10 @@ def page(path, title, desc, body, name=None, current="", css=(), scripts=(), mod
         alternates = "" if only or not index else "".join(f'\n<link rel="alternate" hreflang="{h}" href="{SITE}{link(path, x)}">' for h, x in (("en", "en"), ("ar", "ar"), ("x-default", "en")))
         faces = ["readex-pro-200-600-arabic", "ibm-plex-sans-arabic-400-arabic"] if L == "ar" else ["readex-pro-200-600-latin", "ibm-plex-sans-arabic-400-latin"]
         head = f"""<!DOCTYPE html>
-<html lang="{L}" dir="{'rtl' if L == 'ar' else 'ltr'}">
+<html lang="{L}" dir="{'rtl' if L == 'ar' else 'ltr'}" data-models="{MODELS}">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="{csp([importmap] if importmap else [], connect)}">
+<meta http-equiv="Content-Security-Policy" content="{csp([importmap] if importmap else [], connect, turnstile)}">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{t(title, L)}</title>
 <meta name="description" content="{E(desc[L == 'ar'])}">
@@ -608,7 +618,7 @@ def contact_page():
     import quote_form
     page("/contact/", ("Request a BIM quote | BASE Design Kuwait", "اطلب عرض سعر BIM | BASE Design الكويت"),
          ("Describe your building and the files you have. We review the scope and reply with a price, by form, WhatsApp, phone or email.", "صف مبناك والملفات المتوفرة. نراجع النطاق ونرد عليك بالسعر عبر النموذج أو واتساب أو الهاتف أو البريد."),
-         lambda L: quote_form.render(L, t, link, wa(L), FORM, PHONE, EMAIL, WHATSAPP, picture), current="/contact/", scripts=["/js/quote.js"], bar="", trail=trail_of(("/contact/", UI["quote"])))
+         lambda L: quote_form.render(L, t, link, wa(L), FORM, PHONE, EMAIL, WHATSAPP, picture), current="/contact/", scripts=["/js/quote.js"], bar="", turnstile=True, trail=trail_of(("/contact/", UI["quote"])))
 
 
 def pricing_page():
@@ -616,7 +626,7 @@ def pricing_page():
     page("/pricing/", ("BOQ and BIM price calculator | BASE Design Kuwait", "حاسبة أسعار حصر الكميات وBIM | BASE Design الكويت"),
          ("Calculate a preliminary price for a villa BOQ in Kuwait, and send any BIM or quantity scope for an official quotation.", "احسب سعراً تقديرياً لحصر كميات فيلا في الكويت، وأرسل أي نطاق BIM أو كميات للحصول على عرض رسمي."),
          lambda L: pricing.render(L, t, link, wa(L, hello)), css=["/css/pricing.css"], scripts=["/js/pricing-engine.js", "/js/pricing-pdf.js", "/js/pricing.js"], bar="",
-         connect=(re.match(r"https://[^/]+", PRICES).group(0),) if PRICES else (), trail=trail_of(("/pricing/", UI["price"])))
+         connect=(re.match(r"https://[^/]+", PRICES).group(0),) if PRICES else (), turnstile=True, trail=trail_of(("/pricing/", UI["price"])))
 
 
 def tools_pages():
@@ -662,6 +672,7 @@ def older_pages():
     for f in ("quote.html", "boq/villa/index.html"):
         text = re.sub(r'\n<meta http-equiv="Content-Security-Policy"[^>]*>', "", read(f))
         text = re.sub(r'((?:src|href)="/(?:js/(?:config|site|track)\.js|css/older\.css))(?:\?v=\w+)?"', rf'\1{V}"', text)
+        text = re.sub(r'<html lang="ar" dir="rtl"(?: data-models="[^"]*")?>', f'<html lang="ar" dir="rtl" data-models="{MODELS}">', text, count=1)
         rules = csp(re.findall(r"<script>(.*?)</script>", text, re.S))
         OUT[f] = text.replace('<meta charset="utf-8">', f'<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="{rules}">', 1)
 

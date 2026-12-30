@@ -103,7 +103,7 @@ const jobs = {
         await p.goto(URL_ + "/deliverables/"); await p.click('.lod-tabs button:nth-child(4)'); ok(await p.locator('.lod [role="tabpanel"]:visible h3').count() === 1, "one LOD panel shows"); ok(!p.problems.length, "deliverables " + p.problems);
       },
       async () => {
-        const p = await open(browser, { viewport: { width: 390, height: 844 } }); await p.goto(URL_ + "/"); const btn = p.locator(".menu-btn"); await btn.click(); await p.waitForTimeout(400); ok((await btn.getAttribute("aria-expanded")) === "true" && await p.isVisible(".nav-links a"), "phone menu opens"); await p.keyboard.press("Escape"); await p.waitForTimeout(500); ok((await btn.getAttribute("aria-expanded")) === "false" && !(await p.isVisible(".nav-links a")), "Escape closes the menu");
+        const p = await open(browser, { viewport: { width: 390, height: 844 } }); await p.goto(URL_ + "/"); const btn = p.locator(".menu-btn"); await btn.click(); await p.waitForTimeout(400); ok((await btn.getAttribute("aria-expanded")) === "true" && await p.isVisible(".nav-links a"), "phone menu opens"); await p.keyboard.press("Escape"); await p.locator(".nav-links a").first().waitFor({ state: "hidden", timeout: 5000 }).catch(() => {}); ok((await btn.getAttribute("aria-expanded")) === "false" && !(await p.isVisible(".nav-links a")), "Escape closes the menu");
         await p.locator("a.lang:visible").first().click(); await p.waitForURL(/\/ar\//); ok((await p.getAttribute("html", "dir")) === "rtl", "language switch");
         await p.goto(URL_ + "/services/boq.html").catch(() => {}); await p.waitForURL(/quantity-takeoff/); ok(true, "old address redirects");
       },
