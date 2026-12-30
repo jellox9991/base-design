@@ -31,7 +31,8 @@ WhatsApp, phone, email, Instagram and the form address. Four more are empty unti
 
 - `ga4`, `metaPixel`: visit statistics. With an id, visitors are asked first and nothing loads before they agree.
 - `searchConsole`: Google's verification code for the `<head>`.
-- `leadEndpoint`: a private address that takes a JSON copy of each request.
+- `leadEndpoint`: the address of BASE Office that takes a JSON copy of each request. The owner finds it in BASE Office, Website requests,
+  and switches it on there. Filling it in also adds the address to the security policy and a sentence to the privacy page.
 
 ### `site-src/projects.json`: the projects
 

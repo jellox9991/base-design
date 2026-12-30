@@ -61,8 +61,16 @@ function start(){
 }
 function answer(v){ try{ if(v) localStorage.setItem("base-visits", v); return localStorage.getItem("base-visits"); }catch(e){ return null; } }
 
+/* the first visit day is remembered, and sent with a quote request, only after "Allow" */
+function firstDay(){
+  try{
+    var d = localStorage.getItem("base-first") || new Date().toISOString().slice(0, 10);
+    localStorage.setItem("base-first", d); B.visit.first_visit = d;
+  }catch(e){}
+}
+
 if(S.ga4 || S.metaPixel){
-  if(answer() === "yes") start();
+  if(answer() === "yes"){ start(); firstDay(); }
   else if(answer() !== "no"){
     var box = document.createElement("div");
     box.className = "ask-visits"; box.setAttribute("role", "region"); box.setAttribute("aria-label", ar ? "إحصاءات الزيارات" : "Visit statistics");
@@ -70,7 +78,7 @@ if(S.ga4 || S.metaPixel){
     var row = document.createElement("div"); row.className = "cta";
     [["yes", ar ? "أوافق" : "Allow"], ["no", ar ? "لا، شكراً" : "No, thanks"]].forEach(function(x){
       var b = document.createElement("button"); b.type = "button"; b.className = "btn btn-line"; b.textContent = x[1];
-      b.addEventListener("click", function(){ answer(x[0]); box.remove(); if(x[0] === "yes") start(); }); row.appendChild(b);
+      b.addEventListener("click", function(){ answer(x[0]); box.remove(); if(x[0] === "yes"){ start(); firstDay(); } }); row.appendChild(b);
     });
     box.append(p, row); document.body.appendChild(box);
   }

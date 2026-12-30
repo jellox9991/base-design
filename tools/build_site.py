@@ -436,6 +436,16 @@ def source(name):
     return read("site-src", "pages", name + ".html")
 
 
+def privacy():
+    """One more sentence as soon as requests also go to the office system, so the page is never behind the site."""
+    text, mark = source("privacy"), "<!-- office -->"
+    if mark not in text:
+        raise SystemExit("site-src/pages/privacy.html lost its <!-- office --> mark")
+    en = "A copy of the form is also saved in our own office system, so that we can prepare the quotation. The website cannot read anything from that system."
+    ar = "تُحفظ أيضاً نسخة من النموذج في نظام مكتبنا لنتمكن من تجهيز عرض السعر. لا يستطيع الموقع قراءة أي شيء من ذلك النظام."
+    return text.replace(mark + "\n", f'<p data-en="{en}" data-ar="{ar}">{en}</p>\n' if LEADS else "")
+
+
 def trail_of(*items):
     return [("/", UI["home"]), *items]
 
@@ -617,7 +627,7 @@ def tools_pages():
 
 def small_pages():
     page("/privacy/", ("Privacy | BASE Design Kuwait", "الخصوصية | BASE Design الكويت"), ("What happens to the details and drawings you send to BASE Design.", "ماذا يحدث للبيانات والمخططات التي ترسلها إلى BASE Design."),
-         lambda L: localize(source("privacy"), L), trail=trail_of(("/privacy/", ("Privacy", "الخصوصية"))))
+         lambda L: localize(privacy(), L), trail=trail_of(("/privacy/", ("Privacy", "الخصوصية"))))
     page("/404.html", ("Page not found | BASE Design", "الصفحة غير موجودة | BASE Design"), ("This page does not exist.", "هذه الصفحة غير موجودة."),
          lambda L: f'<section class="wrap lost"><h1 class="title">This page is not here.</h1><p class="lede" lang="ar" dir="rtl">الصفحة غير موجودة.</p>' + cta(L, ("/", ("Home", ""), "red"), ("/projects/", ("Projects", ""), "line"), ("/ar/", ("العربية", ""), "line")) + "</section>",
          index=False, only="en")
