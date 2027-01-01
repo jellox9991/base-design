@@ -24,6 +24,7 @@ from landing import LANDING            # noqa: E402
 from services import SERVICES          # noqa: E402
 import shared as S                     # noqa: E402
 import lod_art                         # noqa: E402
+import pricing                         # noqa: E402
 
 SITE = "https://basebimkw.com"
 E, OUT, UPDATED = html.escape, {}, "2026-12-28"
@@ -43,13 +44,13 @@ def setting(key):
 
 
 WHATSAPP, PHONE, EMAIL, INSTAGRAM, HANDLE = map(setting, ("whatsapp", "phoneDisplay", "email", "instagram", "instagramHandle"))
-FORM, LEADS, EVENTS = setting("formEndpoint"), setting("leadEndpoint"), setting("eventEndpoint")
+FORM, LEADS, EVENTS, PRICES = setting("formEndpoint"), setting("leadEndpoint"), setting("eventEndpoint"), setting("pricingEndpoint")
 GA, PIXEL, VERIFY = setting("ga4"), setting("metaPixel"), setting("searchConsole")
 TURNSTILE = setting("turnstileSiteKey")
 
 # ---------------------------------------------------------------- version of css, js and models
 digest = hashlib.sha256()
-for f in ["css/*.css", "js/*.js", "boq/*.css", "boq/boq.js", "boq/models/*.js", "viewer/*.css", "viewer/*.js", "villa-gallery/*.css", "villa-gallery/*.js", "walk/*.css", "walk/*.js", "assets/models/villa-01/*", "rebar-viewer/*.css", "rebar-viewer/*.js", "assets/rebar/*/*.json", "assets/rebar/*/*.bin"]:
+for f in ["css/*.css", "js/*.js", "assets/data/*.json", "boq/*.css", "boq/boq.js", "boq/models/*.js", "viewer/*.css", "viewer/*.js", "villa-gallery/*.css", "villa-gallery/*.js", "walk/*.css", "walk/*.js", "assets/models/villa-01/*", "rebar-viewer/*.css", "rebar-viewer/*.js", "assets/rebar/*/*.json", "assets/rebar/*/*.bin"]:
     for path in sorted(glob.glob(os.path.join(ROOT, f))):
         digest.update(open(path, "rb").read())
 V = "?v=" + digest.hexdigest()[:8]
@@ -130,7 +131,7 @@ def wa(L, pair=None):
 
 # ---------------------------------------------------------------- parts
 UI = {
-    "skip": ("Skip to content", "انتقل إلى المحتوى"), "menu": ("Menu", "القائمة"), "quote": ("Request a quote", "اطلب عرض سعر"), "wa": ("WhatsApp", "واتساب"),
+    "skip": ("Skip to content", "انتقل إلى المحتوى"), "menu": ("Menu", "القائمة"), "quote": ("Request a quote", "اطلب عرض سعر"), "price": ("Calculate Your Price", "احسب تكلفة مشروعك"), "wa": ("WhatsApp", "واتساب"),
     "home": ("Home", "الرئيسية"), "main": ("Main", "القائمة الرئيسية"), "footer": ("Footer", "روابط أسفل الصفحة"),
 }
 STROKE = 'fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"'
@@ -158,6 +159,7 @@ def header(L, path, current):
     return f"""<header class="nav" id="nav">
   <a class="nav-brand" href="{link('/', L)}"><img src="/assets/img/brand/logo.png" alt="BASE Design" width="112" height="28"></a>
   <nav class="nav-links" id="menu" aria-label="{u('main', L)}">{links}
+    <a class="nav-price" href="{link('/pricing/', L)}"{' aria-current="page"' if path == '/pricing/' else ''} data-track="price_click">{u('price', L)}</a>
     <a class="nav-quote" href="{link('/contact/', L)}"{' aria-current="page"' if path == '/contact/' else ''} data-track="quote_click">{u('quote', L)}</a>
   </nav>
   {switch(L, path)}
@@ -201,6 +203,11 @@ def cta(L, *items):
         ext = ' target="_blank" rel="noopener"' if href.startswith("http") else ""
         out += f'<a class="btn btn-{kind}" href="{E(link(href, L))}"{ext}{" " + extra[0] if extra else ""}>{t(pair, L)}</a>'
     return f'<div class="cta">{out}</div>'
+
+
+def price_link(L, slug):
+    """The second way to a price, on the pages of services the calculator knows."""
+    return f'<a class="price-link" href="{link("/pricing/", L)}?for={pricing.FOR[slug]}" data-track="price_click" data-label="{slug}">{u("price", L)}</a>' if slug in pricing.FOR else ""
 
 
 def facts(L, *cols):
@@ -535,7 +542,7 @@ def service_pages():
             extra = {"boq": boq_panel, "compare": compare, "packages": packages}.get(s.get("extra"))
             formats = f'<p class="wrap chipline"><span>{t(("Software and file formats", "البرامج وصيغ الملفات"), L)}</span><b dir="ltr">Autodesk Revit</b>' + "".join(f'<b dir="ltr">{f}</b>' for f in s["formats"]) + "</p>"
             note = f'<p class="wrap note"><span>{t(s["note"], L)}</span></p>' if s.get("note") else ""
-            return (lead(L, s["img"], s["h1"], s["lede"], cta(L, (form, UI["quote"], "red", 'data-track="quote_click"'), (wa(L, hello), UI["wa"], "line")), focus=s.get("focus", ""), trail=trail)
+            return (lead(L, s["img"], s["h1"], s["lede"], cta(L, (form, UI["quote"], "red", 'data-track="quote_click"'), (wa(L, hello), UI["wa"], "line")).replace("</div>", price_link(L, s["slug"]) + "</div>"), focus=s.get("focus", ""), trail=trail)
                     + formats + facts(L, (("Problems it solves", "مشاكل نساعدك على حلّها"), s["problems"]), (("What we need from you", "المطلوب منك"), s["inputs"]), (("What you receive", "ما ستستلمه"), s["outputs"]))
                     + (rebar_panel(L) if s["slug"] in ("structural-bim", "reinforcement-modelling", "bim-outsourcing") else "") + (extra(L) if extra else "") + process(L, s["process"]) + note + examples(L, s["examples"]) + faq(L, s["faq"])
                     + closing(L, ("Send the drawings, get a scope and a price.", "أرسل مخططاتك، ونجهّز لك نطاق العمل وعرض السعر."), None, (form, UI["quote"], "red", 'data-track="quote_click"'), (wa(L, hello), UI["wa"], "line")) + offers(L, s["related"]))
@@ -553,7 +560,7 @@ def landing_pages():
             rows = "".join(f"<li><h2>{t(h, L)}</h2><p>{t(p, L)}</p></li>" for h, p in x["rows"])
             two = "".join(f'<div class="facts"><h2>{t(h, L)}</h2><ul>' + "".join(f"<li>{t(i, L)}</li>" for i in items) + "</ul></div>" for h, items in ((("You send", "ترسل لنا"), x["give"]), (("You receive", "تستلم منا"), x["get"])))
             act = ((form, x["cta"], "red", 'data-track="quote_click"'), (wa(L, hello), ("Ask on WhatsApp", "استفسر عبر واتساب"), "line"))
-            return (lead(L, x["img"], x["h1"], x["lede"], cta(L, *act), focus=x.get("focus", ""), trail=trail) + f'<section class="wrap"><ul class="cases">{rows}</ul></section>'
+            return (lead(L, x["img"], x["h1"], x["lede"], cta(L, *act).replace("</div>", price_link(L, x["slug"]) + "</div>"), focus=x.get("focus", ""), trail=trail) + f'<section class="wrap"><ul class="cases">{rows}</ul></section>'
                     + (boq_panel(L) + rebar_panel(L) if x.get("extra") == "boq" else "") + f'<div class="light two"><div class="wrap">{two}</div></div>' + examples(L, x["examples"], ("From our projects", "من أعمالنا"))
                     + closing(L, ("Start with one building.", "ابدأ بمبنى واحد"), ("You see how we work on a defined scope before agreeing anything longer.", "جرّب طريقة عملنا على نطاق محدد قبل أي اتفاق طويل الأمد."), *act) + offers(L, x["services"]))
         page(path, x["title"], x["desc"], body, trail=trail, hello=hello, bar=form)
@@ -643,6 +650,14 @@ def contact_page():
     page("/contact/", ("Request a BIM quote | BASE Design Kuwait", "اطلب عرض سعر BIM | BASE Design الكويت"),
          ("Describe your building and the files you have. We review the scope and reply with a price, by form, WhatsApp, phone or email.", "صف لنا مشروعك والملفات المتوفرة لديك. نراجع نطاق العمل ونرسل لك عرض السعر، عبر النموذج أو واتساب أو الهاتف أو البريد الإلكتروني."),
          lambda L: quote_form.render(L, t, link, wa(L), FORM, PHONE, EMAIL, WHATSAPP, picture), current="/contact/", scripts=["/js/quote.js"], bar="", turnstile=True, trail=trail_of(("/contact/", UI["quote"])))
+
+
+def pricing_page():
+    hello = ("Hello BASE, I would like a price for a project.", "السلام عليكم، أرغب بعرض سعر لمشروعي.")
+    page("/pricing/", ("BOQ and BIM price calculator | BASE Design Kuwait", "حاسبة أسعار حصر الكميات وBIM | BASE Design الكويت"),
+         ("Calculate a preliminary price for a villa BOQ or BIM model in Kuwait, then send the project for an official quotation.", "احسب السعر التقديري لحصر كميات فيلتك أو لنموذج BIM في الكويت، ثم أرسل بيانات المشروع للحصول على عرض سعر رسمي."),
+         lambda L: pricing.render(L, t, link, wa(L, hello)), css=["/css/pricing.css"], scripts=["/js/pricing-engine.js", "/js/pricing-pdf.js", "/js/pricing.js"], bar="",
+         connect=(re.match(r"https://[^/]+", PRICES).group(0),) if PRICES else (), turnstile=True, trail=trail_of(("/pricing/", UI["price"])))
 
 
 def tools_pages():
@@ -735,9 +750,9 @@ def data_files():
     OUT["robots.txt"] = f"User-agent: *\nAllow: /\nDisallow: /site-src/\nDisallow: /tools/\n\nSitemap: {SITE}/sitemap.xml\n"
 
 
-BILINGUAL |= {"/", "/about/", "/services/", "/projects/", "/deliverables/", "/contact/", "/viewer/", "/walk/", "/privacy/", "/rebar-viewer/", "/villa-gallery/"}
+BILINGUAL |= {"/", "/about/", "/services/", "/projects/", "/deliverables/", "/contact/", "/viewer/", "/walk/", "/privacy/", "/rebar-viewer/", "/villa-gallery/", "/pricing/"}
 BILINGUAL |= {f"/{s['slug']}/" for s in SERVICES + LANDING} | {f"/projects/{p['slug']}/" for p in PROJECTS} | {f"/rebar-viewer/{r['id']}/" for r in REBAR}
-for build in (home, about, service_pages, landing_pages, project_pages, deliverables_page, contact_page, tools_pages, rebar_pages, gallery_page, small_pages, data_files):
+for build in (home, about, service_pages, landing_pages, project_pages, deliverables_page, contact_page, pricing_page, tools_pages, rebar_pages, gallery_page, small_pages, data_files):
     build()
 
 def older_pages():

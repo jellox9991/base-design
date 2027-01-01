@@ -381,3 +381,9 @@ html[dir="rtl"] .case-view .m-rot{ right:auto; left:var(--gut); }
 .steel-film::after{ content:""; position:absolute; inset:0; background:linear-gradient(transparent 55%,#101012); } .steel-film button{ position:absolute; z-index:2; top:18px; inset-inline-end:var(--gut); min-height:44px; padding-inline:16px; font-size:14px; border:1px solid var(--line); background:rgba(16,16,18,.8); }
 .steel-text{ position:relative; z-index:1; width:100%; margin-top:clamp(-150px,-9vw,-40px); padding-bottom:clamp(52px,6vw,110px); display:grid; grid-template-columns:minmax(0,7fr) minmax(0,5fr); gap:24px clamp(24px,4vw,72px); align-items:end; } .steel-text .title{ max-width:none; font-size:clamp(34px,3.7vw,64px); } .steel-text > div{ display:grid; gap:24px; }
 @media (max-width:859px){ .steel-text{ grid-template-columns:1fr; margin-top:0; } .steel-film{ aspect-ratio:4/3; } }
+
+/* the way to the calculator */
+.nav-links .nav-price{ border:1px solid var(--line); padding:14px 16px; margin-block:-1px; } .nav-links .nav-price:hover,.nav-links .nav-price[aria-current]{ border-color:#fff; }
+@media (max-width:1320px) and (min-width:1121px){ .nav-links{ gap:14px; } .nav{ gap:16px; } .nav-links a{ font-size:14px; } .nav-links .nav-quote{ padding-inline:14px; } .nav-links .nav-price{ padding-inline:12px; } }
+@media (max-width:1120px){ .nav-links .nav-price{ margin-top:22px; text-align:center; font-size:18px; font-weight:400; } .nav-links .nav-price + .nav-quote{ margin-top:10px; } }
+.lead .price-link{ text-decoration:underline; text-underline-offset:6px; padding:14px 6px; align-self:center; } .lead .price-link:hover{ color:var(--red-text); }
