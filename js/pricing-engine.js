@@ -203,7 +203,7 @@ function calculate(rules, j){
   });
   var parts = MEP_PARTS.filter(function(c){ return priced[c]; }), whole = get(rules.services, "mep") || {};
   if(parts.length >= 2 && whole.on && get(whole, "rate") !== null && get(whole, "min") !== null){
-    var w = calculate(rules, Object.assign({}, j, { services:["mep"] }));
+    var w = calculate(general, Object.assign({}, j, { services:["mep"] }));
     if(w.total && parts.reduce(function(n, c){ return n + priced[c].fils; }, 0n) > B(w.total)){
       parts.forEach(function(c){ delete priced[c]; inside[c] = "mep"; });
       var e2 = effective(rules, q, "mep");
