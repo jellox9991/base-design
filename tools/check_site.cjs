@@ -114,6 +114,25 @@ const jobs = {
     await ar.click(".menu-btn").catch(() => {}); await ar.locator("a.lang:visible").first().click(); await ar.waitForURL(/\/contact\//); ok((await ar.inputValue('[name="location"]')) === "حولي", "draft survives a language switch");
     ok(!ar.problems.length, "arabic form " + ar.problems.join("|"));
     const bot = await open(browser); await bot.goto(URL_ + "/contact/?for=monthly"); ok(await bot.isChecked('[value="monthly"]'), "monthly preset");
+
+    /* BASE Interior: its own questions, files checked by their content, one structured brief, and files sent in parts after the request */
+    for (const lang of ["", "/ar"]) {
+      const p = await open(browser, { viewport: { width: lang ? 390 : 1280, height: 860 } }), go = () => p.click("#next"), at = () => p.locator(".step:visible").getAttribute("data-step"); let lead = null; const parts = [];
+      await p.context().route(/base-signals/, (r) => { const q = r.request(), h = { "access-control-allow-origin": "*", "access-control-allow-headers": "content-type" }; if (q.method() === "POST" && /\/api\/lead/.test(q.url())) lead = JSON.parse(q.postData()); if (q.method() === "POST" && /\/api\/file/.test(q.url())) { const b = q.postDataBuffer(), n = b.readUInt32BE(0); parts.push([JSON.parse(b.subarray(4, 4 + n)), b.length - 4 - n]); } return r.fulfill({ status: q.method() === "OPTIONS" ? 204 : 202, headers: h, contentType: "application/json", body: q.method() === "OPTIONS" ? "" : '{"ok":true}' }); });
+      await p.goto(URL_ + lang + "/contact/?for=interior&package=complete&style=japandi"); await p.waitForURL(/contact\/interior/); ok(await p.isChecked('[name="package"][value="complete"]') && await p.isChecked('[name="style"][value="japandi"]'), lang + " interior presets");
+      await go(); ok((await at()) === "1", lang + " interior needs the property type"); await p.selectOption('[name="type"]', "villa"); await p.fill('[name="area"]', "600"); await p.fill('[name="floors"]', "3"); await go(); ok((await at()) === "1", lang + " interior needs a room");
+      await p.check('[name="rooms"][value="diwaniya"]', { force: true }); await p.check('[name="rooms"][value="living"]', { force: true });
+      for (let i = 0; i < 5 && !(await p.isVisible('[data-drop="plan"]')); i++) { for (const [n, v] of [["budget", "15-40"], ["timeline", "6m"]]) if (await p.isVisible(`[name="${n}"]`)) await p.selectOption(`[name="${n}"]`, v); if (await p.isVisible('[name="name"]')) { await p.fill('[name="name"]', "Test Person"); await p.fill('[name="phone"]', "50000000"); } await go(); }
+      const pdf = Buffer.concat([Buffer.from("%PDF-1.7\n"), Buffer.alloc(1600000, 1)]);
+      await p.setInputFiles('[data-drop="plan"] input', [{ name: "plan.pdf", mimeType: "application/pdf", buffer: pdf }, { name: "fake.pdf", mimeType: "application/pdf", buffer: Buffer.from("MZ not a plan at all") }]); await p.waitForSelector('[data-drop="plan"] li.bad'); ok((await p.locator('[data-drop="plan"] li:not(.bad)').count()) === 1, lang + " a file that only pretends to be a plan is refused");
+      await p.setInputFiles('[data-drop="reference"] input', { name: "room.webp", mimeType: "image/webp", buffer: fs.readFileSync(path.join(root, "assets/interior/living-800.webp")) }); await p.waitForFunction(() => document.querySelectorAll('[data-drop="reference"] li:not(.bad)').length === 1);
+      for (let i = 0; i < 6 && !(await p.isVisible("#summary")); i++) { for (const [n, v] of [["budget", "15-40"], ["timeline", "6m"]]) if (await p.isVisible(`[name="${n}"]`)) await p.selectOption(`[name="${n}"]`, v); if (await p.isVisible('[name="name"]')) { await p.fill('[name="name"]', "Test Person"); await p.fill('[name="phone"]', "50000000"); if (await p.isVisible('[name="location"]')) await p.fill('[name="location"]', "Salwa"); } await go(); }
+      ok(/plan\.pdf/.test(await p.innerText("#summary")), lang + " summary names the files"); ok((await p.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, lang + " interior form too wide");
+      await p.click('#quoteForm [type="submit"]'); await p.waitForSelector(".is-ok", { timeout: 20000 });
+      ok(lead && lead.division === "interior" && lead.services.join() === "interior" && lead.rooms.length === 2 && lead.package === "complete" && lead.style === "japandi" && lead.area === 600 && lead.floors === 3 && lead.budget === "15-40" && lead.timeline === "6m" && lead.files.length === 2, lang + " brief " + JSON.stringify(lead).slice(0, 400));
+      ok(parts.length === 3 && parts[0][0].parts === 2 && parts[0][1] + parts[1][1] === pdf.length && parts[2][0].type === "jpg" && parts.every((x) => x[0].lead_id === lead.lead_id), lang + " files in parts " + JSON.stringify(parts).slice(0, 300));
+      ok(!p.problems.length, lang + " interior form " + p.problems.join("|")); await p.context().close();
+    }
   },
 
   async parts(browser) {

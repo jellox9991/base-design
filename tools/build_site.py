@@ -24,9 +24,11 @@ from landing import LANDING            # noqa: E402
 from services import SERVICES          # noqa: E402
 import shared as S                     # noqa: E402
 import lod_art                         # noqa: E402
+import interior as INTERIOR             # noqa: E402
+import interior_page                   # noqa: E402
 
 SITE = "https://basebimkw.com"
-E, OUT, UPDATED = html.escape, {}, "2026-12-28"
+E, OUT, UPDATED = html.escape, {}, "2027-01-01"
 
 
 def read(*p):
@@ -49,7 +51,7 @@ TURNSTILE = setting("turnstileSiteKey")
 
 # ---------------------------------------------------------------- version of css, js and models
 digest = hashlib.sha256()
-for f in ["css/*.css", "js/*.js", "boq/*.css", "boq/boq.js", "boq/models/*.js", "viewer/*.css", "viewer/*.js", "villa-gallery/*.css", "villa-gallery/*.js", "walk/*.css", "walk/*.js", "assets/models/villa-01/*", "rebar-viewer/*.css", "rebar-viewer/*.js", "assets/rebar/*/*.json", "assets/rebar/*/*.bin"]:
+for f in ["css/*.css", "js/*.js", "boq/*.css", "boq/boq.js", "boq/models/*.js", "viewer/*.css", "viewer/*.js", "villa-gallery/*.css", "villa-gallery/*.js", "walk/*.css", "walk/*.js", "assets/models/villa-01/*", "rebar-viewer/*.css", "rebar-viewer/*.js", "assets/rebar/*/*.json", "assets/rebar/*/*.bin", "assets/interior/*.mp4", "assets/interior/villa/*"]:
     for path in sorted(glob.glob(os.path.join(ROOT, f))):
         digest.update(open(path, "rb").read())
 V = "?v=" + digest.hexdigest()[:8]
@@ -175,6 +177,7 @@ def footer(L):
     cols = []
     for g, name in S.GROUPS[:3]:
         cols.append((name, [(f"/{s['slug']}/", s["name"]) for s in SERVICES if s["group"] == g]))
+    cols.append((INTERIOR.MENU, [(INTERIOR.PATH, INTERIOR.NAME), (INTERIOR.WORKS, ("Interior concepts", "تصاميم داخلية")), (INTERIOR.PATH + "#furniture", ("Custom furniture", "أثاث تفصيل")), (INTERIOR.PATH + "#packages", ("Packages", "الباقات")), (INTERIOR.FORM, ("Interior design quote", "عرض سعر للتصميم الداخلي"))]))
     cols.append((S.GROUPS[3][1], [(f"/{s['slug']}/", s["name"]) for s in SERVICES if s["group"] == "partner"] + [(f"/{x['slug']}/", x["name"]) for x in LANDING]))
     cols.append((("BASE", "BASE"), [("/about/", ("About", "من نحن")), ("/projects/", ("Projects", "المشاريع")), ("/deliverables/", ("Deliverables and LOD", "المخرجات ومستوى التطوير")),
                                     ("/boq/villa/", ("Villa BOQ sample", "عينة كميات فيلا")), ("/quote.html", ("Villa quote (Arabic)", "عرض سعر فيلا")), ("/privacy/", ("Privacy", "الخصوصية"))]))
@@ -386,7 +389,8 @@ ORG = {
     "contactPoint": {"@type": "ContactPoint", "contactType": "sales", "telephone": "+" + WHATSAPP, "email": EMAIL, "availableLanguage": ["ar", "en"]},
     "areaServed": ["Kuwait", "Saudi Arabia", "Qatar", "United Arab Emirates", "Bahrain", "Oman"],
 }
-MAP = {"imports": {"three": "/assets/vendor/three/three.module.min.js", "/js/bim.js": "/js/bim.js" + V, "/js/walk.js": "/js/walk.js" + V, "/js/project.js": "/js/project.js" + V, "/rebar-viewer/scene.js": "/rebar-viewer/scene.js" + V}}
+MAP = {"imports": {"three": "/assets/vendor/three/three.module.min.js", "/js/bim.js": "/js/bim.js" + V, "/js/walk.js": "/js/walk.js" + V, "/js/project.js": "/js/project.js" + V, "/rebar-viewer/scene.js": "/rebar-viewer/scene.js" + V,
+                   "/js/interior-villa.js": "/js/interior-villa.js" + V, "/js/interior-piece.js": "/js/interior-piece.js" + V}}
 
 
 def csp(inline, extra=(), turnstile=False):
@@ -492,13 +496,13 @@ def home():
         others = "".join(f'<a href="{link("/" + s["slug"] + "/", L)}">{t(s["name"], L)}</a>' for s in SERVICES if s["slug"] not in ("bim-modelling", "bim-coordination", "quantity-takeoff", "monthly-bim-support"))
         parts = {"wa_monthly": wa(L, ("Hello BASE, I would like to discuss monthly BIM support for our office.", "السلام عليكم، نرغب بمناقشة دعم شهري لنمذجة معلومات البناء لمكتبنا.")), "wa": wa(L),
                  "packages": packages(L), "projects": "".join(tile(BY_NO[n], L) for n in pick), "count": str(len(PROJECTS)), "totals": totals(L), "compare": compare(L),
-                 "services": services, "others": others, "deliverables": deliverables(L), "quality": quality(L), "testimonials": testimonials(L), "rebar": rebar_show(L)}
+                 "services": services, "others": others, "deliverables": deliverables(L), "quality": quality(L), "testimonials": testimonials(L), "rebar": rebar_show(L), "interior": interior_page.home_band(sys.modules[__name__], L)}
         return re.sub(r"\{\{(\w+)\}\}", lambda m: parts[m.group(1)], text)
 
     page("/", ("BASE Design Kuwait | BIM services, Revit modelling and BOQ", "BASE Design الكويت | خدمات BIM ونمذجة ريفيت وحصر كميات"),
          ("BASE is a BIM practice in Kuwait. Revit modelling, coordination and quantity takeoffs for contractors, consultants and developers, by project or by month.",
           "بيس (BASE) مكتب BIM في الكويت: نمذجة معلومات البناء بريفيت وتنسيق التخصصات وحصر الكميات للمقاولين والمكاتب الهندسية والمطورين، بالمشروع أو شهرياً."),
-         body, css=["/boq/boq.css"], scripts=["/js/pages.js", "/js/film.js", "/js/models.js", "/boq/boq.js"], modules=["/js/story.js"], three=True,
+         body, css=["/boq/boq.css", "/css/interior.css"], scripts=["/js/pages.js", "/js/film.js", "/js/models.js", "/boq/boq.js"], modules=["/js/story.js"], three=True,
          preload='<link rel="preload" as="image" href="/assets/img/villa/hero.webp?v=3" media="(min-aspect-ratio:4/5)" fetchpriority="high">\n<link rel="preload" as="image" href="/assets/img/villa/hero-phone.webp?v=4" media="(max-aspect-ratio:4/5)" fetchpriority="high">\n',
          graph=lambda L, a: [{"@type": "WebSite", "@id": SITE + "/#website", "url": SITE + "/", "name": "BASE Design", "alternateName": ["BASE Design Kuwait", "BASE BIM Kuwait", "basebimkw.com"], "inLanguage": ["en", "ar"], "publisher": {"@id": SITE + "/#organization"}}])
 
@@ -723,6 +727,12 @@ def small_pages():
         OUT[old] = f'<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>Moved</title>\n<meta name="robots" content="noindex">\n<link rel="canonical" href="{SITE}{new}">\n<meta http-equiv="refresh" content="0; url={new}">\n</head>\n<body><p>This page moved to <a href="{new}">{new}</a>.</p></body>\n</html>\n'
 
 
+def interior_pages():
+    """BASE Interior: texts in site-src/interior.py, layout in site-src/interior_page.py."""
+    interior_page.build(sys.modules[__name__])
+    interior_page.form_page(sys.modules[__name__])
+
+
 def data_files():
     rows = []
     for path, only in SITEMAP:
@@ -737,7 +747,8 @@ def data_files():
 
 BILINGUAL |= {"/", "/about/", "/services/", "/projects/", "/deliverables/", "/contact/", "/viewer/", "/walk/", "/privacy/", "/rebar-viewer/", "/villa-gallery/"}
 BILINGUAL |= {f"/{s['slug']}/" for s in SERVICES + LANDING} | {f"/projects/{p['slug']}/" for p in PROJECTS} | {f"/rebar-viewer/{r['id']}/" for r in REBAR}
-for build in (home, about, service_pages, landing_pages, project_pages, deliverables_page, contact_page, tools_pages, rebar_pages, gallery_page, small_pages, data_files):
+BILINGUAL |= {INTERIOR.PATH, INTERIOR.FORM, INTERIOR.WORKS} | {f"{INTERIOR.WORKS}{c['slug']}/" for c in INTERIOR.CONCEPTS}
+for build in (home, about, service_pages, landing_pages, project_pages, deliverables_page, contact_page, tools_pages, rebar_pages, gallery_page, interior_pages, small_pages, data_files):
     build()
 
 def older_pages():

@@ -71,9 +71,10 @@ function flush(){
 /* the one door for the other scripts: B.track("model_floor", { model:"villa-01", floor:"G" }) */
 B.track = function(name, data){
   add(name, data);
-  var lead = name === "form_submit" && data && data.method === "form", out = Object.assign({ page:page(), language:B.lang }, data);
-  if(window.gtag) window.gtag("event", lead ? "generate_lead" : name, out);
-  if(window.fbq) window.fbq(lead ? "track" : "trackCustom", lead ? "Lead" : name, out);
+  var lead = name === "form_submit" && data && data.method === "form" && data.kind !== "interior", interior = name === "form_submit" && data && data.method === "form" && data.kind === "interior", out = Object.assign({ page:page(), language:B.lang }, data);
+  if(interior){ out.content_category = "interior"; out.lead_type = "interior"; }      // the interior leads are told apart from BIM and BOQ in Google and Meta
+  if(window.gtag) window.gtag("event", lead || interior ? "generate_lead" : name, out);
+  if(window.fbq) window.fbq(lead || interior ? "track" : "trackCustom", lead || interior ? "Lead" : name, out);
 };
 /* seconds a model is on screen and in use, from the first touch */
 B.useModel = function(name, el, now){
@@ -83,12 +84,12 @@ B.useModel = function(name, el, now){
 
 /* ---------- page facts ---------- */
 var SERVICE = { "bim-modelling":"modelling", "architectural-bim":"architectural", "structural-bim":"structural", "mep-bim":"mep", "reinforcement-modelling":"reinforcement", "bim-coordination":"coordination", "clash-detection":"clash",
-  "cad-to-revit":"cad_to_revit", "monthly-bim-support":"monthly", "bim-outsourcing":"outsourcing", "shop-drawings":"shop_drawings", "deliverables":"lod", "quantity-takeoff":"quantities", "kuwait-boq":"kuwait_boq" };
+  "cad-to-revit":"cad_to_revit", "monthly-bim-support":"monthly", "bim-outsourcing":"outsourcing", "shop-drawings":"shop_drawings", "deliverables":"lod", "quantity-takeoff":"quantities", "kuwait-boq":"kuwait_boq", "interior-design":"interior" };
 function facts(){
   var part = page().replace(/^\/ar\//, "/").split("/"), project = part[1] === "projects" && part[2];
   if(SERVICE[part[1]]) B.track("service_view", { service:SERVICE[part[1]] });
   if(project) B.track("project_view", { project:project });
-  if(part[1] === "contact") B.track("form_open");
+  if(part[1] === "contact") B.track("form_open", { kind:part[2] === "interior" ? "interior" : "bim" });
 }
 D.addEventListener("click", function(e){
   touched = Date.now();

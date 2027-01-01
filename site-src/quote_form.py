@@ -30,7 +30,7 @@ def render(L, t, link, wa, endpoint, phone, email, whatsapp, picture):
 
     count = 'min="0" max="200" inputmode="numeric" dir="ltr"'
     steps = [
-        (s("Services", "الخدمات"), checks("services", s("What do you need? Choose one or more.", "ماذا تحتاج؟ اختر خدمة أو أكثر."), SERVICES)),
+        (s("Services", "الخدمات"), checks("services", s("What do you need? Choose one or more.", "ماذا تحتاج؟ اختر خدمة أو أكثر."), SERVICES) + f'<p class="full in-switch"><span>{s("Interior design or custom furniture?", "تصميم داخلي أو أثاث تفصيل؟")}</span><a class="btn btn-line" href="{link("/contact/interior/", L)}">{s("Open the interior form", "افتح نموذج التصميم الداخلي")}</a></p>'),
         (s("Project", "المشروع"), choose("country", s("Country", "الدولة"), COUNTRIES) + field("location", s("Area or city", "المنطقة أو المدينة"), extra='autocomplete="address-level2" maxlength="120"') + choose("type", s("Building type", "نوع المبنى"), TYPES) + choose("stage", s("Project stage", "مرحلة المشروع"), STAGES)
          + field("basements", s("Basements", "عدد السراديب"), "number", count) + field("floors", s("Floors above ground", "الأدوار فوق الأرض"), "number", count) + field("typical", s("Repeated typical floors", "الأدوار المتكررة"), "number", count) + field("area", s("Built-up area, m²", "مسطح البناء، م²"), "number", 'min="0" max="2000000" inputmode="numeric" dir="ltr"')
          + field("deadline", s("Needed by", "مطلوب قبل"), "date")),

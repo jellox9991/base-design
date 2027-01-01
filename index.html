@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr" data-models="?v=ac88b14f">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-vVsvEcOGTYmixh6jTR0C0z/jtPtZVPvvc3sbCZmT8JQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data: https://formspree.io https://base-signals-blush.vercel.app; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-HICL3zkqhMmTWLu3TM6uSca3HkTjwYF8y0+ULmxOKxU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data: https://formspree.io https://base-signals-blush.vercel.app; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BASE Design Kuwait | BIM services, Revit modelling and BOQ</title>
 <meta name="description" content="BASE is a BIM practice in Kuwait. Revit modelling, coordination and quantity takeoffs for contractors, consultants and developers, by project or by month.">
@@ -28,9 +28,10 @@
 <link rel="preload" href="/assets/fonts/ibm-plex-sans-arabic-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="/assets/img/villa/hero.webp?v=3" media="(min-aspect-ratio:4/5)" fetchpriority="high">
 <link rel="preload" as="image" href="/assets/img/villa/hero-phone.webp?v=4" media="(max-aspect-ratio:4/5)" fetchpriority="high">
-<link rel="stylesheet" href="/css/site.css?v=7ff392b6">
-<link rel="stylesheet" href="/boq/boq.css?v=7ff392b6">
-<script type="importmap">{"imports":{"three":"/assets/vendor/three/three.module.min.js","/js/bim.js":"/js/bim.js?v=7ff392b6","/js/walk.js":"/js/walk.js?v=7ff392b6","/js/project.js":"/js/project.js?v=7ff392b6","/rebar-viewer/scene.js":"/rebar-viewer/scene.js?v=7ff392b6"}}</script>
+<link rel="stylesheet" href="/css/site.css?v=359ce37a">
+<link rel="stylesheet" href="/boq/boq.css?v=359ce37a">
+<link rel="stylesheet" href="/css/interior.css?v=359ce37a">
+<script type="importmap">{"imports":{"three":"/assets/vendor/three/three.module.min.js","/js/bim.js":"/js/bim.js?v=359ce37a","/js/walk.js":"/js/walk.js?v=359ce37a","/js/project.js":"/js/project.js?v=359ce37a","/rebar-viewer/scene.js":"/rebar-viewer/scene.js?v=359ce37a","/js/interior-villa.js":"/js/interior-villa.js?v=359ce37a","/js/interior-piece.js":"/js/interior-piece.js?v=359ce37a"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://basebimkw.com/#organization", "name": "BASE Design", "alternateName": ["BASE Design Kuwait", "BASE Kuwait", "BASE BIM Kuwait", "BASE Architecture & Interior Design", "بيس ديزاين الكويت"], "url": "https://basebimkw.com/", "logo": "https://basebimkw.com/assets/img/brand/logo-mark.png", "email": "basedesignkw@gmail.com", "telephone": "+96597116574", "address": {"@type": "PostalAddress", "addressCountry": "KW"}, "sameAs": ["https://instagram.com/base_architecture_"], "contactPoint": {"@type": "ContactPoint", "contactType": "sales", "telephone": "+96597116574", "email": "basedesignkw@gmail.com", "availableLanguage": ["ar", "en"]}, "areaServed": ["Kuwait", "Saudi Arabia", "Qatar", "United Arab Emirates", "Bahrain", "Oman"]}, {"@type": "WebSite", "@id": "https://basebimkw.com/#website", "url": "https://basebimkw.com/", "name": "BASE Design", "alternateName": ["BASE Design Kuwait", "BASE BIM Kuwait", "basebimkw.com"], "inLanguage": ["en", "ar"], "publisher": {"@id": "https://basebimkw.com/#organization"}}]}</script>
 </head>
 <body>
@@ -41,6 +42,7 @@
     <a href="/about/">About</a>
     <a href="/services/">Services</a>
     <a href="/bim-outsourcing/">Outsourcing</a>
+    <a href="/interior-design/">Interior Design</a>
     <a href="/projects/">Projects</a>
     <details class="nav-more"><summary>Explore 3D</summary><div><a href="/villa-gallery/">Villa Gallery</a><a href="/viewer/">Interactive BIM Model</a><a href="/rebar-viewer/">Reinforcement Viewer</a><a href="/walk/">Villa Walkthrough</a><a href="/#build">Construction Sequence</a><a href="/#ascent">Tower Construction</a></div></details>
     <a class="nav-quote" href="/contact/" data-track="quote_click">Request a quote</a>
@@ -264,6 +266,9 @@
   <div class="wrap also"><a href="/structural-bim/">Structural BIM</a><a href="/architectural-bim/">Architectural BIM</a><a href="/mep-bim/">MEP BIM</a><a href="/clash-detection/">Clash detection</a><a href="/reinforcement-modelling/">Reinforcement modelling</a><a href="/cad-to-revit/">CAD and PDF to Revit</a><a href="/shop-drawings/">Shop drawings</a><a href="/bim-outsourcing/">BIM outsourcing</a></div>
 </section>
 
+<section class="in-band" id="interior"><a href="/interior-design/"><img src="/assets/interior/living.webp" srcset="/assets/interior/living-800.webp 800w, /assets/interior/living.webp 1600w" sizes="100vw" width="1600" height="1000" alt="" loading="lazy"></a><div class="wrap"><p class="in-mark">BASE Interior</p><h2 class="title">Designed Around You. Crafted to Fit.</h2>
+  <div><p class="lede">Bespoke interior design, custom furnishings and coordinated execution for sophisticated residential and commercial spaces in Kuwait.</p><div class="cta"><a class="btn btn-red" href="/interior-design/">Explore Interior Concepts</a><a class="btn btn-line" href="/contact/interior/" data-track="interior_quote_click">Request an Interior Design Quote</a></div></div></div></section>
+
 <section class="files" id="deliverables"><div class="wrap">
   <div class="files-head"><h2 class="title">Know exactly what you receive</h2>
   <p class="lede">The file list is written in the quotation, so nothing is assumed at handover.</p><div class="cta"><a class="btn btn-line" href="/deliverables/">See the levels of development</a></div></div>
@@ -323,7 +328,7 @@
 
 </main>
 <footer class="foot">
-  <nav class="wrap foot-cols" aria-label="Footer"><div><h2>Modelling</h2><ul><li><a href="/bim-modelling/">BIM modelling</a></li><li><a href="/structural-bim/">Structural BIM</a></li><li><a href="/architectural-bim/">Architectural BIM</a></li><li><a href="/cad-to-revit/">CAD and PDF to Revit</a></li></ul></div><div><h2>Coordination</h2><ul><li><a href="/mep-bim/">MEP BIM</a></li><li><a href="/bim-coordination/">BIM coordination</a></li><li><a href="/clash-detection/">Clash detection</a></li></ul></div><div><h2>Quantities and drawings</h2><ul><li><a href="/reinforcement-modelling/">Reinforcement modelling</a></li><li><a href="/quantity-takeoff/">Quantity takeoff and BOQ</a></li><li><a href="/shop-drawings/">Shop drawings</a></li></ul></div><div><h2>Working together</h2><ul><li><a href="/bim-outsourcing/">BIM outsourcing</a></li><li><a href="/monthly-bim-support/">Monthly BIM support</a></li><li><a href="/kuwait-boq/">BOQ in Kuwait</a></li><li><a href="/bim-for-contractors/">BIM for contractors</a></li><li><a href="/bim-for-consultants/">BIM for consultants</a></li><li><a href="/bim-for-developers/">BIM for developers</a></li></ul></div><div><h2>BASE</h2><ul><li><a href="/about/">About</a></li><li><a href="/projects/">Projects</a></li><li><a href="/deliverables/">Deliverables and LOD</a></li><li><a href="/boq/villa/">Villa BOQ sample</a></li><li><a href="/quote.html">Villa quote (Arabic)</a></li><li><a href="/privacy/">Privacy</a></li></ul></div></nav>
+  <nav class="wrap foot-cols" aria-label="Footer"><div><h2>Modelling</h2><ul><li><a href="/bim-modelling/">BIM modelling</a></li><li><a href="/structural-bim/">Structural BIM</a></li><li><a href="/architectural-bim/">Architectural BIM</a></li><li><a href="/cad-to-revit/">CAD and PDF to Revit</a></li></ul></div><div><h2>Coordination</h2><ul><li><a href="/mep-bim/">MEP BIM</a></li><li><a href="/bim-coordination/">BIM coordination</a></li><li><a href="/clash-detection/">Clash detection</a></li></ul></div><div><h2>Quantities and drawings</h2><ul><li><a href="/reinforcement-modelling/">Reinforcement modelling</a></li><li><a href="/quantity-takeoff/">Quantity takeoff and BOQ</a></li><li><a href="/shop-drawings/">Shop drawings</a></li></ul></div><div><h2>Interior Design</h2><ul><li><a href="/interior-design/">BASE Interior</a></li><li><a href="/interior-design/concepts/">Interior concepts</a></li><li><a href="/interior-design/#furniture">Custom furniture</a></li><li><a href="/interior-design/#packages">Packages</a></li><li><a href="/contact/interior/">Interior design quote</a></li></ul></div><div><h2>Working together</h2><ul><li><a href="/bim-outsourcing/">BIM outsourcing</a></li><li><a href="/monthly-bim-support/">Monthly BIM support</a></li><li><a href="/kuwait-boq/">BOQ in Kuwait</a></li><li><a href="/bim-for-contractors/">BIM for contractors</a></li><li><a href="/bim-for-consultants/">BIM for consultants</a></li><li><a href="/bim-for-developers/">BIM for developers</a></li></ul></div><div><h2>BASE</h2><ul><li><a href="/about/">About</a></li><li><a href="/projects/">Projects</a></li><li><a href="/deliverables/">Deliverables and LOD</a></li><li><a href="/boq/villa/">Villa BOQ sample</a></li><li><a href="/quote.html">Villa quote (Arabic)</a></li><li><a href="/privacy/">Privacy</a></li></ul></div></nav>
   <div class="wrap foot-end">
     <span>© 2026 BASE Design, Kuwait</span>
     <a href="tel:+96597116574" class="num">+965 9711 6574</a>
@@ -332,13 +337,13 @@
   </div>
 </footer>
 <div class="quickbar"><a class="btn btn-red" href="/contact/" data-track="quote_click">Request a quote</a><a class="btn" href="https://wa.me/96597116574?text=Hello%20BASE%2C%20I%20would%20like%20to%20discuss%20a%20BIM%20project." target="_blank" rel="noopener">WhatsApp</a></div>
-<script src="/js/config.js?v=7ff392b6" defer></script>
-<script src="/js/site.js?v=7ff392b6" defer></script>
-<script src="/js/track.js?v=7ff392b6" defer></script>
-<script src="/js/pages.js?v=7ff392b6" defer></script>
-<script src="/js/film.js?v=7ff392b6" defer></script>
-<script src="/js/models.js?v=7ff392b6" defer></script>
-<script src="/boq/boq.js?v=7ff392b6" defer></script>
-<script type="module" src="/js/story.js?v=7ff392b6"></script>
+<script src="/js/config.js?v=359ce37a" defer></script>
+<script src="/js/site.js?v=359ce37a" defer></script>
+<script src="/js/track.js?v=359ce37a" defer></script>
+<script src="/js/pages.js?v=359ce37a" defer></script>
+<script src="/js/film.js?v=359ce37a" defer></script>
+<script src="/js/models.js?v=359ce37a" defer></script>
+<script src="/boq/boq.js?v=359ce37a" defer></script>
+<script type="module" src="/js/story.js?v=359ce37a"></script>
 </body>
 </html>

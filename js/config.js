@@ -24,6 +24,9 @@ window.SITE = {
   // A second copy of each request for the office system. It is locked on arrival. Empty = the mailbox only.
   leadEndpoint: "https://base-signals-blush.vercel.app/api/lead",
 
+  // Plans and pictures of an interior inquiry, encrypted on arrival for the office. Empty = the visitor sends them on WhatsApp.
+  fileEndpoint: "https://base-signals-blush.vercel.app/api/file",
+
   // Cloudflare Turnstile, the check that keeps robots out of the quote form. Empty = off.
   // Paste the public SITE key here only after its secret key is saved in Formspree (form settings, CAPTCHA).
   turnstileSiteKey: "",
