@@ -19,6 +19,7 @@ var COORD = ["clash", "coord", "federated", "reports", "openings"], CONVERT = ["
 var MANUAL = ["quality", "shop", "asbuilt", "docs", "schedules", "ifc", "monthly", "dedicated", "multiproject", "partner"];
 var SERVICES = BOQ.concat(BIM, "mech", "multi", COORD, CONVERT, MANUAL);
 var ORDER = ["arch", "struct", "rebar", "mep"].concat(MEP_PARTS, "coordination", BOQ, CONVERT, MANUAL);
+var VILLAS = ["villa", "villas"];
 var FAMILY = { arch:"arch", struct:"structure", rebar:"structure", coordination:"arch" };
 var MAX_ROWS = 60, MAX_AREA_C = 100000000, MAX_FLOORS = 200, MAX_COPIES = 200;
 var has = function(list, x){ return list.indexOf(x) >= 0; }, get = function(o, k){ return o && Object.prototype.hasOwnProperty.call(o, k) && o[k] != null ? o[k] : null; };
@@ -148,8 +149,24 @@ function boqLine(boq, sid, q, eff){              // { num, den, low } or the rea
   return { num:total, den:den, low:low };
 }
 
+function villaPrices(rules, q){                  // the villa price list of a version over the general one, for villas in Kuwait; an empty place means the general price
+  var v = rules.villa;
+  if(!v || q.country !== "kw" || !has(VILLAS, q.type)) return rules;
+  var out = Object.assign({}, rules, { basement:v.basement }), off = { on:false, bp:0 };
+  ["services", "lod", "complexity", "delivery"].forEach(function(k){
+    out[k] = Object.assign({}, rules[k]);
+    Object.keys(v[k]).forEach(function(x){
+      var n = v[k][x];
+      if(k === "services"){ if(n.rate !== null) out[k][x] = Object.assign({}, rules[k][x] || {}, n); }
+      else if(n !== null) out[k][x] = n;
+    });
+  });
+  out.bundles = { two:off, three:{ on:true, bp:v.three }, five:{ on:true, bp:v.five }, complete:off, cap:Math.max(v.three, v.five), each:true };
+  return out;
+}
 function calculate(rules, j){
-  var q = read(j), step = B(rules.round_fils), x2 = expand(q.services), codes = x2[0], inside = x2[1], archEff = effective(rules, q, "arch"), copies = 1 + q.copies;
+  var q = read(j), general = rules; rules = villaPrices(rules, q);
+  var step = B(rules.round_fils), x2 = expand(q.services), codes = x2[0], inside = x2[1], archEff = effective(rules, q, "arch"), copies = 1 + q.copies;
   var out = { version:rules.version, input:q, lines:[], review:[], included:inside, notes:[], actual_c:q.area_c * copies, effective_c:archEff ? Number(halfUp(archEff[0], archEff[1])) : null, subtotal:0, discount:0, discount_bp:0, total:null, lod:null, delivery:"review" };
   var missing = [["services", !codes.length], ["area", !q.area_c], ["floors", !(q.floors + q.basements)], ["files", !q.files.length]].filter(function(m){ return m[1]; }).map(function(m){ return m[0]; });
   if(missing.length){ out.status = "incomplete"; out.missing = missing; return out; }
@@ -173,8 +190,10 @@ function calculate(rules, j){
     if(!svc.on || get(svc, "rate") === null || get(svc, "min") === null) return review(c, "not_published");
     if(!eff) return review(c, "repetition");
     if(c === "coordination" && Object.keys(disciplines).length < 2) return review(c, "one_discipline");
-    var factors = [[get(rules.country, q.country), "country"], [get(rules.complexity, q.complexity), "complexity"], [bestFile(rules.files, q), "files"], [get(rules.delivery, q.delivery), "delivery"]];
-    if(svc.lod) factors.push([has(svc.lod_review || [], lod) ? null : get(rules.lod, lod), "lod"]);
+    var use = rules !== general && rules.villa.services[c].rate === null ? general : rules;      // not in the villa list: the general price with its own factors
+    var factors = [[get(use.country, q.country), "country"], [get(use.complexity, q.complexity), "complexity"], [bestFile(use.files, q), "files"], [get(use.delivery, q.delivery), "delivery"]];
+    if(q.basements && use.basement) factors.push([use.basement, "basements"]);
+    if(svc.lod) factors.push([has(svc.lod_review || [], lod) ? null : get(use.lod, lod), "lod"]);
     var stopAt = factors.filter(function(f){ return f[0] === null; })[0];
     if(stopAt) return review(c, stopAt[1]);
     var num = eff[0] * B(svc.rate), den = eff[1] * 100n, low = B(svc.min);
@@ -196,7 +215,9 @@ function calculate(rules, j){
   var eligible = lines.filter(function(x){ return x.bim && (get(rules.services, x.id) || {}).discount; }), kinds = {}, b = rules.bundles, bp = 0;
   eligible.forEach(function(x){ kinds[has(MEP_PARTS, x.id) ? "mep" : x.id] = 1; });
   var n = Object.keys(kinds).length;
+  if(b.each && n > 1) n = eligible.reduce(function(s, x){ return s + (x.id === "mep" ? MEP_PARTS.length : 1); }, 0);
   if(priced.arch && priced.struct && priced.mep && priced.coordination && b.complete.on) bp = b.complete.bp;
+  else if(n >= 5 && b.five) bp = b.five.bp;
   else if(n >= 3 && b.three.on) bp = b.three.bp;
   else if(n >= 2 && b.two.on) bp = b.two.bp;
   bp = Math.min(bp, b.cap);
