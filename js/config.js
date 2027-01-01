@@ -24,6 +24,10 @@ window.SITE = {
   // A second copy of each request for the office system. It is locked on arrival. Empty = the mailbox only.
   leadEndpoint: "https://base-signals-blush.vercel.app/api/lead",
 
+  // Address of the price calculator's own service, e.g. "https://abc.execute-api.eu-north-1.amazonaws.com".
+  // Empty = prices come from assets/data/pricing-rules.json and requests go through the form above.
+  pricingEndpoint: "",
+
   // Cloudflare Turnstile, the check that keeps robots out of the quote form. Empty = off.
   // Paste the public SITE key here only after its secret key is saved in Formspree (form settings, CAPTCHA).
   turnstileSiteKey: "",

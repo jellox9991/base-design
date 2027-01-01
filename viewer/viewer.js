@@ -21,8 +21,8 @@ const NAME = {
   "block-white": ["White block wall", "جدار طابوق أبيض"], "block-black": ["Black block wall", "جدار طابوق أسود"],
   window: ["Window", "نافذة"], door: ["Door", "باب"], facade: ["Facade element", "عنصر واجهة"],
 };
-const SECTIONS = [["F", "Foundations", "الأساسات"], ["B", "Basement", "السرداب"], ["G", "Ground floor", "الأرضي"], ["1", "First floor", "الأول"],
-  ["2", "Second floor", "الثاني"], ["R", "Roof rooms", "غرف السطح"], ["X", "Outside works", "أعمال خارجية"], ["W", "Blockwork", "الطابوق"]];
+const SECTIONS = [["F", "Foundations", "الأساسات"], ["B", "Basement", "السرداب"], ["G", "Ground floor", "الدور الأرضي"], ["1", "First floor", "الدور الأول"],
+  ["2", "Second floor", "الدور الثاني"], ["R", "Roof rooms", "غرف السطح"], ["X", "Outside works", "الأعمال الخارجية"], ["W", "Blockwork", "الطابوق"]];
 
 const view = {
   layers: new Set(["concrete", "white", "black", "openings"]), floors: new Set(), hidden: new Set(), only: null,
@@ -59,7 +59,7 @@ const began = performance.now();
 BASE.track?.("model_open", { model: MODEL }); BASE.useModel?.(MODEL, null, false);
 start().catch((err) => {
   console.error(err); BASE.track?.("model_fail", { model: MODEL, why: err?.name });
-  $("status").removeAttribute("data-en"); $("status").textContent = say("The model could not load. Reload the page to try again.", "تعذّر تحميل النموذج. أعد تحميل الصفحة للمحاولة مرة أخرى.");
+  $("status").removeAttribute("data-en"); $("status").textContent = say("The model could not load. Reload the page to try again.", "تعذّر تحميل النموذج. أعد تحميل الصفحة وحاول مرة أخرى.");
 });
 
 async function start() {
@@ -225,7 +225,7 @@ function fullscreen() {
 function paintFull() {
   const on = !!document.fullscreenElement || $("app").classList.contains("wide");
   document.body.classList.toggle("is-full", on); $("full").setAttribute("aria-pressed", on);
-  $("full").textContent = on ? say("Exit", "خروج") : say("Full screen", "ملء الشاشة"); b.touch();
+  $("full").textContent = on ? say("Exit", "خروج من ملء الشاشة") : say("Full screen", "ملء الشاشة"); b.touch();
 }
 
 function hideSelected() {
@@ -238,7 +238,7 @@ function clearRow() { if (view.row !== null) { view.row = null; paintBoq(); } }
 function paint() { paintLayers(); paintClashes(); paintFull(); paintFloors(); paintInfo(); paintBoq(); paintAbsent(); }
 
 function paintAbsent() {
-  $("absent").textContent = say("Reinforcement and MEP are not in this web model.", "حديد التسليح والأعمال الكهروميكانيكية غير موجودة في هذا النموذج.");
+  $("absent").textContent = say("Reinforcement and MEP are not in this web model.", "لا يتضمن هذا النموذج حديد التسليح ولا أعمال MEP.");
 }
 
 function paintLayers() {
@@ -250,13 +250,13 @@ function paintLayers() {
 
 /* Coordination issues. model.clashes = [{ id, status: "open" | "resolved", trades: ["structure", "mep"], floor, elements: [index, index],
    title: { en, ar }, note: { en, ar }, decision: { en, ar } }]. The tab appears only when the model carries that list. */
-const STATUS = { open: ["Open", "مفتوحة"], resolved: ["Resolved", "محلولة"] };
-const TRADE = { structure: ["Structure", "إنشائي"], architecture: ["Architecture", "معماري"], mep: ["MEP", "كهروميكانيك"] };
+const STATUS = { open: ["Open", "مفتوحة"], resolved: ["Resolved", "تم حلها"] };
+const TRADE = { structure: ["Structure", "إنشائي"], architecture: ["Architecture", "معماري"], mep: ["MEP", "أعمال MEP"] };
 const safe = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 function paintClashes() {
   const list = model.clashes || [], pane = $("pane-clash");
   $("tab-clash").hidden = !list.length; if (!list.length) return;
-  pane.innerHTML = `<p>${say("Choose an issue to see the two elements in red.", "اختر ملاحظة لترى العنصرين باللون الأحمر.")}</p><ul class="issues">${list.map((c) => {
+  pane.innerHTML = `<p>${say("Choose an issue to see the two elements in red.", "اختر ملاحظة لتمييز العنصرين المتعارضين باللون الأحمر.")}</p><ul class="issues">${list.map((c) => {
     const on = view.clash === c, level = model.levels.find((l) => l.id === c.floor);
     return `<li><button type="button" data-clash="${safe(c.id)}" aria-pressed="${on}"><b>${safe(c.id)}</b><span>${safe(c.title[BASE.lang])}</span><em>${say(...STATUS[c.status])}</em></button>
       ${on ? `<p>${c.trades.map((t) => say(...TRADE[t])).join(say(" and ", " و"))}${level ? say(", ", "، ") + level[BASE.lang] : ""}. ${safe(c.note?.[BASE.lang])}</p>${c.decision ? `<p>${say("Decision: ", "القرار: ")}${safe(c.decision[BASE.lang])}</p>` : ""}` : ""}</li>`;
@@ -277,9 +277,9 @@ function paintFloors() {
 function size(e) {
   const [x, y, z] = e.dims, long = Math.max(x, z), short = Math.min(x, z), m = say(" m", " م");
   const row = (en, ar, v) => [say(en, ar), ltr(v) + m];
-  if (e.cat === "column" || e.cat === "parapet") return [row("Section", "المقطع", `${num(short, 2)} × ${num(long, 2)}`), row("Height", "الارتفاع", num(y, 2))];
+  if (e.cat === "column" || e.cat === "parapet") return [row("Section", "أبعاد المقطع", `${num(short, 2)} × ${num(long, 2)}`), row("Height", "الارتفاع", num(y, 2))];
   if (e.cat === "beam") return [row("Length", "الطول", num(long, 2)), row("Width × depth", "العرض × العمق", `${num(short, 2)} × ${num(y, 2)}`)];
-  if (["slab", "raft", "footing"].includes(e.cat)) return [row("Overall plan size", "أبعاد المسقط", `${num(long, 2)} × ${num(short, 2)}`), row("Thickness", "السماكة", num(y, 2))];
+  if (["slab", "raft", "footing"].includes(e.cat)) return [row("Overall plan size", "أبعاد المسقط الكلية", `${num(long, 2)} × ${num(short, 2)}`), row("Thickness", "السماكة", num(y, 2))];
   if (e.cat === "wall" || e.cat.startsWith("block")) return [row("Length", "الطول", num(long, 2)), row("Height", "الارتفاع", num(y, 2)), row("Thickness", "السماكة", num(e.t ?? short, 2))];
   return [row("Overall size", "الأبعاد الكلية", `${num(long, 2)} × ${num(short, 2)} × ${num(y, 2)}`)];
 }
@@ -289,22 +289,22 @@ const unit = (r) => (r.unit === "m3" ? say(" m³", " م³") : say(" m²", " م²
 const sectionOf = (r) => (r.unit === "m2" ? "W" : r.floor);
 
 function paintInfo() {
-  const e = model.elements[view.selected], reset = view.hidden.size ? `<button type="button" class="btn btn-line" data-act="all">${say("Show hidden", "أظهر المخفي")}</button>` : "";
+  const e = model.elements[view.selected], reset = view.hidden.size ? `<button type="button" class="btn btn-line" data-act="all">${say("Show hidden", "إظهار العناصر المخفية")}</button>` : "";
   if (!e) {
-    $("info").innerHTML = `<p>${say("Click any element in the model to see its size, material and BOQ row.", "انقر على أي عنصر في النموذج لترى أبعاده ومادته وبند الكميات.")}</p><div class="cta" style="margin-top:18px">${reset}</div>`;
+    $("info").innerHTML = `<p>${say("Click any element in the model to see its size, material and BOQ row.", "انقر على أي عنصر في النموذج لعرض أبعاده ومادته وبنده في جدول الكميات.")}</p><div class="cta" style="margin-top:18px">${reset}</div>`;
     return;
   }
   const level = model.levels.find((l) => l.id === floorOf(e)), facts = size(e);
-  if (e.vol) facts.push([say("Volume in the model", "الحجم في النموذج"), ltr(num(e.vol, 3)) + say(" m³", " م³")]);
+  if (e.vol) facts.push([say("Volume in the model", "الحجم حسب النموذج"), ltr(num(e.vol, 3)) + say(" m³", " م³")]);
   if (e.mat) facts.push([say("Concrete grade", "رتبة الخرسانة"), ltr(e.mat)]);
   const rows = e.boq.map(rowById);
   $("info").innerHTML = `<p class="what">${say(...NAME[e.cat])}</p><p class="where">${level[BASE.lang]}</p>
     <dl class="qty">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
-    <h2>${rows.length > 1 ? say("Counted in one of these BOQ rows", "محسوب ضمن أحد هذه البنود") : say("BOQ row", "بند الكميات")}</h2>
+    <h2>${rows.length > 1 ? say("Counted in one of these BOQ rows", "العنصر محسوب ضمن أحد هذه البنود") : say("BOQ row", "بند جدول الكميات")}</h2>
     ${rows.length ? `<table class="bill"><tbody>${rows.map((r) => `<tr><td><button type="button" data-act="row" data-row="${r.no}" data-section="${sectionOf(r)}">${r[BASE.lang]}${r.floor ? ", " + SECTIONS.find((s) => s[0] === r.floor)[BASE.lang === "ar" ? 2 : 1] : ""}</button></td><td class="num">${num(r.qty, r.unit === "m3" ? 3 : 2)}${unit(r)}</td></tr>`).join("")}</tbody></table>`
-      : `<p>${say("This element is not linked to a row in the sample BOQ.", "هذا العنصر غير مرتبط ببند في عينة جدول الكميات.")}</p>`}
+      : `<p>${say("This element is not linked to a row in the sample BOQ.", "هذا العنصر غير مرتبط بأي بند في عينة جدول الكميات.")}</p>`}
     <div class="cta" style="margin-top:22px"><button type="button" class="btn btn-line" data-act="hide">${say("Hide", "إخفاء")}</button>
-    <button type="button" class="btn btn-line" data-act="only">${view.only === null ? say("Isolate", "عزل") : say("Show the rest", "أظهر الباقي")}</button>${reset}</div>`;
+    <button type="button" class="btn btn-line" data-act="only">${view.only === null ? say("Isolate", "عزل") : say("Show the rest", "إظهار بقية العناصر")}</button>${reset}</div>`;
 }
 
 function wireBoq() {
@@ -320,15 +320,15 @@ function paintBoq() {
   const ar = BASE.lang === "ar", W = view.section === "W", rows = model.boq.filter((r) => sectionOf(r) === view.section), dp = W ? 2 : 3;
   const chosen = view.row === null ? null : rowById(view.row), check = chosen && model.check.find((c) => c.rows.map(String).includes(view.row));
   $("boq").innerHTML = `<div class="chips">${SECTIONS.map(([id, en, a]) => `<button type="button" data-s="${id}" aria-pressed="${id === view.section}">${ar ? a : en}</button>`).join("")}</div>
-    <table class="bill"><thead><tr><th scope="col">${say("Item", "البند")}</th><th scope="col" class="num">${W ? say("Blocks", "حبة") : say("Grade", "الرتبة")}</th><th scope="col" class="num">${W ? say("m²", "م²") : say("m³", "م³")}</th></tr></thead>
+    <table class="bill"><thead><tr><th scope="col">${say("Item", "البند")}</th><th scope="col" class="num">${W ? say("Blocks", "العدد (حبة)") : say("Grade", "رتبة الخرسانة")}</th><th scope="col" class="num">${W ? say("m²", "م²") : say("m³", "م³")}</th></tr></thead>
     <tbody>${rows.map((r) => `<tr><td><button type="button" data-row="${r.no}" aria-pressed="${view.row === String(r.no)}">${ar ? r.ar : r.en}</button></td><td class="num">${W ? num(r.blocks, 0) : r.grade}</td><td class="num">${num(r.qty, dp)}</td></tr>`).join("")}</tbody>
-    <tfoot><tr><td colspan="2">${say("Subtotal", "المجموع")}</td><td class="num">${num(rows.reduce((t, r) => t + r.qty, 0), dp)}</td></tr></tfoot></table>
+    <tfoot><tr><td colspan="2">${say("Subtotal", "الإجمالي الفرعي")}</td><td class="num">${num(rows.reduce((t, r) => t + r.qty, 0), dp)}</td></tr></tfoot></table>
     ${chosen ? `<p class="fine">${check && check.model === null
-      ? say("Revit reports no volume for stairs, so this row is shown but not compared.", "لا يعطي ريفيت حجماً للأدراج، لذلك يظهر هذا البند دون مقارنة.")
+      ? say("Revit reports no volume for stairs, so this row is shown but not compared.", "لا يحسب Revit حجم الأدراج، لذلك نعرض هذا البند دون مقارنة.")
       : check
       ? (check.rows.length > 1
-        ? say(`This row is measured together with ${check.rows.length - 1} other. BOQ total ${num(check.boq, 2)}, web model ${num(check.model, 2)}${unit(chosen)}.`, `هذا البند مقاس مع بنود أخرى. مجموع الجدول ${num(check.boq, 2)}، والنموذج ${num(check.model, 2)}${unit(chosen)}.`)
-        : say(`BOQ ${num(check.boq, 2)}, web model ${num(check.model, 2)}${unit(chosen)}.`, `الجدول ${num(check.boq, 2)}، والنموذج ${num(check.model, 2)}${unit(chosen)}.`)
-          + (W ? say(" The BOQ takes length by height less openings. The model area is net after joins.", " الجدول يحسب الطول × الارتفاع ناقص الفتحات، ومساحة النموذج صافية بعد التقاطعات.") : ""))
-      : say("This row is in the BOQ but has no geometry in the web model.", "هذا البند موجود في الجدول وليس له عنصر في هذا النموذج.")}</p>` : ""}`;
+        ? say(`This row is measured together with ${check.rows.length - 1} other. BOQ total ${num(check.boq, 2)}, web model ${num(check.model, 2)}${unit(chosen)}.`, `هذا البند محسوب مع بنود أخرى. إجمالي جدول الكميات ${num(check.boq, 2)}، وفي النموذج ${num(check.model, 2)}${unit(chosen)}.`)
+        : say(`BOQ ${num(check.boq, 2)}, web model ${num(check.model, 2)}${unit(chosen)}.`, `في جدول الكميات ${num(check.boq, 2)}، وفي النموذج ${num(check.model, 2)}${unit(chosen)}.`)
+          + (W ? say(" The BOQ takes length by height less openings. The model area is net after joins.", " يحسب الجدول الطول × الارتفاع بعد خصم الفتحات، أما مساحة النموذج فهي صافية بعد خصم التقاطعات أيضاً.") : ""))
+      : say("This row is in the BOQ but has no geometry in the web model.", "هذا البند موجود في جدول الكميات، ولا يوجد له عنصر في هذا النموذج.")}</p>` : ""}`;
 }

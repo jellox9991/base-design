@@ -1,9 +1,9 @@
 <body>
-<canvas id="canvas" tabindex="0" data-en-label="First-person view of the villa. Drag to look, W A S D or arrow keys to walk." data-ar-label="مشهد من داخل الفيلا. اسحب للنظر، واستخدم W A S D أو الأسهم للمشي.">First-person view of the villa</canvas>
+<canvas id="canvas" tabindex="0" data-en-label="First-person view of the villa. Drag to look, W A S D or arrow keys to walk." data-ar-label="مشهد من داخل الفيلا. اسحب لتغيير اتجاه النظر، واستخدم W A S D أو مفاتيح الأسهم للتحرك.">First-person view of the villa</canvas>
 
 <header class="bar">
   <a class="nav-brand" href="/"><img src="/assets/img/brand/logo.png" alt="BASE, back to the site" data-ar-alt="BASE، العودة إلى الموقع" width="112" height="28"></a>
-  <a class="bar-link" href="/viewer/" data-en="3D model" data-ar="النموذج">3D model</a>
+  <a class="bar-link" href="/viewer/" data-en="3D model" data-ar="النموذج ثلاثي الأبعاد">3D model</a>
   {{switch}}
 </header>
 
@@ -17,12 +17,12 @@
     <h1 id="place" aria-live="polite"></h1>
     <p id="help"></p>
   </div>
-  <div class="modes" role="group" aria-label="Mode" data-en-label="Mode" data-ar-label="الوضع">
+  <div class="modes" role="group" aria-label="Mode" data-en-label="Mode" data-ar-label="نوع الجولة">
     <button type="button" id="play" aria-pressed="false"></button>
-    <button type="button" id="free" aria-pressed="false" data-en="Walk freely" data-ar="تجوّل بحرية">Walk freely</button>
+    <button type="button" id="free" aria-pressed="false" data-en="Walk freely" data-ar="تجوّل حر">Walk freely</button>
   </div>
   <div class="track">
-    <input type="range" id="along" min="0" max="1000" value="0" step="1" aria-label="Position on the route" data-en-label="Position on the route" data-ar-label="الموقع على المسار">
+    <input type="range" id="along" min="0" max="1000" value="0" step="1" aria-label="Position on the route" data-en-label="Position on the route" data-ar-label="موقعك في الجولة">
     <ol id="stops"></ol>
   </div>
 </section>

@@ -126,12 +126,12 @@ function roam(on) {
 }
 
 function words() {
-  $("play").textContent = playing ? say("Pause", "إيقاف") : say("Play the tour", "شغّل الجولة");
+  $("play").textContent = playing ? say("Pause", "إيقاف مؤقت") : say("Play the tour", "ابدأ الجولة");
   $("play").setAttribute("aria-pressed", playing); $("free").setAttribute("aria-pressed", !!free);
   $("help").textContent = free
-    ? finger ? say("Move with the stick, drag to look.", "تحرّك بالعصا، واسحب للنظر.") : say("Drag to look, W A S D or arrows to walk.", "اسحب للنظر، وتحرّك بـ W A S D أو الأسهم.")
-    : say("The modelled structure, walls and openings. Finishes are not in the model.", "الهيكل والجدران والفتحات كما في النموذج. التشطيبات غير منمذجة.");
-  if (free) { here = null; $("place").textContent = say("Walk freely", "تجوّل بحرية"); }
+    ? finger ? say("Move with the stick, drag to look.", "استخدم عصا التحكم للتحرك، واسحب لتغيير اتجاه النظر.") : say("Drag to look, W A S D or arrows to walk.", "اسحب لتغيير اتجاه النظر، وتحرّك بـ W A S D أو مفاتيح الأسهم.")
+    : say("The modelled structure, walls and openings. Finishes are not in the model.", "الهيكل والجدران والفتحات كما هي في النموذج. التشطيبات غير مشمولة.");
+  if (free) { here = null; $("place").textContent = say("Walk freely", "تجوّل حر"); }
 }
 
 function controls() {

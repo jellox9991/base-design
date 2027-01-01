@@ -2,10 +2,10 @@
 <html lang="ar" dir="rtl" data-models="?v=ac88b14f">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-vVsvEcOGTYmixh6jTR0C0z/jtPtZVPvvc3sbCZmT8JQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data: https://formspree.io https://base-signals-blush.vercel.app; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-/Eatzbjy69zzpwFiBaFxzG8/2Q63aiqEwymvkJzHqu0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data: https://formspree.io https://base-signals-blush.vercel.app; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>نموذج BIM تفاعلي لفيلا في الكويت | BASE Design</title>
-<meta name="description" content="اعزل التخصصات واقطع القطاعات وفكك نموذج ريفيت حقيقياً لفيلا في الكويت، مع بند الكميات لكل عنصر.">
+<meta name="description" content="اعزل التخصصات واعمل قطاعات وفكّك عناصر نموذج Revit حقيقي لفيلا في الكويت، مع بند جدول الكميات لكل عنصر.">
 <meta name="theme-color" content="#0a0a0b">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="google-site-verification" content="xU6VXvL2eDxWq0CxQC97Og5ZqkVD3DQU_5wAlfD0UdQ">
@@ -16,7 +16,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="BASE Design">
 <meta property="og:title" content="نموذج BIM تفاعلي لفيلا في الكويت | BASE Design">
-<meta property="og:description" content="اعزل التخصصات واقطع القطاعات وفكك نموذج ريفيت حقيقياً لفيلا في الكويت، مع بند الكميات لكل عنصر.">
+<meta property="og:description" content="اعزل التخصصات واعمل قطاعات وفكّك عناصر نموذج Revit حقيقي لفيلا في الكويت، مع بند جدول الكميات لكل عنصر.">
 <meta property="og:url" content="https://basebimkw.com/ar/viewer/">
 <meta property="og:image" content="https://basebimkw.com/assets/img/og/base-ar.jpg">
 <meta property="og:image:width" content="1200">
@@ -26,14 +26,14 @@
 <link rel="icon" href="/assets/img/brand/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/readex-pro-200-600-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/ibm-plex-sans-arabic-400-arabic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/site.css?v=7ff392b6">
-<link rel="stylesheet" href="/viewer/viewer.css?v=7ff392b6">
-<script type="importmap">{"imports":{"three":"/assets/vendor/three/three.module.min.js","/js/bim.js":"/js/bim.js?v=7ff392b6","/js/walk.js":"/js/walk.js?v=7ff392b6","/js/project.js":"/js/project.js?v=7ff392b6","/rebar-viewer/scene.js":"/rebar-viewer/scene.js?v=7ff392b6"}}</script>
+<link rel="stylesheet" href="/css/site.css?v=610c9a1b">
+<link rel="stylesheet" href="/viewer/viewer.css?v=610c9a1b">
+<script type="importmap">{"imports":{"three":"/assets/vendor/three/three.module.min.js","/js/bim.js":"/js/bim.js?v=610c9a1b","/js/walk.js":"/js/walk.js?v=610c9a1b","/js/project.js":"/js/project.js?v=610c9a1b","/rebar-viewer/scene.js":"/rebar-viewer/scene.js?v=610c9a1b"}}</script>
 </head>
 <body>
 <header class="bar">
   <a class="nav-brand" href="/ar/"><img src="/assets/img/brand/logo.png" alt="BASE، العودة إلى الموقع" width="112" height="28"></a>
-  <h1>فيلا سكنية، الكويت</h1>
+  <h1>فيلا سكنية في الكويت</h1>
   <a class="lang" href="/viewer/" hreflang="en" lang="en">English</a>
   <a class="btn btn-red" href="/ar/contact/">أرسل مخططاتك</a>
 </header>
@@ -44,23 +44,23 @@
     <img class="view-still" src="/assets/img/story/openings.webp" alt="" hidden>
     <p class="status" id="status" role="status">جارٍ تحميل النموذج</p>
     <div class="cams" role="group" aria-label="العرض">
-      <button type="button" data-cam="fit">ملاءمة</button>
-      <button type="button" data-cam="iso">ثلاثي</button>
+      <button type="button" data-cam="fit">عرض كامل</button>
+      <button type="button" data-cam="iso">ثلاثي الأبعاد</button>
       <button type="button" data-cam="top">علوي</button>
       <button type="button" data-cam="front">أمامي</button>
       <button type="button" data-cam="side">جانبي</button>
     </div>
     <div class="cams cams-end" role="group" aria-label="النموذج">
-      <button type="button" id="reset">إعادة</button>
+      <button type="button" id="reset">إعادة الضبط</button>
       <button type="button" id="full" aria-pressed="false">ملء الشاشة</button>
     </div>
-    <p class="hint" id="hint"><span class="mouse">اسحب للتدوير، والزر الأيمن للتحريك، ومرّر للتكبير، وانقر على عنصر</span><span class="touch">اسحب للتدوير، وبإصبعين للتحريك والتكبير، والمس عنصراً</span></p>
+    <p class="hint" id="hint"><span class="mouse">اسحب للتدوير، ومرّر للتكبير، وانقر على عنصر لعرض بياناته</span><span class="touch">اسحب للتدوير، وكبّر بإصبعين، والمس عنصراً لعرض بياناته</span></p>
   </div>
 
   <aside class="panel" aria-label="أدوات النموذج">
     <div class="tabs" role="tablist">
-      <button type="button" role="tab" id="tab-show" aria-controls="pane-show" aria-selected="true">إظهار</button>
-      <button type="button" role="tab" id="tab-cut" aria-controls="pane-cut" aria-selected="false" tabindex="-1">تفكيك</button>
+      <button type="button" role="tab" id="tab-show" aria-controls="pane-show" aria-selected="true">الإظهار</button>
+      <button type="button" role="tab" id="tab-cut" aria-controls="pane-cut" aria-selected="false" tabindex="-1">التفكيك</button>
       <button type="button" role="tab" id="tab-info" aria-controls="pane-info" aria-selected="false" tabindex="-1">العنصر</button>
       <button type="button" role="tab" id="tab-boq" aria-controls="pane-boq" aria-selected="false" tabindex="-1">الكميات</button>
       <button type="button" role="tab" id="tab-clash" aria-controls="pane-clash" aria-selected="false" tabindex="-1" hidden>الملاحظات</button>
@@ -79,7 +79,7 @@
       <div class="chips" id="floors"></div>
       <h2 id="clearLabel">الشفافية</h2>
       <div class="chips" id="clear">
-        <button type="button" data-clear="" aria-pressed="true">مصمت</button>
+        <button type="button" data-clear="" aria-pressed="true">غير شفافة</button>
         <button type="button" data-clear="walls" aria-pressed="false">الجدران</button>
         <button type="button" data-clear="all" aria-pressed="false">الكل</button>
       </div>
@@ -87,19 +87,19 @@
     </section>
 
     <section class="pane" role="tabpanel" id="pane-cut" aria-labelledby="tab-cut" hidden>
-      <h2 id="explodeLabel">افصل الأدوار</h2>
+      <h2 id="explodeLabel">المسافة بين الأدوار</h2>
       <input type="range" id="explode" min="0" max="100" value="0" aria-labelledby="explodeLabel">
-      <h2>مستوى القطع</h2>
+      <h2>اتجاه القطاع</h2>
       <div class="chips" id="axis">
-        <button type="button" data-axis="" aria-pressed="true">بدون</button>
+        <button type="button" data-axis="" aria-pressed="true">بدون قطاع</button>
         <button type="button" data-axis="y" aria-pressed="false">أفقي</button>
         <button type="button" data-axis="x" aria-pressed="false">عرضي</button>
         <button type="button" data-axis="z" aria-pressed="false">طولي</button>
       </div>
       <div class="cut" id="cutRow" hidden>
-        <input type="range" id="cut" min="0" max="1000" value="600" aria-label="موقع القطع">
+        <input type="range" id="cut" min="0" max="1000" value="600" aria-label="موقع القطاع">
         <output id="cutAt" class="num"></output>
-        <button type="button" class="btn btn-line" id="flip">اعكس الجهة</button>
+        <button type="button" class="btn btn-line" id="flip">عكس الاتجاه</button>
       </div>
     </section>
 
@@ -109,16 +109,16 @@
 
     <section class="pane" role="tabpanel" id="pane-boq" aria-labelledby="tab-boq" hidden>
       <div id="boq"></div>
-      <p class="fine"><a href="/assets/samples/base-boq-sample.xlsx" download>عينة Excel</a> · <a href="/assets/samples/base-boq-sample.pdf">عينة PDF</a></p>
+      <p class="fine"><a href="/assets/samples/base-boq-sample.xlsx" download>عينة بصيغة Excel</a> · <a href="/assets/samples/base-boq-sample.pdf">عينة بصيغة PDF</a></p>
     </section>
 
     <!-- stays hidden until model.json carries a "clashes" list from a cleared project -->
     <section class="pane" role="tabpanel" id="pane-clash" aria-labelledby="tab-clash" hidden></section>
   </aside>
 </main>
-<script src="/js/config.js?v=7ff392b6" defer></script>
-<script src="/js/site.js?v=7ff392b6" defer></script>
-<script src="/js/track.js?v=7ff392b6" defer></script>
-<script type="module" src="/viewer/viewer.js?v=7ff392b6"></script>
+<script src="/js/config.js?v=610c9a1b" defer></script>
+<script src="/js/site.js?v=610c9a1b" defer></script>
+<script src="/js/track.js?v=610c9a1b" defer></script>
+<script type="module" src="/viewer/viewer.js?v=610c9a1b"></script>
 </body>
 </html>

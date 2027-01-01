@@ -32,7 +32,7 @@ function stepOf(el){ return +el.closest(".step").dataset.step; }
 var ref = (query.get("ref") || "").replace(/[^a-z0-9\-]/g, "").slice(0, 60);
 function code(n){ var a = new Uint8Array(n), s = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; crypto.getRandomValues(a); return [].map.call(a, function(x){ return s[x % 32]; }).join(""); }
 var id = "WEB-" + new Date().toISOString().slice(2, 10).replace(/-/g, "") + "-" + code(6), opened = Date.now();
-var SHORT = { services:["Services", "الخدمات"], have:["Drawings available", "المخططات المتوفرة"], deliverables:["Files wanted", "الملفات المطلوبة"], reach:["Reply by", "طريقة الرد"], name:["Name", "الاسم"], details:["Details", "التفاصيل"] };
+var SHORT = { services:["Services", "الخدمات"], have:["Drawings available", "المخططات المتوفرة"], deliverables:["Files wanted", "الملفات المطلوب استلامها"], reach:["Reply by", "طريقة التواصل"], name:["Name", "الاسم"], details:["Details", "التفاصيل"] };
 function named(f){ return SHORT[f.name] ? SHORT[f.name][ar ? 1 : 0] : f.label; }
 
 /* the same record for WhatsApp, the mailbox and a later link to the office system (docs: LEAD_ADAPTER.md) */
@@ -43,10 +43,10 @@ function lead(){
   return o;
 }
 function message(){
-  var lines = [say("Hello BASE, I would like a quote.", "السلام عليكم، أرغب بعرض سعر."), ""];
+  var lines = [say("Hello BASE, I would like a quote.", "السلام عليكم، أرغب بالحصول على عرض سعر."), ""];
   fields().forEach(function(f){ lines.push(named(f) + ": " + f.text); });
   if(ref) lines.push(say("Similar to", "مشابه لمشروع") + ": " + ref.replace(/-/g, " "));
-  lines.push("", say("Request no.", "رقم الطلب") + ": " + id, say("I will attach the drawings here.", "سأرفق المخططات هنا."));
+  lines.push("", say("Request no.", "رقم الطلب") + ": " + id, say("I will attach the drawings here.", "سأرسل المخططات في هذه المحادثة."));
   return lines.join("\n");
 }
 function waUrl(){ return "https://wa.me/" + (S.whatsapp || "96597116574") + "?text=" + encodeURIComponent(message()); }
@@ -58,15 +58,15 @@ function problem(step){       // [element, message] or null
   if(step === 1 && !$$('[name="services"]:checked').length) return [$$('[name="services"]')[0], say("Choose at least one service.", "اختر خدمة واحدة على الأقل.")];
   if(step === 2){
     var bad = ["basements", "floors", "typical", "area"].filter(function(n){ return !e[n].validity.valid; })[0];
-    if(bad) return [e[bad], say("Enter a positive number.", "أدخل رقماً صحيحاً موجباً.")];
-    if(e.typical.value && e.floors.value && +e.typical.value > +e.floors.value) return [e.typical, say("Repeated floors cannot be more than all floors above ground.", "عدد الأدوار المتكررة لا يمكن أن يزيد على كل الأدوار فوق الأرض.")];
-    if(e.deadline.value && e.deadline.value < e.deadline.min) return [e.deadline, say("The date has already passed.", "هذا التاريخ مضى.")];
+    if(bad) return [e[bad], say("Enter a positive number.", "أدخل رقماً أكبر من صفر.")];
+    if(e.typical.value && e.floors.value && +e.typical.value > +e.floors.value) return [e.typical, say("Repeated floors cannot be more than all floors above ground.", "عدد الأدوار المتكررة لا يمكن أن يتجاوز عدد الأدوار فوق الأرض.")];
+    if(e.deadline.value && e.deadline.value < e.deadline.min) return [e.deadline, say("The date has already passed.", "هذا التاريخ مضى. اختر تاريخاً قادماً.")];
   }
   if(step === 4){
-    if(!e.name.value.trim()) return [e.name, say("Add your name so we know who to reply to.", "اكتب اسمك لنعرف على من نرد.")];
-    if(!/^\+?[\d\s().\-]{8,24}$/.test(digits(e.phone.value.trim())) || digits(e.phone.value).replace(/\D/g, "").length < 8) return [e.phone, say("Add a WhatsApp number with at least 8 digits.", "أدخل رقم واتساب من 8 أرقام على الأقل.")];
-    if(e.email.value.trim() && !e.email.validity.valid) return [e.email, say("Check the email address, or leave it empty.", "راجع البريد الإلكتروني أو اتركه فارغاً.")];
-    if(e.reach.value === "email" && !e.email.value.trim()) return [e.email, say("Add an email address so we can reply by email.", "أضف البريد الإلكتروني لنرد عليك بالبريد.")];
+    if(!e.name.value.trim()) return [e.name, say("Add your name so we know who to reply to.", "اكتب اسمك حتى نتمكن من التواصل معك.")];
+    if(!/^\+?[\d\s().\-]{8,24}$/.test(digits(e.phone.value.trim())) || digits(e.phone.value).replace(/\D/g, "").length < 8) return [e.phone, say("Add a WhatsApp number with at least 8 digits.", "أدخل رقم واتساب صحيحاً من 8 أرقام على الأقل.")];
+    if(e.email.value.trim() && !e.email.validity.valid) return [e.email, say("Check the email address, or leave it empty.", "تأكد من صحة البريد الإلكتروني، أو اترك الخانة فارغة.")];
+    if(e.reach.value === "email" && !e.email.value.trim()) return [e.email, say("Add an email address so we can reply by email.", "أضف بريدك الإلكتروني حتى نرد عليك من خلاله.")];
   }
   return null;
 }
@@ -136,22 +136,22 @@ function passed(){ return !S.turnstileSiteKey || !!(check !== null && window.tur
 function mark(){ var s = JSON.stringify(fields().map(function(f){ return [f.name, f.value]; })), h = 5381; for(var i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36) + "." + s.length; }
 function done(text){ clear(); note.textContent = text; note.className = "form-note is-ok"; }
 function finished(){ ended = true; try{ sessionStorage.removeItem(DRAFT); }catch(e){} form.classList.add("sent"); }
-function attach(no){ var a = document.createElement("a"); a.href = "https://wa.me/" + (S.whatsapp || "96597116574") + "?text=" + encodeURIComponent(say("Drawings for request ", "مخططات الطلب ") + (no || id)); a.target = "_blank"; a.rel = "noopener"; a.textContent = say("Attach the drawings on WhatsApp", "أرفق المخططات على واتساب"); note.append(" ", a); }
+function attach(no){ var a = document.createElement("a"); a.href = "https://wa.me/" + (S.whatsapp || "96597116574") + "?text=" + encodeURIComponent(say("Drawings for request ", "مخططات الطلب ") + (no || id)); a.target = "_blank"; a.rel = "noopener"; a.textContent = say("Attach the drawings on WhatsApp", "أرسل المخططات عبر واتساب"); note.append(" ", a); }
 
 $("byWhatsapp").addEventListener("click", function(){
   window.open(waUrl(), "_blank", "noopener"); ended = true; B.track("form_submit", { method:"whatsapp" });      // the answers stay, the form is not "left"
-  done(say("Your request is ready in WhatsApp. Attach the drawings there and send it.", "طلبك جاهز في واتساب. أرفق المخططات هناك وأرسله."));
+  done(say("Your request is ready in WhatsApp. Attach the drawings there and send it.", "رسالة الطلب جاهزة في واتساب. أرفق المخططات ثم اضغط إرسال."));
 });
 form.addEventListener("submit", function(e){
   e.preventDefault();
   if(at < LAST){ go(at + 1); return; }                     // Enter inside a step moves on
   for(var i = 1; i < LAST; i++){ var p = problem(i); if(p){ show(i, true); complain(p); return; } }
-  if(form.elements._gotcha.value){ done(say("Your request was sent.", "تم إرسال طلبك.")); return; }     // a bot filled the hidden field
-  if(!passed()){ clear(); note.textContent = say("One moment, we are checking that you are not a robot. Then press Send again, or use WhatsApp.", "لحظة، نتأكد أنك لست روبوتاً. ثم اضغط إرسال مرة أخرى، أو استخدم واتساب."); note.className = "form-note is-err"; guard(); return; }
+  if(form.elements._gotcha.value){ done(say("Your request was sent.", "تم إرسال طلبك بنجاح.")); return; }     // a bot filled the hidden field
+  if(!passed()){ clear(); note.textContent = say("One moment, we are checking that you are not a robot. Then press Send again, or use WhatsApp.", "لحظات من فضلك، نتحقق من أنك لست برنامجاً آلياً. بعدها اضغط إرسال مرة أخرى، أو تواصل معنا عبر واتساب."); note.className = "form-note is-err"; guard(); return; }
   var same = mark(), before = ""; try{ before = sessionStorage.getItem("base-sent-what") || ""; }catch(x){}
-  if(before === same){ done(say("This request was already sent. Change something to send a new one.", "أُرسل هذا الطلب من قبل. غيّر أي معلومة لإرسال طلب جديد.")); var no = ""; try{ no = sessionStorage.getItem("base-sent-id") || ""; }catch(x){} attach(no); return; }
+  if(before === same){ done(say("This request was already sent. Change something to send a new one.", "سبق إرسال هذا الطلب. عدّل أي معلومة إذا أردت إرسال طلب جديد.")); var no = ""; try{ no = sessionStorage.getItem("base-sent-id") || ""; }catch(x){} attach(no); return; }
   var last = 0; try{ last = +sessionStorage.getItem("base-sent") || 0; }catch(x){}
-  if(Date.now() - last < 30000){ clear(); note.textContent = say("A request was just sent. Wait half a minute before sending another.", "أُرسل طلب للتو. انتظر نصف دقيقة قبل إرسال طلب آخر."); note.className = "form-note is-err"; return; }
+  if(Date.now() - last < 30000){ clear(); note.textContent = say("A request was just sent. Wait half a minute before sending another.", "أرسلت طلباً قبل قليل. انتظر نصف دقيقة ثم حاول مرة أخرى."); note.className = "form-note is-err"; return; }
   if(!S.formEndpoint){ $("byWhatsapp").click(); return; }
 
   var d = new FormData(), L = lead(), send = form.querySelector('[type="submit"]');
@@ -170,11 +170,11 @@ form.addEventListener("submit", function(e){
     try{ sessionStorage.setItem("base-sent", Date.now()); sessionStorage.setItem("base-sent-what", same); sessionStorage.setItem("base-sent-id", id); }catch(x){}
     if(check !== null) window.turnstile.reset(check);      // a check counts once
     if(S.leadEndpoint) fetch(S.leadEndpoint, { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(L) }).catch(function(){});      // the mailbox already has it
-    done(say("Your request " + id + " was sent. We usually reply within one working day.", "وصلنا طلبك رقم " + id + ". نرد غالباً خلال يوم عمل.")); attach(); finished(); B.track("form_submit", { method:"form" });
+    done(say("Your request " + id + " was sent. We usually reply within one working day.", "تم استلام طلبك رقم " + id + ". نرد عليك غالباً خلال يوم عمل واحد.")); attach(); finished(); B.track("form_submit", { method:"form" });
   }).catch(function(){
     clearTimeout(wait); if(check !== null) window.turnstile.reset(check);
     send.disabled = false; clear(); note.className = "form-note is-err";
-    note.textContent = say("The form could not send your request. Your answers are still here. Use the WhatsApp button to send the same request.", "تعذّر إرسال الطلب من النموذج. بياناتك ما زالت موجودة. استخدم زر واتساب لإرسال الطلب نفسه.");
+    note.textContent = say("The form could not send your request. Your answers are still here. Use the WhatsApp button to send the same request.", "تعذّر إرسال الطلب. بياناتك محفوظة في الصفحة، ويمكنك إرسال الطلب نفسه عبر واتساب.");
   });
 });
 
