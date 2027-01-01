@@ -102,7 +102,7 @@ SERVICES = [
   (("Set the frame", "إدخال الهيكل الإنشائي"), ("The structure goes in first, so walls and openings are placed against real concrete.", "نبدأ بالهيكل، لتُوضع الجدران والفتحات على أساس الخرسانة الفعلية.")),
   (("Walls by type", "الجدران حسب النوع"), ("External and internal block with thickness, height and beam joins.", "الطابوق الخارجي والداخلي بالسماكة والارتفاع، مع ربطه بالجسور.")),
   (("Openings and facade", "الفتحات والواجهات"), ("Doors, windows, arches, parapets and facade elements from the schedules and elevations.", "الأبواب والنوافذ والأقواس والدروة وعناصر الواجهة وفق الجداول والواجهات.")),
-  (("Compare", "المطابقة"), ("Model views are compared with plans and elevations, and differences are listed.", "نقارن النموذج بالمساقط والواجهات، ونسجّل أي اختلاف."))],
+  (("Compare", "توحيد الإحداثيات"), ("Model views are compared with plans and elevations, and differences are listed.", "نقارن النموذج بالمساقط والواجهات، ونسجّل أي اختلاف."))],
  "outputs": [
   ("Architectural Revit model linked to the structure", "نموذج Revit معماري مرتبط بالنموذج الإنشائي"),
   ("Wall areas and block counts by type and floor", "مساحات الجدران وأعداد الطابوق حسب النوع والدور"),
@@ -345,7 +345,7 @@ SERVICES = [
 {
  "slug": "shop-drawings", "form": "shop", "group": "quantify",
  "img": "/assets/img/projects/boq-04-full.webp",
- "name": ("Shop drawings", "المخططات التنفيذية (Shop Drawings)"),
+ "name": ("Shop drawings", "المخططات التنفيذية"),
  "title": ("Shop drawings from a Revit model | BASE Design Kuwait", "المخططات التنفيذية من نموذج Revit | BASE Design الكويت"),
  "desc": ("Shop drawings and construction documentation taken from the coordinated Revit model: concrete layouts, blockwork setting out, openings and reinforcement details.",
           "مخططات تنفيذية ومستندات تنفيذ من نموذج Revit منسّق: مخططات الخرسانة وتوزيع الطابوق والفتحات وتفاصيل حديد التسليح."),

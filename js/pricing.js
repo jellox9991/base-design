@@ -109,13 +109,13 @@ function draw(){
     notes().forEach(function(n){ var li = document.createElement("li"); li.textContent = n; $("notes").append(li); });
   }
   total.classList.toggle("words", !priced); $("unit").hidden = !priced; $("legal").hidden = !ready; $("totalName").hidden = !priced;
-  if(priced){ roll(result.total); text = money(result.total); if(currency !== "KWD"){ $("other").textContent = say("About ", "حوالي ") + "\u2066" + converted(result.total) + "\u2069" + say(". Exchange rates of ", ". أسعار الصرف بتاريخ ") + "\u2066" + rules.currency.updated.split("-").reverse().join("/") + "\u2069" + say(". The price is in KWD.", ". السعر المعتمد بالدينار الكويتي."); $("other").hidden = false; } }
+  if(priced){ $("total").style.direction = ""; roll(result.total); text = money(result.total); if(currency !== "KWD"){ $("other").textContent = say("About ", "حوالي ") + "\u2066" + converted(result.total) + "\u2069" + say(". Exchange rates of ", ". أسعار الصرف بتاريخ ") + "\u2066" + rules.currency.updated.split("-").reverse().join("/") + "\u2069" + say(". The price is in KWD.", ". السعر المعتمد بالدينار الكويتي."); $("other").hidden = false; } }
   else {
     shown = 0; cancelAnimationFrame(timer);
     text = failed ? say("Prices cannot be loaded now. Send us the project and we price it.", "تعذّر تحميل الأسعار حالياً. أرسل لنا بيانات المشروع ونجهّز لك عرض السعر.") : !result ? say("Check the marked number.", "راجع الرقم في الخانة المحددة.") : result.status === "incomplete" ? say("Add ", "لإظهار السعر، أضف ") + listed(result.missing.map(function(k){ return MISSING[k]; })) + "." : say("Priced after review", "السعر بعد المراجعة");
-    $("total").textContent = text;
+    $("total").textContent = text; $("total").style.direction = ar ? "rtl" : "";
   }
-  $("barTotal").textContent = priced ? text : ready ? say("After review", "بعد المراجعة") : say("Not complete yet", "أكمل البيانات لعرض السعر"); $("barName").textContent = result && result.status === "partial" ? say("Estimate so far", "السعر التقديري حتى الآن") : say("Estimated total", "إجمالي السعر التقديري");
+  $("barTotal").textContent = priced ? text : ready ? say("After review", "بعد المراجعة") : say("Not complete yet", "أكمل البيانات"); $("barName").textContent = result && result.status === "partial" ? say("Estimate so far", "السعر التقديري حتى الآن") : say("Estimated total", "إجمالي السعر التقديري");
   ["official", "chat", "pdf"].forEach(function(k){ $(k).disabled = !(ready || (failed && k === "chat")); });
   clearTimeout(spoken); spoken = setTimeout(function(){ $("say").textContent = ready ? say("Estimate: ", "السعر التقديري: ") + text : ""; }, 900);
 }
