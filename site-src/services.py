@@ -102,7 +102,7 @@ SERVICES = [
   (("Set the frame", "إدخال الهيكل الإنشائي"), ("The structure goes in first, so walls and openings are placed against real concrete.", "نبدأ بالهيكل، لتُوضع الجدران والفتحات على أساس الخرسانة الفعلية.")),
   (("Walls by type", "الجدران حسب النوع"), ("External and internal block with thickness, height and beam joins.", "الطابوق الخارجي والداخلي بالسماكة والارتفاع، مع ربطه بالجسور.")),
   (("Openings and facade", "الفتحات والواجهات"), ("Doors, windows, arches, parapets and facade elements from the schedules and elevations.", "الأبواب والنوافذ والأقواس والدروة وعناصر الواجهة وفق الجداول والواجهات.")),
-  (("Compare", "توحيد الإحداثيات"), ("Model views are compared with plans and elevations, and differences are listed.", "نقارن النموذج بالمساقط والواجهات، ونسجّل أي اختلاف."))],
+  (("Compare", "المقارنة"), ("Model views are compared with plans and elevations, and differences are listed.", "نقارن النموذج بالمساقط والواجهات، ونسجّل أي اختلاف."))],
  "outputs": [
   ("Architectural Revit model linked to the structure", "نموذج Revit معماري مرتبط بالنموذج الإنشائي"),
   ("Wall areas and block counts by type and floor", "مساحات الجدران وأعداد الطابوق حسب النوع والدور"),
@@ -290,7 +290,7 @@ SERVICES = [
  "process": [
   (("Model", "النمذجة"), ("The building is modelled at true size with joined elements.", "ننمذج المبنى بأبعاده الفعلية مع ربط العناصر.")),
   (("Measure", "حصر الكميات"), ("Volumes, weights and areas are read from the elements, by floor and grade.", "نستخرج الأحجام والأوزان والمساحات من العناصر، حسب الدور ورتبة الخرسانة.")),
-  (("Cross-check", "توحيد الإحداثيات"), ("Totals are compared with independent sums, and duplicates are searched for.", "نقارن الإجماليات بحسابات مستقلة، ونبحث عن أي تكرار.")),
+  (("Cross-check", "التحقق"), ("Totals are compared with independent sums, and duplicates are searched for.", "نقارن الإجماليات بحسابات مستقلة، ونبحث عن أي تكرار.")),
   (("Issue the bill", "إصدار جدول الكميات"), ("Excel with formulas and a PDF, in Arabic and English, with notes on what is excluded.", "ملف Excel بمعادلات فعّالة وملف PDF، بالعربية والإنجليزية، مع توضيح الأعمال المستثناة."))],
  "outputs": [
   ("Bill of quantities in XLSX and PDF, Arabic and English", "جدول كميات Excel وPDF بالعربية والإنجليزية"),
