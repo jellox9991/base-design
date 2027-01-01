@@ -215,7 +215,7 @@ function calculate(rules, j){
   var eligible = lines.filter(function(x){ return x.bim && (get(rules.services, x.id) || {}).discount; }), kinds = {}, b = rules.bundles, bp = 0;
   eligible.forEach(function(x){ kinds[has(MEP_PARTS, x.id) ? "mep" : x.id] = 1; });
   var n = Object.keys(kinds).length;
-  if(b.each && n > 1) n = eligible.reduce(function(s, x){ return s + (x.id === "mep" ? MEP_PARTS.length : 1); }, 0);
+  if(b.each && eligible.length > 1) n = eligible.reduce(function(s, x){ return s + (x.id === "mep" ? MEP_PARTS.length : 1); }, 0);
   if(priced.arch && priced.struct && priced.mep && priced.coordination && b.complete.on) bp = b.complete.bp;
   else if(n >= 5 && b.five) bp = b.five.bp;
   else if(n >= 3 && b.three.on) bp = b.three.bp;
