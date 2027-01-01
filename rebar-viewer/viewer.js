@@ -33,7 +33,7 @@ function part(name, onProgress) {
     w.postMessage({ url, total: f.bytes });
   });
 }
-start().catch((e) => { console.error(e); $("loadBar").hidden = true; progress(say("The model could not load. Reload the page to try again.", "تعذّر تحميل النموذج. أعد تحميل الصفحة للمحاولة مرة أخرى."), 0); app.classList.add("failed"); note("model_fail", { why: e.name || "Error" }); });
+start().catch((e) => { console.error(e); $("loadBar").hidden = true; progress(say("The model could not load. Reload the page to try again.", "تعذّر تحميل النموذج. أعد تحميل الصفحة وحاول مرة أخرى."), 0); app.classList.add("failed"); note("model_fail", { why: e.name || "Error" }); });
 
 async function start() {
   note("model_open"); BASE.useModel?.(ID, app, false);
@@ -43,7 +43,7 @@ async function start() {
   buildPanels(); quantities();
   if (!supported()) return fallback();
   try { V = new Scene3D($("canvas"), M, { calm }); } catch (e) { return fallback(); }
-  $("canvas").addEventListener("webglcontextlost", (e) => { e.preventDefault(); progress(say("The 3D view stopped. Reload the page to open it again.", "توقف العرض ثلاثي الأبعاد. أعد تحميل الصفحة لفتحه."), 0); $("loadBar").hidden = true; $("load").hidden = false; });
+  $("canvas").addEventListener("webglcontextlost", (e) => { e.preventDefault(); progress(say("The 3D view stopped. Reload the page to open it again.", "توقف العرض ثلاثي الأبعاد. أعد تحميل الصفحة لمتابعة الاستعراض."), 0); $("loadBar").hidden = true; $("load").hidden = false; });
   const share = M.files.concrete.bytes / (M.files.concrete.bytes + M.files.rebar.bytes) * 80, steel = part("rebar", (p) => { S.steel = p; if (ready) progress(say("Loading reinforcement data", "جارٍ تحميل بيانات حديد التسليح"), share + p * (80 - share)); });
   steel.catch(() => {});
   V.addConcrete(await part("concrete", (p) => progress(say("Loading concrete structure", "جارٍ تحميل الهيكل الخرساني"), p * share)));
@@ -51,14 +51,14 @@ async function start() {
   progress(say("Loading reinforcement data", "جارٍ تحميل بيانات حديد التسليح"), share + (S.steel || 0) * (80 - share));
   const bars = await steel, breathe = () => new Promise((r) => setTimeout(r, 30));
   progress(say(`Preparing ${num(M.totals.bars)} reinforcement bars`, `جارٍ تجهيز ${num(M.totals.bars)} سيخ حديد`), 86); await breathe();
-  V.addRebar(bars); progress(say("Optimizing interactive viewer", "جارٍ تحسين العرض التفاعلي"), 95); await breathe();
+  V.addRebar(bars); progress(say("Optimizing interactive viewer", "جارٍ تجهيز العرض التفاعلي"), 95); await breathe();
   apply(); $("load").hidden = true; app.classList.add("done");
   note("model_load", { ms: Math.round(performance.now() - opened) });
   if (location.hash === "#tour") tour.start();
 }
 function fallback() {
   $("load").hidden = false; $("loadBar").hidden = true; app.classList.add("flat");
-  progress(say("This device cannot open the 3D model. The quantities are listed on this page.", "هذا الجهاز لا يستطيع فتح النموذج ثلاثي الأبعاد. الكميات معروضة في هذه الصفحة."), 0); note("model_fail", { why: "no-webgl" });
+  progress(say("This device cannot open the 3D model. The quantities are listed on this page.", "جهازك لا يدعم عرض النموذج ثلاثي الأبعاد. يمكنك الاطلاع على الكميات في هذه الصفحة."), 0); note("model_fail", { why: "no-webgl" });
 }
 
 /* ---------- which elements and bars are in the picture ---------- */
@@ -87,23 +87,23 @@ const sum = (els, barOk = (s) => S.dias.has(s[1]), free = false) => { const r = 
 const scopeOf = () => (S.sel.size ? [...S.sel] : M.elements.map((_, i) => i).filter((i) => inPlay(i) && (!S.focus || S.focus.has(i))));
 function quantities() {
   const T = sum(M.elements.map((_, i) => i), () => true, true), list = scopeOf(), C = sum(list, undefined, loose()), shown = M.elements.filter((_, i) => inPlay(i)).length, m3 = say("m³", "م³"), t = say("t", "طن");
-  const line = (label, from, a, b) => `<tr><th scope="row">${label}<small>${from}</small></th><td>${a}</td><td>${b}</td></tr>`, rv = say("Revit", "ريفيت"), ca = say("calculated", "محسوب"), ratio = (q) => (q.m3 ? num(q.kg / q.m3, 1) : "—");
+  const line = (label, from, a, b) => `<tr><th scope="row">${label}<small>${from}</small></th><td>${a}</td><td>${b}</td></tr>`, rv = say("Revit", "من Revit"), ca = say("calculated", "محسوب"), ratio = (q) => (q.m3 ? num(q.kg / q.m3, 1) : "—");
   $("totals").innerHTML = line(say("Concrete", "الخرسانة"), ca, ltr(num(T.m3, 1)) + " " + m3, ltr(num(C.m3, C.m3 < 10 ? 2 : 1)) + " " + m3) + line(say("Reinforcement", "حديد التسليح"), ca, ltr(num(T.kg / 1000, 2)) + " " + t, ltr(num(C.kg / 1000, 2)) + " " + t)
-    + line(say("Reinforcement, kg", "حديد التسليح، كغ"), ca, ltr(num(T.kg)), ltr(num(C.kg))) + line(say("Bars", "عدد الأسياخ"), rv, ltr(num(T.bars)), ltr(num(C.bars))) + line(say("Bar length, m", "طول الحديد، م"), ca, ltr(num(T.m)), ltr(num(C.m)))
-    + line(say("Steel per m³", "الحديد لكل م³"), ca, ltr(ratio(T)) + " " + say("kg", "كغ"), ltr(ratio(C)) + " " + say("kg", "كغ")) + line(say("Visible elements", "العناصر الظاهرة"), rv, ltr(num(T.n)), ltr(num(shown))) + line(say("Selected elements", "العناصر المحددة"), rv, "", ltr(num(S.sel.size)));
-  $("scopeNote").textContent = S.sel.size ? say("The second column counts the selected elements, with the diameters that are switched on.", "العمود الثاني يحسب العناصر المحددة بالأقطار المفعّلة.") : say("The second column follows the filters. A section cut does not change it.", "العمود الثاني يتبع خيارات العرض. القطع لا يغيّره.");
+    + line(say("Reinforcement, kg", "وزن الحديد، كجم"), ca, ltr(num(T.kg)), ltr(num(C.kg))) + line(say("Bars", "عدد الأسياخ"), rv, ltr(num(T.bars)), ltr(num(C.bars))) + line(say("Bar length, m", "إجمالي طول الأسياخ، م"), ca, ltr(num(T.m)), ltr(num(C.m)))
+    + line(say("Steel per m³", "الحديد لكل م³ خرسانة"), ca, ltr(ratio(T)) + " " + say("kg", "كجم"), ltr(ratio(C)) + " " + say("kg", "كجم")) + line(say("Visible elements", "العناصر الظاهرة"), rv, ltr(num(T.n)), ltr(num(shown))) + line(say("Selected elements", "العناصر المحددة"), rv, "", ltr(num(S.sel.size)));
+  $("scopeNote").textContent = S.sel.size ? say("The second column counts the selected elements, with the diameters that are switched on.", "يعرض العمود الثاني كميات العناصر المحددة، للأقطار المختارة فقط.") : say("The second column follows the filters. A section cut does not change it.", "يتغير العمود الثاني حسب خيارات العرض، ولا يتأثر بصندوق القطع.");
   const inside = new Set(list); if (loose()) inside.add(-1); const rows = M.diameters.map((d) => { const r = { d, bars: 0, m: 0 }; for (const s of M.sets) if (s[1] === d && inside.has(s[0]) && S.dias.has(d)) { r.bars += s[2]; r.m += s[3]; } r.kg = r.m * kg(d); return r; }), all = rows.reduce((a, r) => a + r.kg, 0) || 1;
-  $("byDia").innerHTML = `<thead><tr><th scope="col">Ø</th><th scope="col">${say("Bars", "العدد")}</th><th scope="col">${say("m", "م")}</th><th scope="col">${say("kg", "كغ")}</th><th scope="col">%</th></tr></thead><tbody>` + rows.map((r) => `<tr><th scope="row"><button type="button" data-spread="${r.d}" aria-expanded="${S.showDia === r.d}"><i style="background:${DIA[r.d] || "#fff"}"></i>${ltr(r.d)}</button></th><td>${ltr(num(r.bars))}</td><td>${ltr(num(r.m))}</td><td>${ltr(num(r.kg))}</td><td>${ltr(num(r.kg / all * 100, 1))}</td></tr>`).join("") + "</tbody>";
+  $("byDia").innerHTML = `<thead><tr><th scope="col">Ø</th><th scope="col">${say("Bars", "العدد")}</th><th scope="col">${say("m", "م")}</th><th scope="col">${say("kg", "كجم")}</th><th scope="col">%</th></tr></thead><tbody>` + rows.map((r) => `<tr><th scope="row"><button type="button" data-spread="${r.d}" aria-expanded="${S.showDia === r.d}"><i style="background:${DIA[r.d] || "#fff"}"></i>${ltr(r.d)}</button></th><td>${ltr(num(r.bars))}</td><td>${ltr(num(r.m))}</td><td>${ltr(num(r.kg))}</td><td>${ltr(num(r.kg / all * 100, 1))}</td></tr>`).join("") + "</tbody>";
   const d = S.showDia; $("spread").innerHTML = "";
   if (d) {
     const by = (k, names) => names.map((n, i) => { let bars = 0, w = 0; for (const s of M.sets) if (s[1] === d && s[0] >= 0 && inside.has(s[0]) && M.elements[s[0]][k] === i) { bars += s[2]; w += s[3] * kg(d); } return bars ? `<tr><th scope="row">${esc(two(n.name))}</th><td>${ltr(num(bars))}</td><td>${ltr(num(w))}</td></tr>` : ""; }).join("");
-    $("spread").innerHTML = [[say("by floor", "حسب الدور"), by(1, M.floors)], [say("by element", "حسب العنصر"), by(0, M.kinds)]].map(([n, r]) => `<h3>${ltr("Ø" + d)} ${n}</h3><table class="qt"><thead><tr><th></th><th scope="col">${say("Bars", "العدد")}</th><th scope="col">${say("kg", "كغ")}</th></tr></thead><tbody>${r}</tbody></table>`).join("");
+    $("spread").innerHTML = [[say("by floor", "حسب الدور"), by(1, M.floors)], [say("by element", "حسب العنصر"), by(0, M.kinds)]].map(([n, r]) => `<h3>${ltr("Ø" + d)} ${n}</h3><table class="qt"><thead><tr><th></th><th scope="col">${say("Bars", "العدد")}</th><th scope="col">${say("kg", "كجم")}</th></tr></thead><tbody>${r}</tbody></table>`).join("");
   }
 }
 
 /* ---------- panels ---------- */
-const MODES = [["solid", "Complete structure", "الهيكل الكامل", { concrete: true, rebar: true, opacity: 1 }], ["concrete", "Concrete only", "الخرسانة فقط", { concrete: true, rebar: false, opacity: 1 }], ["rebar", "Rebar only", "الحديد فقط", { concrete: false, rebar: true, color: "steel" }],
-  ["xray", "Transparent concrete with rebar", "خرسانة شفافة مع الحديد", { concrete: true, rebar: true, opacity: .18 }], ["dia", "Rebar by diameter", "الحديد حسب القطر", { concrete: false, rebar: true, color: "dia" }], ["kind", "Rebar by element", "الحديد حسب العنصر", { concrete: false, rebar: true, color: "kind" }], ["floor", "Rebar by floor", "الحديد حسب الدور", { concrete: false, rebar: true, color: "floor" }]];
+const MODES = [["solid", "Complete structure", "الهيكل كاملاً", { concrete: true, rebar: true, opacity: 1 }], ["concrete", "Concrete only", "الخرسانة فقط", { concrete: true, rebar: false, opacity: 1 }], ["rebar", "Rebar only", "حديد التسليح فقط", { concrete: false, rebar: true, color: "steel" }],
+  ["xray", "Transparent concrete with rebar", "خرسانة شفافة مع الحديد", { concrete: true, rebar: true, opacity: .18 }], ["dia", "Rebar by diameter", "حديد التسليح حسب القطر", { concrete: false, rebar: true, color: "dia" }], ["kind", "Rebar by element", "حديد التسليح حسب العنصر", { concrete: false, rebar: true, color: "kind" }], ["floor", "Rebar by floor", "حديد التسليح حسب الدور", { concrete: false, rebar: true, color: "floor" }]];
 function setMode(id) { S.mode = id; Object.assign(S, MODES.find((m) => m[0] === id)[3]); }
 function buildPanels() {
   $("modes").innerHTML = MODES.map(([id, en, a]) => `<button type="button" data-mode="${id}" aria-pressed="false">${say(en, a)}</button>`).join("");
@@ -111,9 +111,9 @@ function buildPanels() {
   $("dias").innerHTML = M.diameters.map((d) => `<label><input type="checkbox" data-dia="${d}" checked><i data-d="${d}"></i><span class="num" dir="ltr">Ø${d}</span><small class="num">${num(bars(d))}</small></label>`).join("");
   const rows = (name, items, k) => items.map((x, i) => (count(k, i) ? `<div><label><input type="checkbox" data-${name}="${i}" checked><i data-by="${name}" style="background:${SPARE[i % SPARE.length]}" hidden></i><span>${esc(two(x.name))}</span><small class="num">${count(k, i)}</small></label><button type="button" data-solo="${name}:${i}" aria-label="${say("Only", "فقط")}: ${esc(two(x.name))}">${say("only", "فقط")}</button></div>` : "")).join("");
   $("kinds").innerHTML = rows("kind", M.kinds, 0); $("floors").innerHTML = rows("floor", M.floors, 1);
-  $("explodeFloors").innerHTML = M.floors.map((f, i) => `<button type="button" data-solo="floor:${i}">${esc(two(f.name))}</button>`).join("") + `<button type="button" data-all="floor">${say("All floors", "كل الأدوار")}</button>`;
+  $("explodeFloors").innerHTML = M.floors.map((f, i) => `<button type="button" data-solo="floor:${i}">${esc(two(f.name))}</button>`).join("") + `<button type="button" data-all="floor">${say("All floors", "جميع الأدوار")}</button>`;
   $("views").innerHTML = VIEWS.map(([id, en, a]) => `<button type="button" data-view="${id}">${say(en, a)}</button>`).join("");
-  $("cuts").innerHTML = [["plan", "Horizontal cut", "قطع أفقي"], ["across", "Vertical cut across", "قطع رأسي عرضي"], ["along", "Vertical cut along", "قطع رأسي طولي"], ["", "Reset section", "إلغاء القطع"]].map(([id, en, a]) => `<button type="button" data-cut="${id}">${say(en, a)}</button>`).join("");
+  $("cuts").innerHTML = [["plan", "Horizontal cut", "قطاع أفقي"], ["across", "Vertical cut across", "قطاع رأسي عرضي"], ["along", "Vertical cut along", "قطاع رأسي طولي"], ["", "Reset section", "إلغاء القطاع"]].map(([id, en, a]) => `<button type="button" data-cut="${id}">${say(en, a)}</button>`).join("");
   $("axes").innerHTML = [["X", 0, "Length", "الطول"], ["Y", 2, "Width", "العرض"], ["Z", 1, "Height", "الارتفاع"]].map(([n, k, en, a]) => `<div class="axis"><b dir="ltr">${n}</b><span>${say(en, a)}</span><output class="num" dir="ltr" id="cutOut${k}"></output><div class="pair" dir="ltr"><input type="range" min="0" max="1000" value="0" data-axis="${k}" data-end="lo" aria-label="${n} ${say("lower limit", "الحد الأدنى")}"><input type="range" min="0" max="1000" value="1000" data-axis="${k}" data-end="hi" aria-label="${n} ${say("upper limit", "الحد الأعلى")}"></div></div>`).join("");
   document.querySelectorAll('[data-fold]').forEach((b) => b.addEventListener("click", () => fold(b.dataset.fold, b.getAttribute("aria-expanded") === "true")));
   document.querySelectorAll("[data-sheet]").forEach((b) => b.addEventListener("click", () => { const open = b.getAttribute("aria-pressed") === "true"; document.querySelectorAll("[data-sheet]").forEach((x) => { const on = x === b && !open; x.setAttribute("aria-pressed", on); $(x.dataset.sheet).classList.toggle("open", on); }); }));
@@ -143,13 +143,13 @@ function describe() {
   const box = $("element"), n = S.sel.size; box.hidden = !n; if (!n) { box.innerHTML = ""; return; }
   const keep = $("selClear")?.value ?? 65, ids = [...S.sel], e = M.elements[ids[0]], q = sum(ids, () => true), [mark, size] = M.types[e[2]], one = n === 1 || ids.every((i) => M.elements[i][0] === e[0] && M.elements[i][2] === e[2]);
   const dl = (rows) => `<dl class="qty">${rows.filter(Boolean).map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>`, dias = M.diameters.map((d) => { let k = 0; ids.forEach((i) => M.elements[i].sets.forEach((s) => { if (M.sets[s][1] === d) k += M.sets[s][2]; })); return k ? `${ltr("Ø" + d)} × ${ltr(num(k))}` : ""; }).filter(Boolean).join(say(", ", "، "));
-  let html = `<h2 class="what">${one ? esc(two(M.kinds[e[0]].name)) + (mark ? " " + ltr(esc(mark)) : "") : say("Several elements", "عدة عناصر")}</h2>` + dl([n > 1 && [say("Selected", "المحدد"), ltr(n)], one && size && [say("Size", "المقاس"), ltr(esc(size))], (n === 1) && [say("Floor", "الدور"), esc(two(M.floors[e[1]].name))],
-    [say("Concrete", "الخرسانة"), ltr(num(q.m3, 3)) + " " + say("m³", "م³")], [say("Bars", "الأسياخ"), ltr(num(q.bars))], dias && [say("Diameters", "الأقطار"), dias], q.bars && [say("Bar length", "طول الحديد"), ltr(num(q.m, 1)) + " " + say("m", "م")], q.bars && [say("Steel weight", "وزن الحديد"), ltr(num(q.kg, 1)) + " " + say("kg", "كغ")], q.bars && [say("Steel per m³", "الحديد لكل م³"), ltr(num(q.kg / q.m3, 1)) + " " + say("kg", "كغ")]]);
-  if (!q.bars) html += `<p class="fine">${say("No bars in the Revit model are hosted by this element.", "لا توجد أسياخ مرتبطة بهذا العنصر في نموذج ريفيت.")}</p>`;
-  if (S.barSet !== null) { const s = M.sets[S.barSet]; html += `<h3>${say("Bar set you clicked", "مجموعة الأسياخ التي اخترتها")}</h3>` + dl([[say("Diameter", "القطر"), ltr("Ø" + s[1] + " mm")], [say("Bars in the set", "الأسياخ في المجموعة"), ltr(s[2])], [say("Average length", "متوسط الطول"), ltr(num(s[3] / s[2], 2)) + " " + say("m", "م")], [say("Weight", "الوزن"), ltr(num(s[3] * kg(s[1]), 1)) + " " + say("kg", "كغ")]]); }
+  let html = `<h2 class="what">${one ? esc(two(M.kinds[e[0]].name)) + (mark ? " " + ltr(esc(mark)) : "") : say("Several elements", "عدة عناصر")}</h2>` + dl([n > 1 && [say("Selected", "العناصر المحددة"), ltr(n)], one && size && [say("Size", "المقاس"), ltr(esc(size))], (n === 1) && [say("Floor", "الدور"), esc(two(M.floors[e[1]].name))],
+    [say("Concrete", "الخرسانة"), ltr(num(q.m3, 3)) + " " + say("m³", "م³")], [say("Bars", "عدد الأسياخ"), ltr(num(q.bars))], dias && [say("Diameters", "الأقطار"), dias], q.bars && [say("Bar length", "إجمالي طول الأسياخ"), ltr(num(q.m, 1)) + " " + say("m", "م")], q.bars && [say("Steel weight", "وزن الحديد"), ltr(num(q.kg, 1)) + " " + say("kg", "كجم")], q.bars && [say("Steel per m³", "الحديد لكل م³ خرسانة"), ltr(num(q.kg / q.m3, 1)) + " " + say("kg", "كجم")]]);
+  if (!q.bars) html += `<p class="fine">${say("No bars in the Revit model are hosted by this element.", "لا توجد أسياخ مرتبطة بهذا العنصر في نموذج Revit.")}</p>`;
+  if (S.barSet !== null) { const s = M.sets[S.barSet]; html += `<h3>${say("Bar set you clicked", "مجموعة الأسياخ التي اخترتها")}</h3>` + dl([[say("Diameter", "القطر"), ltr("Ø" + s[1] + " mm")], [say("Bars in the set", "عدد أسياخ المجموعة"), ltr(s[2])], [say("Average length", "متوسط الطول"), ltr(num(s[3] / s[2], 2)) + " " + say("m", "م")], [say("Weight", "الوزن"), ltr(num(s[3] * kg(s[1]), 1)) + " " + say("kg", "كجم")]]); }
   else if (q.bars && n === 1) html += `<p class="fine">${say("Click the selected element again to pick one of its bars.", "انقر على العنصر المحدد مرة أخرى لاختيار أحد أسياخه.")}</p>`;
-  const acts = [["isolate", "Isolate selected", "عزل المحدد"], ["hide", "Hide selected", "إخفاء المحدد"], ["similar", "Show similar elements", "عرض العناصر المشابهة"], q.bars && ["bars", "Show associated reinforcement", "عرض حديد العنصر"], ["zoom", "Zoom to selected", "تقريب إلى المحدد"], ["orbit", "Orbit around it", "دوران حول العنصر"], ["floor", "Only this floor", "هذا الدور فقط"], ["restore", "Restore all", "استعادة الكل"]].filter(Boolean);
-  html += `<div class="acts">${acts.map(([id, en, a]) => `<button type="button" data-act="${id}"${id === "orbit" ? ` aria-pressed="${!!V?.spin}"` : ""}>${say(en, a)}</button>`).join("")}</div><label class="range" for="selClear"><span>${say("Selection transparency", "شفافية المحدد")}</span></label><input type="range" id="selClear" min="0" max="100" value="${keep}">`;
+  const acts = [["isolate", "Isolate selected", "عزل المحدد"], ["hide", "Hide selected", "إخفاء المحدد"], ["similar", "Show similar elements", "عرض العناصر المشابهة"], q.bars && ["bars", "Show associated reinforcement", "عرض حديد التسليح المرتبط"], ["zoom", "Zoom to selected", "تقريب العرض إلى المحدد"], ["orbit", "Orbit around it", "الدوران حول العنصر"], ["floor", "Only this floor", "هذا الدور فقط"], ["restore", "Restore all", "إظهار جميع العناصر"]].filter(Boolean);
+  html += `<div class="acts">${acts.map(([id, en, a]) => `<button type="button" data-act="${id}"${id === "orbit" ? ` aria-pressed="${!!V?.spin}"` : ""}>${say(en, a)}</button>`).join("")}</div><label class="range" for="selClear"><span>${say("Selection transparency", "شفافية العنصر المحدد")}</span></label><input type="range" id="selClear" min="0" max="100" value="${keep}">`;
   box.innerHTML = html; $("selClear").addEventListener("input", apply);
 }
 function restore() { S.hidden.clear(); S.only = S.focus = S.barSet = null; S.sel.clear(); V.spin = false; M.kinds.forEach((_, i) => M.elements.some((e) => e[0] === i) && S.kinds.add(i)); M.floors.forEach((_, i) => S.floors.add(i)); M.diameters.forEach((d) => S.dias.add(d)); describe(); }
@@ -168,7 +168,7 @@ function act(id) {
 
 /* ---------- camera ---------- */
 const VIEWS = [["iso1", "Isometric, front right", "أيزومتري أمامي أيمن", [1, .8, 1]], ["iso2", "Isometric, front left", "أيزومتري أمامي أيسر", [-1, .8, 1]], ["iso3", "Isometric, back right", "أيزومتري خلفي أيمن", [1, .8, -1]], ["iso4", "Isometric, back left", "أيزومتري خلفي أيسر", [-1, .8, -1]],
-  ["top", "Top", "علوي", [0, 1, .0001]], ["front", "Front", "أمامي", [0, 0, 1]], ["back", "Back", "خلفي", [0, 0, -1]], ["right", "Right side", "جانبي أيمن", [1, 0, 0]], ["left", "Left side", "جانبي أيسر", [-1, 0, 0]], ["below", "Below", "سفلي", [0, -1, .0001]]];
+  ["top", "Top", "من الأعلى", [0, 1, .0001]], ["front", "Front", "من الأمام", [0, 0, 1]], ["back", "Back", "من الخلف", [0, 0, -1]], ["right", "Right side", "من اليمين", [1, 0, 0]], ["left", "Left side", "من اليسار", [-1, 0, 0]], ["below", "Below", "من الأسفل", [0, -1, .0001]]];
 function view(dir, now) { const only = M.elements.map((_, i) => i).filter((i) => inPlay(i) && (!S.focus || S.focus.has(i))); V.look(dir, V.boxOf(only), { now, pad: phone.matches ? 1.08 : 1.06 }); }
 function buildCube() {
   const faces = [["front", "translateZ(32px)"], ["back", "rotateY(180deg) translateZ(32px)"], ["right", "rotateY(90deg) translateZ(32px)"], ["left", "rotateY(-90deg) translateZ(32px)"], ["top", "rotateX(90deg) translateZ(32px)"], ["below", "rotateX(-90deg) translateZ(32px)"]], box = $("cubeBox");
@@ -225,17 +225,17 @@ const tour = {
     const has = (...ids) => new Set(M.kinds.flatMap((k, i) => (ids.includes(k.id) && S0.has(i) ? [i] : []))), S0 = new Set(M.elements.map((e) => e[0]));
     const FOOT = has("blinding", "footing", "raft", "strap", "wall"), COL = has("column", "neck", "parapet"), BEAM = has("beam", "tie"), SLAB = has("slab", "step"), STAIR = has("stair");
     const q = (set) => sum(M.elements.flatMap((e, i) => (set.has(e[0]) ? [i] : [])), () => true), b = (set) => num(q(set).bars), t = (set) => num(q(set).kg / 1000, 1), n = (set) => num(q(set).n), T = M.totals;
-    return [[null, "solid", [.78, .5, 1], ["The complete model", "النموذج الكامل"], [`${num(T.elements)} concrete elements, exactly as they were modelled in Revit.`, `${num(T.elements)} عنصراً خرسانياً كما نُمذجت في ريفيت.`]],
-      [FOOT, "concrete", [.7, .8, 1], ["Foundations", "الأساسات"], ["Blinding first, then the footings that carry each column.", "صبة النظافة أولاً، ثم القواعد التي تحمل كل عمود."]],
-      [FOOT, "bars", [.6, .55, 1], ["Foundation reinforcement", "تسليح الأساسات"], [`${b(FOOT)} bars, ${t(FOOT)} tonnes.`, `${b(FOOT)} سيخ، ${t(FOOT)} طن.`]],
-      [COL, "concrete", [1, .3, .8], ["Columns", "الأعمدة"], [`${n(COL)} columns, necks and parapet columns, from the footings to the roof.`, `${n(COL)} من الأعمدة والرقاب وأعمدة الدروة، من القواعد إلى السطح.`]],
-      [COL, "bars", [1, .15, .5], ["Column reinforcement", "تسليح الأعمدة"], [`Vertical bars and ties: ${b(COL)} bars, ${t(COL)} tonnes.`, `الأسياخ الرأسية والكانات: ${b(COL)} سيخ، ${t(COL)} طن.`]],
-      [BEAM, "concrete", [-.8, .55, 1], ["Beams", "الجسور"], [`${n(BEAM)} ground and floor beams carry the slabs to the columns.`, `${n(BEAM)} من الميد والجسور تنقل أحمال البلاطات إلى الأعمدة.`]],
-      [BEAM, "bars", [-.6, .35, 1], ["Beam reinforcement", "تسليح الجسور"], [`Top bars, bottom bars and stirrups: ${b(BEAM)} bars, ${t(BEAM)} tonnes.`, `حديد علوي وسفلي وكانات: ${b(BEAM)} سيخ، ${t(BEAM)} طن.`]],
-      [SLAB, "bars", [.4, 1, .8], ["Slab reinforcement", "تسليح البلاطات"], [`The mesh in every slab panel: ${b(SLAB)} bars, ${t(SLAB)} tonnes.`, `شبكة الحديد في كل بلاطة: ${b(SLAB)} سيخ، ${t(SLAB)} طن.`]],
-      [STAIR, "bars", [1, .4, -.3], ["Staircase reinforcement", "تسليح الأدراج"], [`Waist, landing and step bars: ${b(STAIR)} bars.`, `حديد الشاحط والبسطات والدرجات: ${b(STAIR)} سيخ.`]],
-      [null, "rebar", [-.78, .45, 1], ["All the reinforcement", "كامل حديد التسليح"], [`${num(T.bars)} bars. Colours show the diameter.`, `${num(T.bars)} سيخ. الألوان تدل على القطر.`]],
-      [null, "xray", [.78, .5, 1], ["Concrete and steel together", "الخرسانة والحديد معاً"], ["One coordinated model. Now explore it yourself.", "نموذج واحد متكامل. والآن استكشفه بنفسك."]]].filter(([set, how]) => !set || (set.size && (how !== "bars" || q(set).bars)));
+    return [[null, "solid", [.78, .5, 1], ["The complete model", "النموذج كاملاً"], [`${num(T.elements)} concrete elements, exactly as they were modelled in Revit.`, `${num(T.elements)} عنصراً خرسانياً كما نُمذجت على Revit.`]],
+      [FOOT, "concrete", [.7, .8, 1], ["Foundations", "الأساسات"], ["Blinding first, then the footings that carry each column.", "خرسانة النظافة أولاً، ثم القواعد التي تحمل الأعمدة."]],
+      [FOOT, "bars", [.6, .55, 1], ["Foundation reinforcement", "تسليح الأساسات"], [`${b(FOOT)} bars, ${t(FOOT)} tonnes.`, `عدد الأسياخ ${b(FOOT)}، بوزن ${t(FOOT)} طن.`]],
+      [COL, "concrete", [1, .3, .8], ["Columns", "الأعمدة"], [`${n(COL)} columns, necks and parapet columns, from the footings to the roof.`, `${n(COL)} عنصراً تشمل الأعمدة والرقاب وأعمدة الدروة، من القواعد حتى السطح.`]],
+      [COL, "bars", [1, .15, .5], ["Column reinforcement", "تسليح الأعمدة"], [`Vertical bars and ties: ${b(COL)} bars, ${t(COL)} tonnes.`, `الأسياخ الرأسية والكانات: ${b(COL)} سيخاً، بوزن ${t(COL)} طن.`]],
+      [BEAM, "concrete", [-.8, .55, 1], ["Beams", "الجسور"], [`${n(BEAM)} ground and floor beams carry the slabs to the columns.`, `${n(BEAM)} جسراً أرضياً وعلوياً تنقل أحمال البلاطات إلى الأعمدة.`]],
+      [BEAM, "bars", [-.6, .35, 1], ["Beam reinforcement", "تسليح الجسور"], [`Top bars, bottom bars and stirrups: ${b(BEAM)} bars, ${t(BEAM)} tonnes.`, `الحديد العلوي والسفلي والكانات: ${b(BEAM)} سيخاً، بوزن ${t(BEAM)} طن.`]],
+      [SLAB, "bars", [.4, 1, .8], ["Slab reinforcement", "تسليح البلاطات"], [`The mesh in every slab panel: ${b(SLAB)} bars, ${t(SLAB)} tonnes.`, `شبكة الحديد في جميع البلاطات: ${b(SLAB)} سيخاً، بوزن ${t(SLAB)} طن.`]],
+      [STAIR, "bars", [1, .4, -.3], ["Staircase reinforcement", "تسليح الأدراج"], [`Waist, landing and step bars: ${b(STAIR)} bars.`, `حديد الشاحط والبسطات والدرجات: ${b(STAIR)} سيخاً.`]],
+      [null, "rebar", [-.78, .45, 1], ["All the reinforcement", "حديد التسليح كاملاً"], [`${num(T.bars)} bars. Colours show the diameter.`, `${num(T.bars)} سيخاً. يميّز اللون قطر كل سيخ.`]],
+      [null, "xray", [.78, .5, 1], ["Concrete and steel together", "الخرسانة والحديد معاً"], ["One coordinated model. Now explore it yourself.", "نموذج واحد منسّق. والآن استعرضه بنفسك."]]].filter(([set, how]) => !set || (set.size && (how !== "bars" || q(set).bars)));
   },
   start() { if (!V?.rebar) return; this.list = this.stages(); pop(null); $("tour").hidden = false; app.classList.add("touring"); document.querySelectorAll("[data-sheet]").forEach((x) => { x.setAttribute("aria-pressed", false); $(x.dataset.sheet).classList.remove("open"); }); restore(); V.cut.lo = [0, 0, 0]; V.cut.hi = [1, 1, 1]; explode(0); setCut(); track("villa_start"); this.go(0); this.play(); $("tourPlay").focus(); },
   go(i) {

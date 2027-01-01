@@ -43,7 +43,7 @@ const jobs = {
       await page.click('[data-pop="cut"]'); await page.click('[data-cut="plan"]'); ok(/6\.9/.test(await page.textContent("#cutOut1")), "horizontal cut"); await page.click('[data-cut=""]');
       await page.click('[data-pop="explode"]'); await page.fill("#explode", "100"); ok((await page.textContent("#explodeOut")) === "100%", "explode"); await page.click("#reset"); ok((await page.textContent("#explodeOut")) === "0%", "reset");
       await page.click("#tourStart"); for (let i = 0; i < 10; i++) await page.click("#tourNext"); ok(/11 \/ 11/.test(await page.textContent("#tourAt")), "tour"); await page.click("#tourExit"); ok(n(await page.cell(6)) === 427, "after the tour");
-      await page.click("#ask summary"); const wa = decodeURIComponent(await page.getAttribute("#ask .btn-line", "href")); ok(/reinforcement model|نموذج التسليح/.test(wa), "WhatsApp message"); await page.click("#ask .btn-red"); await page.waitForSelector("#quoteForm");
+      await page.click("#ask summary"); const wa = decodeURIComponent(await page.getAttribute("#ask .btn-line", "href")); ok(/reinforcement model|نموذج حديد التسليح/.test(wa), "WhatsApp message"); await page.click("#ask .btn-red"); await page.waitForSelector("#quoteForm");
       ok((await page.evaluate(() => [...document.querySelectorAll('[name="services"]:checked')].map((c) => c.value).join())) === "structural,rebar", "services chosen in the quote form");
     };
     await visit("", 1440, desktop); await visit("/ar", 1440, desktop);

@@ -56,10 +56,10 @@ def column(level, ar):
                 out += line([(x, y, H), (x, y, H + .55)], "bar")
         out += line([(0, D, .12), (W, D, .12), (W, 0, .12)], "joint") + line([(W, .1, 1.75), (W, .3, 1.75), (W, .3, 1.98), (W, .1, 1.98)], "plate", True) + line([(.24, D, .6), (.36, D, .6), (.36, D, .72), (.24, D, .72)], "hole", True)
         out += note(.52, .08, H + .4, s("Dowels to next floor", "أشاير الدور التالي"), 268, 66) + note(W, .2, 1.86, s("Embedded plate", "صفيحة مدفونة"), 268, 222)
-        out += note(.3, D, .66, s("Sleeve", "كم تمديد"), 268, 350) + note(W, .1, .12, s("Pour joint", "فاصل صب"), 268, 392)
+        out += note(.3, D, .66, s("Sleeve", "سليف تمديدات"), 268, 350) + note(W, .1, .12, s("Pour joint", "فاصل صب"), 268, 392)
     if level == "400":
         out += bars(H + .55) + ties() + box(0, 0, 0, W, D, H, "glass")
         out += note(.55, .05, H + .4, s("Lap length above slab", "طول الوصلة فوق البلاطة"), 268, 66) + note(W, .2, 2.5, s("Ties closer at the ends", "كانات متقاربة عند الأطراف"), 268, 136)
-        out += note(.55, .35, 1.5, s("Main bars by mark", "أسياخ رئيسية حسب الرمز"), 268, 256) + note(W, D, .5, s("Cover and chamfer", "الغطاء والشطف"), 268, 360)
-    title = s(f"Column at LOD {level}", f"عمود عند مستوى التطوير {level}")
+        out += note(.55, .35, 1.5, s("Main bars by mark", "الأسياخ الرئيسية حسب الرمز"), 268, 256) + note(W, D, .5, s("Cover and chamfer", "الغطاء الخرساني وشطف الزوايا"), 268, 360)
+    title = s(f"Column at LOD {level}", f"عمود بمستوى التفاصيل LOD {level}")
     return f'<svg viewBox="60 8 400 440" role="img" aria-label="{title}" direction="{"rtl" if ar else "ltr"}">{out}</svg>'.replace('text-anchor="start"', 'text-anchor="end"' if ar else 'text-anchor="start"')

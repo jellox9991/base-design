@@ -194,7 +194,7 @@ function ask(){
   box = D.createElement("div");
   box.className = "ask-visits"; box.setAttribute("role", "region"); box.setAttribute("aria-label", ar ? "إحصاءات الزيارات" : "Visit statistics");
   var p = D.createElement("p"), a = D.createElement("a"), row = D.createElement("div");
-  p.textContent = ar ? "هل تسمح لنا بقياس زيارتك دون هوية لتحسين الموقع؟ لا نجمع الأسماء أو ما تكتبه. " : "May we measure your visit anonymously to improve this site? Names and what you type are never included. ";
+  p.textContent = ar ? "هل توافق على قياس زيارتك لتحسين الموقع؟ لا نجمع اسمك ولا ما تكتبه، ولا نحدد هويتك. " : "May we measure your visit anonymously to improve this site? Names and what you type are never included. ";
   a.href = ar ? "/ar/privacy/#visits" : "/privacy/#visits"; a.textContent = ar ? "التفاصيل" : "Details"; p.appendChild(a); row.className = "cta";
   [["yes", ar ? "أوافق" : "Allow"], ["no", ar ? "لا، شكراً" : "No, thanks"]].forEach(function(x){
     var b = D.createElement("button"); b.type = "button"; b.className = "btn btn-line"; b.textContent = x[1];
@@ -209,8 +209,8 @@ function settings(){
   var now = D.createElement("p"), row = D.createElement("div"), v = answer(); row.className = "cta";
   now.setAttribute("role", "status");
   now.textContent = skip ? (ar ? "هذا الجهاز مستثنى من الإحصاءات." : "This device is left out of the statistics.") : refuses ? (ar ? "متصفحك يطلب عدم التتبع، لذلك لا نقيس زياراتك." : "Your browser asks not to be tracked, so your visits are not measured.")
-    : v === "yes" ? (ar ? "اختيارك الآن: مسموح." : "Your choice now: allowed.") : v === "no" ? (ar ? "اختيارك الآن: غير مسموح. لا يُرسل شيء." : "Your choice now: not allowed. Nothing is sent.") : (ar ? "لم تختر بعد." : "You have not chosen yet.");
-  [["yes", ar ? "أوافق على القياس" : "Allow measurement"], ["no", ar ? "لا تقِس زياراتي" : "Do not measure my visits"]].forEach(function(x){
+    : v === "yes" ? (ar ? "اختيارك الحالي: موافق على القياس." : "Your choice now: allowed.") : v === "no" ? (ar ? "اختيارك الحالي: غير موافق، ولا نرسل أي بيانات عن زيارتك." : "Your choice now: not allowed. Nothing is sent.") : (ar ? "لم تحدد اختيارك بعد." : "You have not chosen yet.");
+  [["yes", ar ? "أوافق على القياس" : "Allow measurement"], ["no", ar ? "لا أوافق على القياس" : "Do not measure my visits"]].forEach(function(x){
     var b = D.createElement("button"); b.type = "button"; b.className = "btn btn-line"; b.textContent = x[1]; b.setAttribute("aria-pressed", v === x[0]);
     b.addEventListener("click", function(){ if(box){ box.remove(); box = null; } choose(x[0]); }); row.appendChild(b);
   });

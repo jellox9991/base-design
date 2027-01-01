@@ -251,8 +251,8 @@ function hud(p) {
 
 /* ---------- BOQ panel ---------- */
 const FLOORS = [
-  ["F", "Foundations", "الأساسات"], ["B", "Basement", "السرداب"], ["G", "Ground", "الأرضي"], ["1", "First", "الأول"],
-  ["2", "Second", "الثاني"], ["R", "Roof rooms", "غرف السطح"], ["X", "Outside works", "أعمال خارجية"], ["W", "Blockwork", "الطابوق"],
+  ["F", "Foundations", "الأساسات"], ["B", "Basement", "السرداب"], ["G", "Ground", "الدور الأرضي"], ["1", "First", "الدور الأول"],
+  ["2", "Second", "الدور الثاني"], ["R", "Roof rooms", "غرف السطح"], ["X", "Outside works", "الأعمال الخارجية"], ["W", "Blockwork", "الطابوق"],
 ];
 let floor = "G", row = null;
 const rowsOf = (f) => bill.filter((r) => (f === "W" ? r.unit === "m2" : r.floor === f));
