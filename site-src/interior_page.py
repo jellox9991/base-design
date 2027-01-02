@@ -132,10 +132,10 @@ def build(h):
     trail = h.trail_of((I.PATH, I.MENU), (I.WORKS, ("Concepts", "التصاميم")))
 
     def works(L):
-        top = f'<section class="in-works"><div class="head wrap in-first">{h.crumbs(L, trail)}<h1 class="title">{h.t(("Interior concepts", "تصاميم داخلية"), L)}</h1><p class="lede">{h.t(("Designed and visualised by BASE. None of them is presented as a completed project.", "من تصميم وتصوير بيس. لا نعرض أياً منها كمشروع منفذ."), L)}</p></div>'
+        top = f'<section class="in-works"><div class="head wrap in-first">{h.crumbs(L, trail)}<h1 class="title">{h.t(("Interior concepts", "تصاميم داخلية"), L)}</h1><p class="lede">{h.t(("Designed and visualised by BASE. None of them is presented as a completed project.", "من تصميم BASE. لا نعرض أياً منها كمشروع منفذ."), L)}</p></div>'
         return top + gallery(h, L, 1) + "</section>" + h.closing(L, I.END_H, I.END_P, *buttons(L))
     h.page(I.WORKS, ("Interior design concepts in Kuwait | BASE Interior", "أفكار تصميم داخلي في الكويت | بيس للتصميم الداخلي"),
-           ("Interior concepts by BASE: a villa with diwaniya, a city apartment, a café lounge and one reception room in six styles.", "تصورات تصميم داخلي من بيس: فيلا بديوانية وشقة ومقهى وصالة استقبال بستة أساليب مختلفة."),
+           ("Interior concepts by BASE: a villa with diwaniya, a city apartment, a café lounge and one reception room in six styles.", "تصورات تصميم داخلي من BASE: فيلا بديوانية وشقة ومقهى وصالة استقبال بستة أساليب مختلفة."),
            works, scripts=["/js/interior.js"], trail=trail, image="/assets/img/og/interior.jpg", **look)
 
     for c in I.CONCEPTS:

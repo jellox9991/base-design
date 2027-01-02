@@ -18,8 +18,8 @@ const ROOMS = {   /* plan box x0 x1 y0 y1 in metres, floor, name, where to stand
   bedroom: [[9, 15.3, 6.5, 14], 1, ["Master bedroom", "غرفة النوم الرئيسية"], [9.95, 7.5], [14.3, 11.2, 1.1]],
   wardrobe: [[11.1, 15.3, 1, 6.5], 1, ["Walk-in wardrobe", "غرفة الملابس"], [13.15, 6.2], [13.2, 2, 1.3]]
 };
-const MEAN = { boucle:[.502, .48, .444], concrete:[.469, .441, .398], dark:[.036, .023, .016], fabric:[.547, .523, .483], floor:[.516, .447, .36], marble:[.574, .506, .424], oak:[.356, .207, .092], rug:[.467, .442, .405], terracotta:[.483, .223, .11], trav:[.562, .469, .343], travfloor:[.616, .53, .409], walnut:[.162, .081, .041], wood:[.241, .205, .178] };
-const SIZE = { boucle:.6, concrete:3, dark:2.4, fabric:.5, floor:3, marble:3, oak:2.4, rug:1.6, terracotta:2.4, trav:2.4, travfloor:2.4, walnut:2.4, wood:2 };
+const MEAN = { boucle:[0.621, 0.593, 0.547], concrete:[0.452, 0.448, 0.444], dark:[0.014, 0.013, 0.013], fabric:[0.579, 0.554, 0.511], floor:[0.568, 0.502, 0.415], marble:[0.782, 0.745, 0.687], oak:[0.433, 0.252, 0.112], rug:[0.475, 0.475, 0.474], terracotta:[0.508, 0.233, 0.114], trav:[0.6, 0.501, 0.366], travfloor:[0.633, 0.544, 0.42], walnut:[0.197, 0.098, 0.049], wood:[0.349, 0.26, 0.167] };
+const SIZE = { boucle:.6, concrete:2.6, dark:1.6, fabric:.84, floor:3, marble:1.9, oak:1.7, rug:1, terracotta:2.4, trav:1.5, travfloor:2.4, walnut:1.7, wood:1.83 };
 /* finishes: [name en, name ar, swatch, tile, colour or null for the tile's own, roughness] */
 const PICK = {
   wall: { name:["Walls", "الجدران"], roles:["wall"], list:[["Warm plaster", "جص دافئ", "#cdc2b2", "concrete", "#cdc2b2", .85], ["Soft white", "أبيض ناعم", "#e9e4da", "", "#e9e4da", .8], ["Clay", "طيني", "#b98e73", "concrete", "#b98e73", .9], ["Sage", "أخضر مريمي", "#8f9784", "", "#8f9784", .85], ["Travertine", "ترافرتين", "#d2bd9c", "trav", null, .5], ["Deep brown", "بني عميق", "#4b3d34", "concrete", "#4b3d34", .8]] },
@@ -81,7 +81,7 @@ export async function open(box, base, ar, progress, track) {
     const l = new GLTFLoader(); l.setMeshoptDecoder(MeshoptDecoder); return l.parseAsync(await new Blob(all).arrayBuffer(), "");
   };
   const tiles = {};
-  const tile = (n) => tiles[n] = tiles[n] || bitmap("t-" + n + ".webp").then((p) => { const t = texture(p, true), k = SHEET / SIZE[n]; t.wrapS = t.wrapT = /oak|walnut|terra|travf/.test(n) ? THREE.RepeatWrapping : THREE.MirroredRepeatWrapping; t.repeat.set(k, -k); t.updateMatrix(); return t; });
+  const tile = (n) => tiles[n] = tiles[n] || bitmap("t-" + n + ".webp").then((p) => { const t = texture(p, true), k = SHEET / SIZE[n]; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(k, -k); t.updateMatrix(); return t; });
   const [file, nav, first] = await Promise.all([model(), fetch(base + "nav.json" + V).then((r) => r.json()), light("day", .05)]);
 
   /* ---------- materials ---------- */
