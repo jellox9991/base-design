@@ -33,8 +33,8 @@
     const err = el('p', { class: 'pay-err', role: 'alert', hidden: true }), go = el('button', { type: 'button', class: 'pay-go', disabled: true }, el('span', {}, L('Pay now: ', 'ادفع الآن: '), cash(r.minor, r.currency)));
     const tick = el('input', { type: 'checkbox', on: () => { go.disabled = !tick.checked; } });
     go.addEventListener('click', async () => {
-      go.disabled = true; err.hidden = true;
-      try { const s = await call('start', { t: token, method: 'paypal', agree: tick.checked, lang }); if (s.status === 200 && (/^https:\/\/([a-z0-9-]+\.)*paypal\.com\//.test(s.url) || (view.mode === 'demo' && s.url.startsWith(location.origin + '/demo/')))) return location.assign(s.url); err.textContent = why(s); if (['paid', 'processing', 'expired', 'revoked'].includes(s.error)) setTimeout(load, 2500); } catch (e) { err.textContent = why({}); }
+      const mine = turn; go.disabled = true; err.hidden = true;
+      try { const s = await call('start', { t: token, method: 'paypal', agree: tick.checked, lang }); if (mine !== turn) return; if (s.status === 200 && (/^https:\/\/([a-z0-9-]+\.)*paypal\.com\//.test(s.url) || (view.mode === 'demo' && s.url.startsWith(location.origin + '/demo/')))) return location.assign(s.url); err.textContent = why(s); if (['paid', 'processing', 'expired', 'revoked'].includes(s.error)) setTimeout(load, 2500); } catch (e) { err.textContent = why({}); }
       err.hidden = false; go.disabled = !tick.checked;
     });
     return [el('label', { class: 'pay-agree' }, tick, el('span', {}, L('I have checked the invoice, and I agree to pay ', 'راجعت الفاتورة وأوافق على دفع '), cash(r.minor, r.currency), '.')), go, err,
@@ -49,7 +49,7 @@
     out.append(el('div', {}, el('dt', {}, L('Amount', 'المبلغ')), el('dd', {}, cash(b.minor, b.cur))));
     if (r.notice) return [out, el('p', { class: 'pay-note wait' }, L('Thank you. We were told the transfer was sent. We confirm it after we see it in the bank account.', 'شكراً لك. وصلنا إشعارك بإرسال التحويل، وسنؤكده بعد وصوله إلى الحساب البنكي.'))];
     const err = el('p', { class: 'pay-err', role: 'alert', hidden: true }), ref = el('input', { maxlength: 40, dir: 'ltr', autocomplete: 'off' }), on = el('input', { type: 'date' });
-    const f = el('form', { class: 'pay-form', on: async e => { e.preventDefault(); const s = await call('notice', { t: token, ref: ref.value, day: on.value }).catch(() => ({})); if (s.ok) return load(); err.textContent = s.error ? why(s) : L('That did not work. Please try again.', 'تعذّر الإرسال. حاول مرة أخرى.'); err.hidden = false; } },
+    const f = el('form', { class: 'pay-form', on: async e => { e.preventDefault(); const mine = turn, s = await call('notice', { t: token, ref: ref.value, day: on.value }).catch(() => ({})); if (mine !== turn) return; if (s.ok) return load(); err.textContent = s.error ? why(s) : L('That did not work. Please try again.', 'تعذّر الإرسال. حاول مرة أخرى.'); err.hidden = false; } },
       el('h2', {}, L('Already sent it?', 'هل أرسلت التحويل؟')), el('label', {}, L('Transfer reference from your bank', 'مرجع التحويل من البنك'), ref), el('label', {}, L('Date sent', 'تاريخ الإرسال'), on), el('button', { class: 'pay-line' }, L('Tell BASE Design', 'إشعار BASE Design')), err);
     return [out, el('p', { class: 'pay-fine' }, L('Please write the payment reference in the transfer. A bank transfer counts as paid only after we see it in our account.', 'يُرجى كتابة مرجع التحويل. تُعتمد الدفعة بعد وصول التحويل إلى حسابنا.')), f];
   }
@@ -83,17 +83,22 @@
       error: () => one('no', L('The page could not reach the payment service.', 'تعذّر الاتصال بخدمة الدفع.'), L('Check your connection and try again. Nothing was charged.', 'تحقق من الاتصال وحاول مرة أخرى. لم يُخصم أي مبلغ.'), again(L('Try again', 'إعادة المحاولة'), load), ask()) }[view.state]
       || (() => one('no', L('This payment link is not valid.', 'رابط الدفع غير صحيح.'), L('Open the full link that BASE Design sent you, or ask us for a new one.', 'افتح الرابط الكامل الذي أرسلته لك BASE Design، أو اطلب رابطاً جديداً.'), ask())))();
   }
+  let turn = 0;                                                     // an answer that belongs to an earlier link is thrown away
   async function load() {
+    const mine = ++turn; let v;
     if (!API || !TOKEN.test(token)) { view = { state: 'unknown' }; return draw(); }
-    try { const r = await call('open', { t: token }); view = r.status === 200 ? r : { state: r.status === 404 ? 'unknown' : 'error' }; } catch (e) { view = { state: 'error' }; }
-    draw();
+    try { const r = await call('open', { t: token }); v = r.status === 200 ? r : { state: r.status === 404 ? 'unknown' : 'error' }; } catch (e) { v = { state: 'error' }; }
+    if (mine !== turn) return;
+    view = v; draw();
   }
   /* back from PayPal: the service asks PayPal. Until it has an answer, this page says so */
   async function back(r) {
     const home = () => { history.replaceState(null, '', location.pathname + (token ? '#' + token : '')); note = null; view = null; draw(); load(); }, more = () => TOKEN.test(token) && el('button', { type: 'button', class: 'pay-line', on: home }, L('Back to the invoice', 'العودة إلى الفاتورة'));
     view = { show: () => one('wait', L('Confirming your payment with PayPal…', 'جارٍ تأكيد الدفعة مع PayPal…'), L('Please keep this page open for a moment.', 'أبقِ هذه الصفحة مفتوحة للحظات.')) }; draw();
+    const mine = ++turn;
     for (let i = 0; i < 8; i++) {
       let a; try { a = await call('back', { r }); } catch (e) { a = { status: 0 }; }
+      if (mine !== turn) return;
       const amount = a.minor ? cash(a.minor, a.currency) : null, say = (kind, h, p, ...x) => { view = { mode: a.mode, show: () => one(kind, h(), p(), ...x.map(f => f())) }; draw(); };
       if (a.state === 'completed' || a.state === 'already' || a.state === 'paid' || a.state === 'part_refunded') return say('ok', () => L('Payment received. Thank you.', 'تم استلام الدفعة. شكراً لك.'), () => L('PayPal confirmed your payment. We will send you a receipt.', 'أكّد PayPal دفعتك، وسنرسل لك سند القبض.'), () => amount && el('p', {}, amount.cloneNode(true), ' · ', el('span', { class: 'amt' }, a.ref)), more);
       if (a.state === 'pending' || a.state === 'processing') return say('wait', () => L('PayPal is still processing your payment.', 'لا يزال PayPal يعالج الدفعة.'), () => L('You do not need to pay again. We will confirm as soon as it is complete.', 'لا حاجة إلى الدفع مرة أخرى. سنؤكد لك فور اكتمالها.'), more);
@@ -103,6 +108,7 @@
       if (a.state === 'expired' || a.state === 'revoked') return say('no', () => L('This link is no longer open.', 'لم يعد هذا الرابط متاحاً.'), () => L('Nothing was charged. Ask us for a new link.', 'لم يُخصم أي مبلغ. اطلب منا رابطاً جديداً.'), ask);
       if (a.status === 404) break;
       await new Promise(x => setTimeout(x, 1500 + 1000 * i));
+      if (mine !== turn) return;
     }
     view = { show: () => one('wait', L('We do not have a confirmation yet.', 'لم يصلنا التأكيد بعد.'), L('If you paid, do not pay again: we check with PayPal and send you the result. If you did not finish, you can go back to the invoice.', 'إذا دفعت فلا تدفع مرة أخرى: سنتحقق مع PayPal ونرسل لك النتيجة. وإذا لم تكمل الدفع فيمكنك العودة إلى الفاتورة.'), more(), ask()) }; draw();
   }
