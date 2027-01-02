@@ -34,7 +34,7 @@ const send = (page) => page.click('#quoteForm [type="submit"]');
   for (const f of rel(".")) {
     const text = fs.readFileSync(path.join(root, f), "utf8"); if (/http-equiv="refresh"/.test(text)) continue;
     const rules = (/http-equiv="Content-Security-Policy" content="([^"]*)"/.exec(text) || [])[1] || "";
-    ok(/default-src 'self'/.test(rules) && /object-src 'none'/.test(rules) && /base-uri 'self'/.test(rules), f + " has no content policy");
+    ok(/default-src '(self|none)'/.test(rules) && /object-src 'none'/.test(rules) && /base-uri '(self|none)'/.test(rules), f + " has no content policy");
     ok(!/script-src[^;]*('unsafe-inline'|'unsafe-eval'|\*|http:)/.test(rules), f + " allows loose scripts");
     ok(!/<(script|link|img|iframe)[^>]+(src|href)="(https?:)?\/\/(?!basebimkw\.com)/.test(text.replace(/<link rel="(canonical|alternate)"[^>]*>/g, "")), f + " loads from another company");
     ok(!/<[a-z][^>]*\son(click|load|error|submit|change|input)=/i.test(text), f + " has an inline handler");
@@ -51,6 +51,11 @@ const send = (page) => page.click('#quoteForm [type="submit"]');
     ok((await p.getAttribute("#formNote a", "href")).includes(/WEB-\d{6}-[A-Z0-9]{6}/.exec(p.sent[0])[0]), "a repeat still names the request that was sent");
     p = await open(browser); await fill(p); await p.evaluate(() => { document.querySelector('[name="_gotcha"]').value = "http://spam"; }); await send(p); await p.waitForSelector(".is-ok"); ok(!p.sent.length, "a robot that fills the hidden field sends nothing");
     p = await open(browser); await p.goto(URL_ + "/contact/"); await p.check('[name="services"][value="boq"]', { force: true }); await p.click("#next"); await p.fill('[name="floors"]', "3"); await p.fill('[name="typical"]', "9"); await p.click("#next"); ok(/Repeated floors/.test(await p.textContent("#formNote")), "impossible floors refused");
+
+    /* ---- the private payment page: closed without a service, and the link never leaves the browser ---- */
+    const tok = "A".repeat(43); p = await open(browser); await p.goto(URL_ + "/pay/#" + tok); await p.waitForSelector(".pay-one h1");
+    ok(!p.outside.length && !p.files.some((f) => f.includes(tok)), "the payment page asks nobody and sends the link nowhere"); ok(!p.problems.length, "the payment page has no errors: " + p.problems);
+    ok(!(await p.content()).match(/<input[^>]+(card|cvv|cvc)/i), "the payment page has no card field"); ok(!fs.readFileSync(path.join(root, "sitemap.xml"), "utf8").includes("/pay/") && /noindex/.test(await p.getAttribute('meta[name="robots"]', "content")), "the payment page is not for search engines");
 
     /* ---- with a Turnstile key, in a temporary copy ---- */
     const copy = fs.mkdtempSync(path.join(require("os").tmpdir(), "base-check-")), port = 5190;

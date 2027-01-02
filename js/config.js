@@ -31,6 +31,9 @@ window.SITE = {
   // BASE's own anonymous visit measurement (js/track.js). Empty = nothing is measured and no question is shown.
   eventEndpoint: "https://base-signals-blush.vercel.app/api/e",
 
+  // BASE's payment service for the private page /pay/ (base-office, payments/). Empty = the page opens no invoice and takes no payment.
+  payEndpoint: "",
+
   // Optional outside statistics. Empty = nothing loads. With an id, they load only after the visitor allows it.
   ga4: "",             // "G-XXXXXXXXXX"
   metaPixel: "",       // digits only

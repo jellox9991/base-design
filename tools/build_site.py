@@ -46,10 +46,11 @@ WHATSAPP, PHONE, EMAIL, INSTAGRAM, HANDLE = map(setting, ("whatsapp", "phoneDisp
 FORM, LEADS, EVENTS = setting("formEndpoint"), setting("leadEndpoint"), setting("eventEndpoint")
 GA, PIXEL, VERIFY = setting("ga4"), setting("metaPixel"), setting("searchConsole")
 TURNSTILE = setting("turnstileSiteKey")
+PAY = setting("payEndpoint").rstrip("/")
 
 # ---------------------------------------------------------------- version of css, js and models
 digest = hashlib.sha256()
-for f in ["css/*.css", "js/*.js", "boq/*.css", "boq/boq.js", "boq/models/*.js", "viewer/*.css", "viewer/*.js", "villa-gallery/*.css", "villa-gallery/*.js", "walk/*.css", "walk/*.js", "assets/models/villa-01/*", "rebar-viewer/*.css", "rebar-viewer/*.js", "assets/rebar/*/*.json", "assets/rebar/*/*.bin"]:
+for f in ["css/*.css", "js/*.js", "pay/*.css", "pay/*.js", "boq/*.css", "boq/boq.js", "boq/models/*.js", "viewer/*.css", "viewer/*.js", "villa-gallery/*.css", "villa-gallery/*.js", "walk/*.css", "walk/*.js", "assets/models/villa-01/*", "rebar-viewer/*.css", "rebar-viewer/*.js", "assets/rebar/*/*.json", "assets/rebar/*/*.bin"]:
     for path in sorted(glob.glob(os.path.join(ROOT, f))):
         digest.update(open(path, "rb").read())
 V = "?v=" + digest.hexdigest()[:8]
@@ -723,6 +724,16 @@ def small_pages():
         OUT[old] = f'<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>Moved</title>\n<meta name="robots" content="noindex">\n<link rel="canonical" href="{SITE}{new}">\n<meta http-equiv="refresh" content="0; url={new}">\n</head>\n<body><p>This page moved to <a href="{new}">{new}</a>.</p></body>\n</html>\n'
 
 
+def pay_page():
+    """The private payment page. It stands alone: no menu, no visit counter, no outside statistics, not in the sitemap. It talks to one address only."""
+    if PAY and not re.fullmatch(r"https://[a-z0-9.-]+", PAY):
+        sys.exit("config.js: payEndpoint must be an https address without a path")
+    text = source("pay")
+    for k, v in {"API": PAY or "'none'", "SERVICE": PAY, "WHATSAPP": WHATSAPP, "EMAIL": EMAIL, "V": V}.items():
+        text = text.replace("{{" + k + "}}", E(v) if v != "'none'" else v)
+    OUT["pay/index.html"] = text
+
+
 def data_files():
     rows = []
     for path, only in SITEMAP:
@@ -737,7 +748,7 @@ def data_files():
 
 BILINGUAL |= {"/", "/about/", "/services/", "/projects/", "/deliverables/", "/contact/", "/viewer/", "/walk/", "/privacy/", "/rebar-viewer/", "/villa-gallery/"}
 BILINGUAL |= {f"/{s['slug']}/" for s in SERVICES + LANDING} | {f"/projects/{p['slug']}/" for p in PROJECTS} | {f"/rebar-viewer/{r['id']}/" for r in REBAR}
-for build in (home, about, service_pages, landing_pages, project_pages, deliverables_page, contact_page, tools_pages, rebar_pages, gallery_page, small_pages, data_files):
+for build in (home, about, service_pages, landing_pages, project_pages, deliverables_page, contact_page, tools_pages, rebar_pages, gallery_page, small_pages, pay_page, data_files):
     build()
 
 def older_pages():
